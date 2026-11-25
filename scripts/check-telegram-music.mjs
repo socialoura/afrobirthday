@@ -33,12 +33,24 @@ delete process.env.DATABASE_URL;
 
 const originalFetch = globalThis.fetch;
 const requests = [];
+const emails = [];
+process.env.RESEND_API_KEY = "local-resend-test";
+process.env.RESEND_FROM_EMAIL = "test@example.test";
 globalThis.fetch = async (url, options) => {
+  if (String(url).startsWith("https://api.resend.com/")) {
+    emails.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({ id: "local" }), { status: 200 });
+  }
   assert.ok(String(url).startsWith("https://api.telegram.org/botlocal-notification-test/"));
   assert.equal(options.method, "POST");
   requests.push({ method: String(url).split("/").at(-1), body: JSON.parse(options.body) });
-  return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  if (failNext > 0) {
+    failNext--;
+    return new Response(JSON.stringify({ ok: false }), { status: 502 });
+  }
+  return new Response(JSON.stringify({ ok: true, result: { message_id: requests.length } }), { status: 200 });
 };
+let failNext = 0;
 
 let passed = 0;
 let failed = 0;
@@ -97,6 +109,28 @@ try {
     } catch (error) {
       failed++;
       console.error(`ECHEC ${test.label}: ${error.message}`);
+    }
+  }
+  // Retries and fallback on the main new-order message.
+  const base = { order, provider: "Stripe", amountLabel: "test", voiceover: { ok: true, url: voice } };
+  for (const [label, failures, sent, emailed] of [
+    ["Panne passagère : nouvel essai réussi", 1, true, 0],
+    ["Panne durable : courriel de secours", 3, false, 1],
+  ]) {
+    requests.length = 0;
+    emails.length = 0;
+    failNext = failures;
+    try {
+      await sendNewOrderNotification(base);
+      const main = requests.filter((r) => r.method === "sendMessage" && r.body.text.startsWith("🎉"));
+      assert.equal(main.length, Math.min(failures + 1, 3), "nombre d'essais du message principal");
+      assert.equal(emails.length, emailed, "courriel de secours seulement si tous les essais échouent");
+      if (emailed) assert.ok(emails[0].subject.includes("00000000"), "le courriel cite la commande");
+      passed++;
+      console.log(`OK ${label}`);
+    } catch (error) {
+      failed++;
+      console.error(`ECHEC ${label}: ${error.message}`);
     }
   }
 } finally {

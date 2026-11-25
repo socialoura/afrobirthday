@@ -14,7 +14,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -22,8 +22,13 @@ jobs:
       - name: Type check
         run: npx tsc --noEmit
 
-      - name: Lint
-        run: npm run lint
+      # `next lint` no longer exists in Next 16: run the offline regression checks instead.
+      - name: Regression checks
+        run: |
+          node scripts/check-telegram-music.mjs
+          npm run check:redaction
+          npm run check:faq
+          npm run check:seo-urls
 
       - name: Build
         run: npm run build

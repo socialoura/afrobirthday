@@ -15,24 +15,77 @@ function getChatId(): string | null {
 }
 
 
+// A paid order's only alert goes through here, and a single dropped request
+// used to lose it for good (order D52A192E, 18/11/2026: no alert, late video,
+// PayPal dispute). Transient failures are retried, within a budget that still
+// fits the 60-second function after the media wait.
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const ATTEMPTS = 3;
+const ATTEMPT_TIMEOUT_MS = 12_000;
+const RETRY_DELAYS_MS = [1_500, 4_000];
+
 async function telegramRequest(method: string, body: Record<string, unknown>) {
   const token = getBotToken();
   if (!token) return null;
 
-  try {
-    const res = await fetch(`${TELEGRAM_API}${token}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!res.ok) {
-      console.error(`Telegram ${method} failed:`, res.status);
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    let res: Response | null = null;
+    try {
+      res = await fetch(`${TELEGRAM_API}${token}/${method}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+      });
+    } catch {
+      console.error(`Telegram ${method} request failed (attempt ${attempt}/${ATTEMPTS})`);
     }
-    return res;
-  } catch {
-    console.error(`Telegram ${method} request failed`);
-    return null;
+    if (res && (res.ok || !RETRYABLE_STATUS.has(res.status))) {
+      if (!res.ok) console.error(`Telegram ${method} failed:`, res.status);
+      return res;
+    }
+    if (res) console.error(`Telegram ${method} failed: ${res.status} (attempt ${attempt}/${ATTEMPTS})`);
+    if (attempt === ATTEMPTS) return res;
+    let delay = RETRY_DELAYS_MS[attempt - 1];
+    if (res?.status === 429) {
+      try {
+        const retryAfter = Number((await res.clone().json())?.parameters?.retry_after);
+        if (retryAfter > 0) delay = Math.min(retryAfter * 1_000, 10_000);
+      } catch {
+        // Keep the default delay.
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  return null;
+}
+
+/**
+ * Last resort when the new-order message never reaches Telegram: an email to the
+ * shop's own inbox, where the Hermes mail watcher raises it on its own bot.
+ */
+async function emailNotificationFailure(order: Order, provider: string, amountLabel: string) {
+  const shortId = String(order.id).slice(0, 8).toUpperCase();
+  console.error(`Telegram new-order notification failed for order ${order.id}`);
+  try {
+    const { sendEmailWithResend } = await import("@/lib/resend");
+    const lines = [
+      `La notification Telegram de la commande ${shortId} n'a pas pu être envoyée.`,
+      "",
+      `Commande : ${order.id}`,
+      `Montant : ${amountLabel} (${provider})`,
+      `Livraison : ${order.delivery_method === "express" ? "EXPRESS" : "Standard"}`,
+      "",
+      "La commande est bien payée et enregistrée : traite-la depuis l'admin.",
+    ];
+    await sendEmailWithResend({
+      to: process.env.ORDER_ALERT_EMAIL || "support@afrobirthday.com",
+      subject: `⚠️ Notification Telegram ratée — commande ${shortId}`,
+      text: lines.join("\n"),
+      html: lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""),
+    });
+  } catch (err) {
+    console.error(`Telegram fallback email failed for order ${order.id}:`, err);
   }
 }
 
@@ -201,7 +254,8 @@ export async function sendNewOrderNotification(params: {
   }
 
   // Send main text message
-  await sendTelegramMessage(message);
+  const receipt = await sendTelegramMessage(message);
+  if (!receipt.ok) await emailNotificationFailure(order, provider, amountLabel);
 
   // The customer message goes out on its own so the whole thing can be copied
   // into WeChat in one tap, standing instructions for the video included. It is

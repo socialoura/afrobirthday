@@ -43,7 +43,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
   } else {
-    console.warn("TELEGRAM_WEBHOOK_SECRET is not set: Telegram webhook is not authenticated");
+    // Fail closed: an unauthenticated public route would accept forged updates.
+    console.error("TELEGRAM_WEBHOOK_SECRET is not set: Telegram webhook refused");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
   }
 
   try {

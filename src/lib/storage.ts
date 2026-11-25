@@ -85,6 +85,11 @@ export async function deletePhotoByUrl(url: string): Promise<boolean> {
 
   const key = keyFromPublicUrl(url);
   if (key) {
+    // Supabase Storage is retired: its project no longer resolves and its keys
+    // were removed from production, so these files can be neither reached nor
+    // deleted. Report them like any other URL this cron cannot handle instead of
+    // throwing on every run.
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
     await deleteObject(key);
     return true;
   }

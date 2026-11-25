@@ -265,7 +265,9 @@ export async function sendOrderPaidDiscord(params: {
  * Shared by all paid-confirmation paths. Existing music is attached immediately;
  * link downloads run durably on the VPS and are sent separately by the same bot.
  */
-const MEDIA_DEADLINE_MS = 30_000;
+// 20 s leaves room inside the 60-second function for Telegram retries; a vocal
+// still generating is sent as its own follow-up message.
+const MEDIA_DEADLINE_MS = 20_000;
 
 export async function notifyOrderPaid(params: {
   order: Order;
