@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -43,6 +43,13 @@ interface CustomPaymentModalProps {
   alipayAvailable?: boolean;
   /** Where a redirect method (Alipay) brings the customer back. */
   successPath?: string;
+  /**
+   * Apple Pay / Google Pay buttons, rendered above the card fields. Passed in
+   * rather than imported: WalletButtons imports preloadStripe from here.
+   * Replays (Nov 2026) showed customers opening this modal, facing card
+   * fields only, and closing it.
+   */
+  walletSlot?: ReactNode;
 }
 
 function VisaLogo() {
@@ -109,7 +116,9 @@ function PaymentForm({
   onProcessingChange,
   alipayAvailable = false,
   successPath,
+  walletSlot,
 }: {
+  walletSlot?: ReactNode;
   onProcessingChange: (processing: boolean) => void;
   alipayAvailable?: boolean;
   successPath?: string;
@@ -268,6 +277,9 @@ function PaymentForm({
         <p className="text-3xl font-bold text-primary mt-3">{amount}</p>
       </div>
 
+      {/* Renders nothing on devices without a wallet. */}
+      {walletSlot && <div className="-mt-2 mb-4">{walletSlot}</div>}
+
       {/* Card Form */}
       <div className="bg-dark/50 rounded-2xl p-5 mb-4 border border-white/10">
         <div className="flex items-center gap-2 mb-4 text-accent text-sm">
@@ -354,8 +366,15 @@ function PaymentForm({
         </button>
       )}
 
+      {/* The guarantee in words where the decision is made: "Guaranteed
+          Service" in the badges below said nothing concrete. */}
+      <p className="mt-4 flex items-start justify-center gap-2 text-sm text-white/80 text-center">
+        <ShieldCheck size={16} className="text-green-500 shrink-0 mt-0.5" aria-hidden="true" />
+        <span>{t("guarantee")}</span>
+      </p>
+
       {/* Trust Badges */}
-      <div className="flex items-center justify-center gap-6 mt-5 text-xs text-white/50">
+      <div className="flex items-center justify-center gap-6 mt-4 text-xs text-white/50">
         <div className="flex items-center gap-1.5">
           <CheckCircle2 size={14} className="text-green-500" />
           <span>{t("badges.secure")}</span>
@@ -386,6 +405,7 @@ export default function CustomPaymentModal({
   onSuccess,
   alipayAvailable,
   successPath,
+  walletSlot,
 }: CustomPaymentModalProps) {
   const t = useTranslations("PaymentModal");
   const modalRef = useRef<HTMLDivElement>(null);
@@ -505,6 +525,7 @@ export default function CustomPaymentModal({
             onProcessingChange={handleProcessingChange}
             alipayAvailable={alipayAvailable}
             successPath={successPath}
+            walletSlot={walletSlot}
           />
         </Elements>
       </div>

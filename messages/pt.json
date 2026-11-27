@@ -40,7 +40,9 @@
     },
     "soundOn": "Ativar som",
     "soundOff": "Desativar som",
-    "scrollHint": "Deslize para pedir"
+    "scrollHint": "Deslize para pedir",
+    "tapForSound": "Toque no vídeo para ouvir o som",
+    "miniVideo": "Ver um vídeo de exemplo"
   },
   "Footer": {
     "brand": "Levamos a alegria africana autêntica para aniversários no mundo todo. Cada vídeo é feito com carinho.",
@@ -265,7 +267,10 @@
       "processing": "A preparar a sua foto…",
       "remove": "Remover a foto",
       "trustPrivacy": "Usada apenas no seu vídeo e apagada até 30 dias após a entrega",
-      "trustRefund": "Não gostou? Refazemos grátis ou devolvemos todo o valor em 7 dias"
+      "trustRefund": "Não gostou? Refazemos grátis ou devolvemos todo o valor em 7 dias",
+      "helpExample": "Os dançarinos mostram esta foto no vídeo, para que o aniversariante saiba que foi feito só para ele.",
+      "chooseGallery": "Escolher uma foto da minha galeria",
+      "restored": "Guardámos a foto que tinha escolhido."
     },
     "message": {
       "label": "Mensagem de aniversário",
@@ -322,7 +327,9 @@
       "preparing": "Preparando o pagamento seguro…",
       "setupError": "Não foi possível preparar o pagamento. Tente novamente.",
       "retry": "Tentar novamente",
-      "orCard": "ou pague com cartão"
+      "orCard": "ou pague com cartão",
+      "cardUnavailable": "O pagamento com cartão não carregou neste dispositivo, por isso selecionámos o PayPal. Também pode pagar com cartão através do PayPal.",
+      "usePaypal": "Pagar antes com PayPal"
     },
     "summary": {
       "title": "Resumo",
@@ -391,7 +398,12 @@
       "appliedLabel": "Código aplicado",
       "remove": "Remover"
     },
-    "reassurance": "✓ Garantia de reembolso de 7 dias · Entregue por email em {time}"
+    "reassurance": "✓ Garantia de reembolso de 7 dias · Entregue por email em {time}",
+    "example": {
+      "title": "O que vai receber",
+      "caption": "Um vídeo real: a foto erguida, a sua mensagem gritada com energia e uma dança completa.",
+      "play": "Ver o vídeo de exemplo"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "Criptografia de ponta a ponta",
     "retry": "Tentar novamente",
     "retryWithCard": "Tentar com outro cartão",
-    "globalError": "Não foi possível carregar o formulário de pagamento. Tente novamente."
+    "globalError": "Não foi possível carregar o formulário de pagamento. Tente novamente.",
+    "guarantee": "Garantia de reembolso de 7 dias: se não gostar, refazemos ou devolvemos o dinheiro."
   },
   "LegalMeta": {
     "privacy": {

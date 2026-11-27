@@ -27,8 +27,17 @@ export default function HeroVideoCard() {
         aria-hidden="true"
       />
 
+      {/* The whole card toggles the sound. Replays (Nov 2026) showed visitors
+          tapping the video again and again: only the small button reacted. */}
+      <button
+        type="button"
+        onClick={() => setIsMuted((m) => !m)}
+        className="absolute inset-0 touch-manipulation cursor-pointer"
+        aria-label={isMuted ? tHero("tapForSound") : tHero("soundOff")}
+      />
+
       {/* Caption at bottom of card */}
-      <div className="absolute bottom-0 inset-x-0 p-5 text-white">
+      <div className="absolute bottom-0 inset-x-0 p-5 text-white pointer-events-none">
         <div className="flex items-center gap-2 mb-2">
           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center text-white text-xs font-bold">
             AB

@@ -40,7 +40,9 @@
     },
     "soundOn": "开启声音",
     "soundOff": "关闭声音",
-    "scrollHint": "向下滑动下单"
+    "scrollHint": "向下滑动下单",
+    "tapForSound": "点击视频开启声音",
+    "miniVideo": "观看示例视频"
   },
   "Footer": {
     "brand": "把真实的非洲喜悦带到世界各地的生日。每个视频都用心制作。",
@@ -265,7 +267,10 @@
       "processing": "正在处理您的照片…",
       "remove": "移除照片",
       "trustPrivacy": "仅用于制作您的视频，交付后 30 天内删除",
-      "trustRefund": "不满意？7 天内免费重拍或全额退款"
+      "trustRefund": "不满意？7 天内免费重拍或全额退款",
+      "helpExample": "舞者会在视频中举起这张照片，让寿星知道这是专门为他制作的。",
+      "chooseGallery": "从相册中选择照片",
+      "restored": "我们保留了您之前选择的照片。"
     },
     "message": {
       "label": "生日祝福语",
@@ -322,7 +327,9 @@
       "preparing": "正在准备安全支付…",
       "setupError": "无法准备支付，请重试。",
       "retry": "重试",
-      "orCard": "或使用银行卡支付"
+      "orCard": "或使用银行卡支付",
+      "cardUnavailable": "此设备无法加载银行卡支付，因此我们已为您切换到 PayPal。您也可以通过 PayPal 使用银行卡付款。",
+      "usePaypal": "改用 PayPal 付款"
     },
     "summary": {
       "title": "订单摘要",
@@ -391,7 +398,12 @@
       "appliedLabel": "已使用优惠码",
       "remove": "移除"
     },
-    "reassurance": "✓ 7 天无理由退款 · {time}内通过电子邮件送达"
+    "reassurance": "✓ 7 天无理由退款 · {time}内通过电子邮件送达",
+    "example": {
+      "title": "您将收到什么",
+      "caption": "真实的视频：举起照片、大声喊出您的祝福，再加一段完整的舞蹈。",
+      "play": "播放示例视频"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "端到端加密",
     "retry": "重试",
     "retryWithCard": "尝试其他卡",
-    "globalError": "无法加载支付表单,请重试。"
+    "globalError": "无法加载支付表单,请重试。",
+    "guarantee": "7 天退款保证：不满意，我们重拍或退款。"
   },
   "Success": {
     "title": "支付成功！",

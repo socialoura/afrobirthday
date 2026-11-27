@@ -17,6 +17,8 @@ import { getGeoCountry, hasAdsConsent } from "@/lib/consent";
 import { checkoutVariantFor } from "@/lib/checkoutVariant";
 import { resolveLocalPriceComponent } from "@/lib/currency";
 import { resolveOrderUploads } from "@/lib/orderUploads";
+import { clearPhotoDraft, loadPhotoDraft, savePhotoDraft } from "@/lib/photoDraft";
+import FormExampleVideo from "@/components/sections/FormExampleVideo";
 
 const CustomPaymentModal = dynamic(() => import("@/components/CustomPaymentModal"), { ssr: false });
 const WalletButtons = dynamic(() => import("@/components/WalletButtons"), { ssr: false });
@@ -329,6 +331,11 @@ export default function OrderFormSection() {
   // Compressing a 12 MP / HEIC photo takes seconds on a phone; without a
   // visible state the customer clicked Continue and got "please upload a photo".
   const [photoProcessing, setPhotoProcessing] = useState(false);
+  // The photo came back from the IndexedDB draft after a reload (see photoDraft).
+  const [photoRestored, setPhotoRestored] = useState(false);
+  // Card payment could not be set up (Stripe.js blocked or our API
+  // unreachable): the form switched to PayPal on its own and says so.
+  const [cardFallbackNotice, setCardFallbackNotice] = useState(false);
   const [musicError, setMusicError] = useState<string | null>(null);
   const [paypalError, setPaypalError] = useState<string | null>(null);
   const [musicFile, setMusicFile] = useState<File | null>(null);
@@ -827,9 +834,10 @@ export default function OrderFormSection() {
       .catch(() => {});
   }, []);
 
-  const handlePhotoSelect = async (file: File) => {
-    trackOrderStarted();
-
+  const handlePhotoSelect = async (file: File, options: { restored?: boolean } = {}) => {
+    // A photo brought back from the draft is not a new action by the customer.
+    if (!options.restored) trackOrderStarted();
+    setPhotoRestored(Boolean(options.restored));
     // Decoding is what costs time and memory on a phone, so keep an outer
     // bound on what is worth attempting at all. Between this and the 5 MB
     // limit sits the range compression can rescue.
@@ -860,16 +868,51 @@ export default function OrderFormSection() {
     setPhotoError(null);
     photoUrlRef.current = null;
     setStripeClientSecret(null);
-    beginPhotoUpload(finalFile);
-    preloadPaymentAssets();
-    captureEvent(ANALYTICS_EVENTS.PHOTO_SELECTED, { file_size_kb: Math.round(finalFile.size / 1024) });
+    if (!options.restored) {
+      // A restored photo is uploaded only if the customer goes on to pay
+      // (resolveUploadedFiles uploads what was not uploaded yet): restoring
+      // happens on every page load while a draft exists.
+      beginPhotoUpload(finalFile);
+      preloadPaymentAssets();
+      savePhotoDraft(finalFile);
+      captureEvent(ANALYTICS_EVENTS.PHOTO_SELECTED, { file_size_kb: Math.round(finalFile.size / 1024) });
+    }
     const reader = new FileReader();
     reader.onload = (e) => setPhotoPreview(e.target?.result as string);
     reader.readAsDataURL(finalFile);
   };
 
+  // Bring back a photo picked before a reload. Android discards the tab
+  // while the gallery is open or after an app switch (session replays, Nov
+  // 2026), and having to pick the photo again is where some customers left.
+  const photoRestoreTriedRef = useRef(false);
+  useEffect(() => {
+    if (photoRestoreTriedRef.current) return;
+    photoRestoreTriedRef.current = true;
+    loadPhotoDraft().then((file) => {
+      if (file && !photoUploadRef.current && !photoUrlRef.current) {
+        handlePhotoSelect(file, { restored: true });
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const scrollToOrderTop = () => {
     document.getElementById("order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // A failed "Continue" used to leave the error above the screen: one
+  // customer pressed it seven times, retyping a valid e-mail, while the real
+  // problem was the missing photo higher up (session replay, Nov 2026).
+  const revealField = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const focusable = el.matches("input, textarea, button")
+      ? el
+      : el.querySelector<HTMLElement>("input, textarea, button");
+    // preventScroll: the smooth scroll above is already on its way.
+    focusable?.focus({ preventScroll: true });
   };
 
   // Manual field-scoped validation (not RHF's trigger()) — with a zod
@@ -879,29 +922,54 @@ export default function OrderFormSection() {
     if (photoProcessing) return;
     let ok = true;
 
-    if (!photo) {
-      setPhotoError(t("alerts.photoMissing"));
-      ok = false;
-    } else {
-      setPhotoError(null);
-    }
+    // Checked in the order the fields appear (message, e-mail, photo) so the
+    // first failure is the one scrolled to.
+    let firstInvalid: string | null = null;
 
     clearErrors(["message", "email"]);
     const messageValue = getValues("message") ?? "";
     if (messageValue.trim().length < 3) {
       setError("message", { type: "manual", message: t("errors.messageMin") });
       ok = false;
+      firstInvalid ??= "order-message";
     } else if (messageValue.length > 100) {
       setError("message", { type: "manual", message: t("errors.messageMax") });
       ok = false;
+      firstInvalid ??= "order-message";
     }
-    const emailValue = getValues("email") ?? "";
+    // Trimmed: a trailing space from the phone keyboard's autocomplete made a
+    // valid address fail, and the server trims it anyway.
+    const emailValue = (getValues("email") ?? "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
       setError("email", { type: "manual", message: t("errors.emailInvalid") });
       ok = false;
+      firstInvalid ??= "order-email";
+    } else if (emailValue !== getValues("email")) {
+      setValue("email", emailValue);
     }
 
-    if (!ok) return;
+    if (!photo) {
+      setPhotoError(t("alerts.photoMissing"));
+      ok = false;
+      firstInvalid ??= "order-photo";
+    } else {
+      setPhotoError(null);
+    }
+
+    if (!ok) {
+      if (firstInvalid) revealField(firstInvalid);
+      return;
+    }
+    // Identify as soon as the e-mail is known, not at the payment step: the
+    // events before and after the payment then share one person, which the
+    // Nov 2026 funnel analysis had to reconstruct by hand.
+    withPostHog((ph) => ph.identify(emailValue, { email: emailValue }));
+    // A photo restored from the draft has not been uploaded yet: start now,
+    // so it is ready by the payment step like a freshly picked one.
+    if (photo && !photoUploadRef.current && !photoUrlRef.current) {
+      beginPhotoUpload(photo);
+      preloadPaymentAssets();
+    }
     captureEvent(ANALYTICS_EVENTS.ORDER_FORM_STEP_COMPLETED, { step: 1 });
     setCurrentStep(2);
     scrollToOrderTop();
@@ -915,6 +983,7 @@ export default function OrderFormSection() {
         new URL(linkValue);
       } catch {
         setError("musicLink", { type: "manual", message: t("errors.musicLinkInvalid") });
+        revealField("order-music-link");
         return;
       }
     }
@@ -922,6 +991,7 @@ export default function OrderFormSection() {
     // to dance to, and the server now rejects the order.
     if (musicOption === "custom" && !linkValue && !musicFile) {
       setError("musicLink", { type: "manual", message: t("errors.musicRequired") });
+      revealField("order-music-link");
       return;
     }
     captureEvent(ANALYTICS_EVENTS.ORDER_FORM_STEP_COMPLETED, { step: 2 });
@@ -1142,6 +1212,37 @@ export default function OrderFormSection() {
     t,
   ]);
 
+  // Stripe.js blocked or unreachable (ad blockers, Samsung Internet's
+  // tracker blocking, flaky networks): card payment can never work, so switch
+  // to PayPal instead of leaving the customer on a button that cannot work.
+  // A customer lost exactly this way on 16 Nov 2026 ("Failed to load
+  // Stripe.js", four setup failures, no order).
+  const switchToPaypal = useCallback(
+    (reason: string) => {
+      if (getValues("paymentMethod") !== "card") return;
+      setValue("paymentMethod", "paypal");
+      setCardFallbackNotice(true);
+      captureEvent(ANALYTICS_EVENTS.STRIPE_UNAVAILABLE, { reason, fallback: "paypal" });
+    },
+    [getValues, setValue]
+  );
+
+  useEffect(() => {
+    if (currentStep !== 3 || paymentMethod !== "card") return;
+    let cancelled = false;
+    import("@/components/CustomPaymentModal")
+      .then((mod) => mod.preloadStripe())
+      .then((stripe) => {
+        if (!cancelled && !stripe) switchToPaypal("stripe_js_unavailable");
+      })
+      .catch((err) => {
+        if (!cancelled) switchToPaypal(err instanceof Error ? err.message : "stripe_js_failed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentStep, paymentMethod, switchToPaypal]);
+
   useEffect(() => {
     if (currentStep !== 3) return;
     if (paymentMethod !== "card") return;
@@ -1199,6 +1300,7 @@ export default function OrderFormSection() {
   }, [currentOrderId, finalTotal, finalTotalUsd, localCurrency, activeLocale]);
 
   const handlePaymentSuccess = useCallback(() => {
+    clearPhotoDraft();
     window.location.href = successPath;
   }, [successPath]);
 
@@ -1232,17 +1334,84 @@ export default function OrderFormSection() {
             className="grid gap-8 lg:grid-cols-12"
           >
             <div className="lg:col-span-7 space-y-6">
+              {/* At step 1 and at payment: the two moments replays showed
+                  visitors scrolling away to rewatch the examples. */}
+              {currentStep !== 2 && <FormExampleVideo />}
+
               {currentStep === 1 && (
               <div className="glass-card p-6 space-y-6">
+              {/* Message and e-mail come first, the photo last. Session replays
+                  (Nov 2026) showed the photo as the point where phones were
+                  lost: the gallery opens, the tab is left, sometimes discarded.
+                  With the e-mail already typed, the draft keeps it. */}
+              {/* Custom Message */}
+              <div>
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <label htmlFor="order-message" className="block font-semibold text-white">
+                      {t("message.label")} <span className="text-red-400">*</span>
+                    </label>
+                    <p className="text-white/70 text-sm mt-1">
+                      {t("message.help")}
+                    </p>
+                  </div>
+                  <MessageCounter control={control} />
+                </div>
+
+                <textarea
+                  id="order-message"
+                  {...register("message")}
+                  onFocus={trackOrderStarted}
+                  placeholder={t("message.placeholder")}
+                  maxLength={100}
+                  rows={3}
+                  className={cn(
+                    "w-full px-4 py-3 border rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary bg-white/5 text-white placeholder:text-white/50 text-base min-h-[100px]",
+                    errors.message ? "border-red-400" : "border-white/20"
+                  )}
+                />
+                {errors.message && (
+                  <p className="text-red-400 text-sm mt-2" role="alert">{errors.message.message}</p>
+                )}
+              </div>
+
+              {/* Email */}
+              <div className="border-t border-white/10 pt-6">
+                <label htmlFor="order-email" className="block font-semibold mb-2 text-white">
+                  {t("email.label")} <span className="text-red-400">*</span>
+                </label>
+                <p className="text-white/70 text-sm mb-4">
+                  {t("email.help")}
+                </p>
+                <input
+                  id="order-email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  {...register("email")}
+                  onFocus={trackOrderStarted}
+                  placeholder={t("email.placeholder")}
+                  className={cn(
+                    "w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary bg-white/5 text-white placeholder:text-white/50 text-base h-12",
+                    errors.email ? "border-red-400" : "border-white/20"
+                  )}
+                />
+                {errors.email && (
+                  <p className="text-red-400 text-sm mt-2" role="alert">{errors.email.message}</p>
+                )}
+              </div>
+
                 {/* Photo Upload */}
-                <div>
+                <div id="order-photo" className="border-t border-white/10 pt-6 scroll-mt-24">
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div>
                     <label className="block font-semibold text-white">
                       {t("photo.label")} <span className="text-red-400">*</span>
                     </label>
+                    {/* Says what the photo is for: nothing on the form did,
+                        and visitors left it to rewatch the examples. */}
                     <p className="text-white/70 text-sm mt-1">
-                      {t("photo.help")}
+                      {t("photo.helpExample")}
                     </p>
                   </div>
                   <div className="hidden sm:flex items-center gap-2 text-white/70 text-sm">
@@ -1258,6 +1427,8 @@ export default function OrderFormSection() {
                     "border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all",
                     photoPreview
                       ? "border-success bg-success/10"
+                      : photoError
+                      ? "border-red-400 bg-red-400/5"
                       : "border-white/20 hover:border-primary bg-white/5"
                   )}
                 >
@@ -1285,6 +1456,8 @@ export default function OrderFormSection() {
                           setPhoto(null);
                           setPhotoPreview(null);
                           setPhotoError(null);
+                          setPhotoRestored(false);
+                          clearPhotoDraft();
                         }}
                         aria-label={t("photo.remove")}
                         className="absolute -top-2 -right-2 w-7 h-7 bg-error text-white rounded-full flex items-center justify-center"
@@ -1293,12 +1466,14 @@ export default function OrderFormSection() {
                       </button>
                     </div>
                   ) : (
-                    <label className="cursor-pointer">
+                    <label className="cursor-pointer block">
                       <div className="mx-auto w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
                         <Upload size={26} className="text-white/60" />
                       </div>
-                      <p className="text-white/80 font-medium">{t("photo.dropHere")}</p>
-                      <p className="text-white/70 text-sm mt-1">
+                      {/* "Drop your image here" means nothing on a phone. */}
+                      <p className="sm:hidden text-white font-semibold">{t("photo.chooseGallery")}</p>
+                      <p className="hidden sm:block text-white/80 font-medium">{t("photo.dropHere")}</p>
+                      <p className="hidden sm:block text-white/70 text-sm mt-1">
                         {t("photo.or")} <span className="text-primary-400 font-semibold">{t("photo.browse")}</span>
                       </p>
                       <p className="text-xs text-white/60 mt-3">
@@ -1316,6 +1491,12 @@ export default function OrderFormSection() {
                     </label>
                   )}
                 </div>
+                {photoRestored && photoPreview && !photoError && (
+                  <p className="text-success text-sm mt-2 flex items-center gap-1.5">
+                    <Check size={14} aria-hidden="true" />
+                    {t("photo.restored")}
+                  </p>
+                )}
                 {photoError && (
                   <p className="text-red-400 text-sm mt-2" role="alert">{photoError}</p>
                 )}
@@ -1338,61 +1519,6 @@ export default function OrderFormSection() {
                   </li>
                 </ul>
               </div>
-
-              {/* Custom Message */}
-              <div className="border-t border-white/10 pt-6">
-                <div className="flex items-start justify-between gap-4 mb-4">
-                  <div>
-                    <label htmlFor="order-message" className="block font-semibold text-white">
-                      {t("message.label")} <span className="text-red-400">*</span>
-                    </label>
-                    <p className="text-white/70 text-sm mt-1">
-                      {t("message.help")}
-                    </p>
-                  </div>
-                  <MessageCounter control={control} />
-                </div>
-
-                <textarea
-                  id="order-message"
-                  {...register("message")}
-                  onFocus={trackOrderStarted}
-                  placeholder={t("message.placeholder")}
-                  maxLength={100}
-                  rows={3}
-                  className={cn(
-                    "w-full px-4 py-3 border rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary bg-white/5 text-white placeholder:text-white/50 text-base min-h-[100px]",
-                    errors.message ? "border-red-400" : "border-white/20"
-                  )}
-                />
-                {errors.message && (
-                  <p className="text-red-400 text-sm mt-2">{errors.message.message}</p>
-                )}
-              </div>
-
-              {/* Email */}
-              <div className="border-t border-white/10 pt-6">
-                <label htmlFor="order-email" className="block font-semibold mb-2 text-white">
-                  {t("email.label")} <span className="text-red-400">*</span>
-                </label>
-                <p className="text-white/70 text-sm mb-4">
-                  {t("email.help")}
-                </p>
-                <input
-                  id="order-email"
-                  type="email"
-                  {...register("email")}
-                  onFocus={trackOrderStarted}
-                  placeholder={t("email.placeholder")}
-                  className={cn(
-                    "w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary bg-white/5 text-white placeholder:text-white/50 text-base h-12",
-                    errors.email ? "border-red-400" : "border-white/20"
-                  )}
-                />
-                {errors.email && (
-                  <p className="text-red-400 text-sm mt-2">{errors.email.message}</p>
-                )}
-                </div>
               </div>
               )}
 
@@ -1454,6 +1580,7 @@ export default function OrderFormSection() {
               {musicOption === "custom" && (
                 <div className="mt-4 space-y-3">
                   <input
+                    id="order-music-link"
                     type="text"
                     {...register("musicLink")}
                     placeholder={t("music.linkPlaceholder")}
@@ -1763,14 +1890,30 @@ export default function OrderFormSection() {
                   <div className="mt-5 pt-5 border-t border-white/10 text-center flex flex-col items-center gap-3">
                     <AlertTriangle size={22} className="text-primary" aria-hidden="true" />
                     <p className="text-sm text-white/80">{paymentSetupError}</p>
-                    <button
-                      type="button"
-                      onClick={setupCardPayment}
-                      className="btn-secondary py-2.5 px-5 text-sm"
-                    >
-                      {t("payment.retry")}
-                    </button>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={setupCardPayment}
+                        className="btn-secondary py-2.5 px-5 text-sm"
+                      >
+                        {t("payment.retry")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => switchToPaypal("setup_failed_manual")}
+                        className="btn-secondary py-2.5 px-5 text-sm inline-flex items-center gap-2"
+                      >
+                        <Wallet size={16} aria-hidden="true" />
+                        {t("payment.usePaypal")}
+                      </button>
+                    </div>
                   </div>
+                )}
+
+                {paymentMethod === "paypal" && cardFallbackNotice && (
+                  <p className="mt-4 text-sm text-white/80 bg-white/5 border border-white/10 rounded-xl p-3" role="status">
+                    {t("payment.cardUnavailable")}
+                  </p>
                 )}
               </div>
 
@@ -1991,6 +2134,17 @@ export default function OrderFormSection() {
           onSuccess={handlePaymentSuccess}
           alipayAvailable={alipayAvailable}
           successPath={successPath}
+          walletSlot={
+            <WalletButtons
+              clientSecret={stripeClientSecret}
+              orderId={currentOrderId}
+              locale={activeLocale}
+              value={finalTotal}
+              valueUsd={finalTotalUsd}
+              currency={localCurrency}
+              onSuccess={handlePaymentSuccess}
+            />
+          }
         />
       )}
     </section>

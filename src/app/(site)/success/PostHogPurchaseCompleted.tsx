@@ -4,12 +4,17 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { ORDER_DRAFT_STORAGE_KEY } from "@/lib/utils";
 import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
+import { clearPhotoDraft } from "@/lib/photoDraft";
 
 type OrderSummary = { status: string; value: number; currency: string; valueUsd: number };
 
-/** The webhook may land a moment after the redirect: retry briefly. */
+/**
+ * The webhook may land a moment after the redirect: retry for about 30 s.
+ * Ten seconds was not enough: in Nov 2026 PostHog had paid sessions
+ * (payment_succeeded) with no order_completed, which split the funnel.
+ */
 async function fetchPaidSummary(orderId: string): Promise<OrderSummary | null> {
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 15; attempt++) {
     try {
       const res = await fetch(`/api/order-summary?orderId=${encodeURIComponent(orderId)}`, {
         cache: "no-store",
@@ -47,6 +52,7 @@ export default function PostHogPurchaseCompleted() {
     } catch {
       // ignore
     }
+    clearPhotoDraft();
 
     const key = `posthog_purchase_sent_${orderId}`;
     try {

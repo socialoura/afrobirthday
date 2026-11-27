@@ -40,7 +40,9 @@
     },
     "soundOn": "Geluid aanzetten",
     "soundOff": "Geluid uitzetten",
-    "scrollHint": "Scroll om te bestellen"
+    "scrollHint": "Scroll om te bestellen",
+    "tapForSound": "Tik op de video voor geluid",
+    "miniVideo": "Bekijk een voorbeeldvideo"
   },
   "Footer": {
     "brand": "We brengen authentieke Afrikaanse vreugde naar verjaardagen wereldwijd. Elke video is met liefde gemaakt.",
@@ -265,7 +267,10 @@
       "processing": "Je foto wordt voorbereid…",
       "remove": "Foto verwijderen",
       "trustPrivacy": "Alleen gebruikt voor je video, binnen 30 dagen na levering verwijderd",
-      "trustRefund": "Niet tevreden? Gratis opnieuw gemaakt of alles terugbetaald binnen 7 dagen"
+      "trustRefund": "Niet tevreden? Gratis opnieuw gemaakt of alles terugbetaald binnen 7 dagen",
+      "helpExample": "De dansers houden deze foto omhoog in de video, zodat de jarige weet dat hij speciaal voor hem is gemaakt.",
+      "chooseGallery": "Kies een foto uit mijn galerij",
+      "restored": "We hebben de foto bewaard die je had gekozen."
     },
     "message": {
       "label": "Verjaardagsbericht",
@@ -322,7 +327,9 @@
       "preparing": "Veilige betaling wordt voorbereid…",
       "setupError": "Betaling kon niet worden voorbereid. Probeer het opnieuw.",
       "retry": "Opnieuw proberen",
-      "orCard": "of betaal met kaart"
+      "orCard": "of betaal met kaart",
+      "cardUnavailable": "Betalen met kaart kon op dit apparaat niet laden, daarom hebben we PayPal gekozen. Via PayPal kun je ook met je kaart betalen.",
+      "usePaypal": "Liever met PayPal betalen"
     },
     "summary": {
       "title": "Overzicht",
@@ -391,7 +398,12 @@
       "appliedLabel": "Korting toegepast",
       "remove": "Verwijderen"
     },
-    "reassurance": "✓ 7 dagen niet-goed-geld-terug · Per e-mail geleverd in {time}"
+    "reassurance": "✓ 7 dagen niet-goed-geld-terug · Per e-mail geleverd in {time}",
+    "example": {
+      "title": "Dit ontvang je",
+      "caption": "Een echte video: de foto omhoog gehouden, je bericht luid geroepen en een complete dans.",
+      "play": "Voorbeeldvideo afspelen"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "End-to-end versleuteld",
     "retry": "Opnieuw proberen",
     "retryWithCard": "Probeer een andere kaart",
-    "globalError": "Het betaalformulier kon niet worden geladen. Probeer het opnieuw."
+    "globalError": "Het betaalformulier kon niet worden geladen. Probeer het opnieuw.",
+    "guarantee": "7 dagen geld-terug-garantie: niet tevreden, dan maken we hem opnieuw of betalen we terug."
   },
   "LegalMeta": {
     "privacy": {

@@ -40,7 +40,9 @@
     },
     "soundOn": "Attiva audio",
     "soundOff": "Disattiva audio",
-    "scrollHint": "Scorri per ordinare"
+    "scrollHint": "Scorri per ordinare",
+    "tapForSound": "Tocca il video per l'audio",
+    "miniVideo": "Guarda un video di esempio"
   },
   "Footer": {
     "brand": "Portiamo la gioia africana autentica ai compleanni di tutto il mondo. Ogni video è creato con amore.",
@@ -265,7 +267,10 @@
       "processing": "Preparazione della foto…",
       "remove": "Rimuovi la foto",
       "trustPrivacy": "Usata solo per il tuo video, eliminata entro 30 giorni dalla consegna",
-      "trustRefund": "Non ti piace? Lo rifacciamo gratis o ti rimborsiamo tutto entro 7 giorni"
+      "trustRefund": "Non ti piace? Lo rifacciamo gratis o ti rimborsiamo tutto entro 7 giorni",
+      "helpExample": "I ballerini mostrano questa foto nel video, così il festeggiato sa che è stato fatto solo per lui.",
+      "chooseGallery": "Scegli una foto dalla mia galleria",
+      "restored": "Abbiamo conservato la foto che avevi scelto."
     },
     "message": {
       "label": "Messaggio di compleanno",
@@ -322,7 +327,9 @@
       "preparing": "Preparazione del pagamento sicuro…",
       "setupError": "Impossibile preparare il pagamento. Riprova.",
       "retry": "Riprova",
-      "orCard": "oppure paga con carta"
+      "orCard": "oppure paga con carta",
+      "cardUnavailable": "Il pagamento con carta non si è caricato su questo dispositivo, quindi abbiamo selezionato PayPal. Puoi pagare con carta anche tramite PayPal.",
+      "usePaypal": "Paga invece con PayPal"
     },
     "summary": {
       "title": "Riepilogo",
@@ -391,7 +398,12 @@
       "appliedLabel": "Codice applicato",
       "remove": "Rimuovi"
     },
-    "reassurance": "✓ Soddisfatti o rimborsati per 7 giorni · Consegna via email in {time}"
+    "reassurance": "✓ Soddisfatti o rimborsati per 7 giorni · Consegna via email in {time}",
+    "example": {
+      "title": "Cosa riceverai",
+      "caption": "Un video vero: la foto mostrata, il tuo messaggio gridato a gran voce e un ballo completo.",
+      "play": "Guarda il video di esempio"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "Crittografato end-to-end",
     "retry": "Riprova",
     "retryWithCard": "Prova con un'altra carta",
-    "globalError": "Impossibile caricare il modulo di pagamento. Riprova."
+    "globalError": "Impossibile caricare il modulo di pagamento. Riprova.",
+    "guarantee": "Soddisfatti o rimborsati per 7 giorni: se non ti piace, rifacciamo il video o ti rimborsiamo."
   },
   "LegalMeta": {
     "privacy": {

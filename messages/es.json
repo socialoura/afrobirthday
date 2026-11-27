@@ -40,7 +40,9 @@
     },
     "soundOn": "Activar sonido",
     "soundOff": "Silenciar",
-    "scrollHint": "Desplázate para pedir"
+    "scrollHint": "Desplázate para pedir",
+    "tapForSound": "Toca el vídeo para activar el sonido",
+    "miniVideo": "Ver un vídeo de ejemplo"
   },
   "Footer": {
     "brand": "Llevamos la alegría africana auténtica a cumpleaños en todo el mundo. Cada vídeo se crea con cariño.",
@@ -265,7 +267,10 @@
       "processing": "Preparando tu foto…",
       "remove": "Quitar la foto",
       "trustPrivacy": "Solo se usa para tu video y se borra a los 30 días de la entrega",
-      "trustRefund": "¿No te convence? Lo repetimos gratis o te devolvemos todo en 7 días"
+      "trustRefund": "¿No te convence? Lo repetimos gratis o te devolvemos todo en 7 días",
+      "helpExample": "Los bailarines muestran esta foto en el vídeo, para que la persona homenajeada sepa que está hecho solo para ella.",
+      "chooseGallery": "Elegir una foto de mi galería",
+      "restored": "Hemos guardado la foto que habías elegido."
     },
     "message": {
       "label": "Mensaje de cumpleaños",
@@ -322,7 +327,9 @@
       "preparing": "Preparando el pago seguro…",
       "setupError": "No pudimos preparar el pago. Inténtalo de nuevo.",
       "retry": "Reintentar",
-      "orCard": "o paga con tarjeta"
+      "orCard": "o paga con tarjeta",
+      "cardUnavailable": "El pago con tarjeta no ha podido cargarse en este dispositivo, así que hemos seleccionado PayPal. También puedes pagar con tarjeta a través de PayPal.",
+      "usePaypal": "Pagar mejor con PayPal"
     },
     "summary": {
       "title": "Resumen",
@@ -391,7 +398,12 @@
       "appliedLabel": "Código aplicado",
       "remove": "Quitar"
     },
-    "reassurance": "✓ Garantía de devolución de 7 días · Entregado por email en {time}"
+    "reassurance": "✓ Garantía de devolución de 7 días · Entregado por email en {time}",
+    "example": {
+      "title": "Lo que vas a recibir",
+      "caption": "Un vídeo real: la foto en alto, tu mensaje gritado con energía y un baile completo.",
+      "play": "Ver el vídeo de ejemplo"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "Cifrado de extremo a extremo",
     "retry": "Reintentar",
     "retryWithCard": "Probar con otra tarjeta",
-    "globalError": "No se pudo cargar el formulario de pago. Inténtalo de nuevo."
+    "globalError": "No se pudo cargar el formulario de pago. Inténtalo de nuevo.",
+    "guarantee": "Garantía de reembolso de 7 días: si no te gusta, lo rehacemos o te devolvemos el dinero."
   },
   "Success": {
     "title": "¡Pago exitoso!",

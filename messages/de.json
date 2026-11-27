@@ -40,7 +40,9 @@
     },
     "soundOn": "Ton einschalten",
     "soundOff": "Ton ausschalten",
-    "scrollHint": "Scrollen zum Bestellen"
+    "scrollHint": "Scrollen zum Bestellen",
+    "tapForSound": "Tippe auf das Video für Ton",
+    "miniVideo": "Beispielvideo ansehen"
   },
   "Footer": {
     "brand": "Wir bringen authentische afrikanische Freude zu Geburtstagen weltweit. Jedes Video wird mit Liebe erstellt.",
@@ -265,7 +267,10 @@
       "processing": "Dein Foto wird vorbereitet…",
       "remove": "Foto entfernen",
       "trustPrivacy": "Nur für dein Video verwendet, 30 Tage nach Lieferung gelöscht",
-      "trustRefund": "Nicht zufrieden? Kostenlos neu gedreht oder volle Erstattung innerhalb von 7 Tagen"
+      "trustRefund": "Nicht zufrieden? Kostenlos neu gedreht oder volle Erstattung innerhalb von 7 Tagen",
+      "helpExample": "Die Tänzer halten dieses Foto im Video hoch, damit das Geburtstagskind weiß, dass es nur für sie gemacht wurde.",
+      "chooseGallery": "Foto aus meiner Galerie wählen",
+      "restored": "Wir haben das Foto behalten, das du ausgewählt hattest."
     },
     "message": {
       "label": "Geburtstagsnachricht",
@@ -322,7 +327,9 @@
       "preparing": "Sichere Zahlung wird vorbereitet…",
       "setupError": "Zahlung konnte nicht vorbereitet werden. Bitte erneut versuchen.",
       "retry": "Erneut versuchen",
-      "orCard": "oder mit Karte zahlen"
+      "orCard": "oder mit Karte zahlen",
+      "cardUnavailable": "Die Kartenzahlung konnte auf diesem Gerät nicht geladen werden, deshalb haben wir PayPal ausgewählt. Über PayPal kannst du auch mit Karte zahlen.",
+      "usePaypal": "Stattdessen mit PayPal zahlen"
     },
     "summary": {
       "title": "Zusammenfassung",
@@ -391,7 +398,12 @@
       "appliedLabel": "Gutschein angewendet",
       "remove": "Entfernen"
     },
-    "reassurance": "✓ 7 Tage Geld-zurück-Garantie · Lieferung per E-Mail in {time}"
+    "reassurance": "✓ 7 Tage Geld-zurück-Garantie · Lieferung per E-Mail in {time}",
+    "example": {
+      "title": "Das bekommst du",
+      "caption": "Ein echtes Video: das Foto hochgehalten, deine Nachricht laut gerufen und ein ganzer Tanz.",
+      "play": "Beispielvideo abspielen"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "Ende-zu-Ende verschlüsselt",
     "retry": "Erneut versuchen",
     "retryWithCard": "Andere Karte versuchen",
-    "globalError": "Das Zahlungsformular konnte nicht geladen werden. Bitte versuche es erneut."
+    "globalError": "Das Zahlungsformular konnte nicht geladen werden. Bitte versuche es erneut.",
+    "guarantee": "7 Tage Geld-zurück-Garantie: nicht zufrieden, wir drehen neu oder erstatten."
   },
   "Success": {
     "title": "Zahlung erfolgreich!",

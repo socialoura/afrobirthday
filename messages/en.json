@@ -40,7 +40,9 @@
     },
     "soundOn": "Unmute video",
     "soundOff": "Mute video",
-    "scrollHint": "Scroll to order"
+    "scrollHint": "Scroll to order",
+    "tapForSound": "Tap the video for sound",
+    "miniVideo": "Watch an example video"
   },
   "Footer": {
     "brand": "Spreading authentic African joy to birthdays worldwide. Every video is crafted with love.",
@@ -265,7 +267,10 @@
       "processing": "Preparing your photo…",
       "remove": "Remove photo",
       "trustPrivacy": "Used only for your video, deleted within 30 days of delivery",
-      "trustRefund": "Not happy? Free remake or full refund within 7 days"
+      "trustRefund": "Not happy? Free remake or full refund within 7 days",
+      "helpExample": "The dancers hold up this photo in the video, so the birthday person knows it was made just for them.",
+      "chooseGallery": "Choose a photo from my gallery",
+      "restored": "We kept the photo you had chosen."
     },
     "message": {
       "label": "Birthday Message",
@@ -322,7 +327,9 @@
       "preparing": "Preparing your secure payment…",
       "setupError": "We couldn't set up payment. Please try again.",
       "retry": "Try again",
-      "orCard": "or pay by card"
+      "orCard": "or pay by card",
+      "cardUnavailable": "Card payment couldn't load on this device, so we switched you to PayPal. You can also pay by card through PayPal.",
+      "usePaypal": "Pay with PayPal instead"
     },
     "promo": {
       "label": "Promo code",
@@ -391,7 +398,12 @@
       "recent": "Rates updated recently",
       "updatedAt": "Rates updated {time}"
     },
-    "reassurance": "✓ 100% money-back guarantee for 7 days · Delivered by email in {time}"
+    "reassurance": "✓ 100% money-back guarantee for 7 days · Delivered by email in {time}",
+    "example": {
+      "title": "What you'll receive",
+      "caption": "A real video: the photo held up, your message shouted out loud, and a full dance.",
+      "play": "Play the example video"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "End-to-end encrypted",
     "retry": "Retry",
     "retryWithCard": "Try another card",
-    "globalError": "We couldn't load the payment form. Please try again."
+    "globalError": "We couldn't load the payment form. Please try again.",
+    "guarantee": "7-day money-back guarantee: not happy, we remake or refund."
   },
   "Chat": {
     "open": "Open chat",

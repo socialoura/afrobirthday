@@ -15,6 +15,28 @@ import { isOperatorPage } from "@/lib/pageSettled";
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 
+/**
+ * Headless and automated browsers. In Nov 2026, 25 of the 114 "direct"
+ * visitors were desktop Chrome on Linux leaving within 10 s, 22 of them
+ * without a single scroll: crawlers and uptime checks with an ordinary
+ * user agent, which posthog-js's own bot list does not catch. They inflated
+ * the visitor count and dragged every conversion rate down.
+ * navigator.webdriver is set by Puppeteer, Playwright and Selenium.
+ */
+// "bot" as a crawler name ("Googlebot/2.1", "AhrefsBot;") or a word on its
+// own, but not inside a model name: Cubot phones send "CUBOT X30".
+const AUTOMATED_UA =
+  /HeadlessChrome|Lighthouse|PageSpeed|GTmetrix|Pingdom|UptimeRobot|StatusCake|crawler|spider|[a-z]bot[/;)]|(?:^|[^a-z])bot(?:[^a-z]|$)/i;
+
+function isAutomatedBrowser(): boolean {
+  try {
+    if (navigator.webdriver) return true;
+    return AUTOMATED_UA.test(navigator.userAgent);
+  } catch {
+    return false;
+  }
+}
+
 let instance: PostHog | null = null;
 let loading: Promise<void> | null = null;
 let landingPageviewSent = false;
@@ -24,6 +46,7 @@ export function withPostHog(fn: (ph: PostHog) => void): void {
   if (typeof window === "undefined" || !token) return;
   // PostHog never loads there: queuing would only hold calls forever.
   if (isOperatorPage(window.location.pathname)) return;
+  if (isAutomatedBrowser()) return;
   if (instance) {
     fn(instance);
     return;
@@ -34,6 +57,7 @@ export function withPostHog(fn: (ph: PostHog) => void): void {
 export function loadPostHog(): Promise<void> {
   if (typeof window === "undefined" || !token) return Promise.resolve();
   if (isOperatorPage(window.location.pathname)) return Promise.resolve();
+  if (isAutomatedBrowser()) return Promise.resolve();
   if (loading) return loading;
 
   loading = import("posthog-js").then(({ default: posthog }) => {

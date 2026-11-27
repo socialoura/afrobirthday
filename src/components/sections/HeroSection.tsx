@@ -65,8 +65,33 @@ export default async function HeroSection() {
               {tHero("subtitle1")} {tHero("subtitle2")}
             </p>
 
-            {/* Price block (client: visitor's currency) */}
-            <HeroPrice />
+            {/* Price block (client: visitor's currency). On phones the dancers
+                sit next to it: the first screen showed only text and a price,
+                the video card starting below the fold (Nov 2026). The poster
+                is already preloaded above, so this costs no extra download. */}
+            <div className="flex items-center justify-center gap-4 lg:block">
+              <a
+                href="#hero-video"
+                aria-label={tHero("miniVideo")}
+                className="lg:hidden relative w-[72px] aspect-[9/16] shrink-0 mb-7 rounded-xl overflow-hidden border border-white/15 shadow-lg"
+              >
+                <img
+                  src={siteMedia("showcase_1-poster.webp")}
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/20" aria-hidden="true">
+                  <span className="w-7 h-7 rounded-full bg-white/90 flex items-center justify-center">
+                    <Play size={12} className="text-dark ms-0.5" fill="currentColor" />
+                  </span>
+                </span>
+              </a>
+              <div className="text-start">
+                <HeroPrice />
+              </div>
+            </div>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 mb-8 sm:items-center sm:justify-center lg:justify-start">
@@ -126,7 +151,7 @@ export default async function HeroSection() {
 
           {/* ───────── RIGHT: Video preview card + floating proof ───────── */}
           <div className="order-2 lg:col-span-5 relative">
-            <div className="relative max-w-[360px] mx-auto lg:max-w-none">
+            <div id="hero-video" className="relative max-w-[360px] mx-auto lg:max-w-none scroll-mt-24">
               {/* Glow halo behind card */}
               <div className="absolute -inset-6 rounded-[2rem] card-glow" aria-hidden="true" />
 

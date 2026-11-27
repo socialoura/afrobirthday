@@ -40,7 +40,9 @@
     },
     "soundOn": "Activer le son",
     "soundOff": "Couper le son",
-    "scrollHint": "Défiler pour commander"
+    "scrollHint": "Défiler pour commander",
+    "tapForSound": "Touchez la vidéo pour le son",
+    "miniVideo": "Voir une vidéo d'exemple"
   },
   "Footer": {
     "brand": "Nous répandons la joie africaine authentique pour des anniversaires partout dans le monde. Chaque vidéo est faite avec amour.",
@@ -265,7 +267,10 @@
       "processing": "Préparation de votre photo…",
       "remove": "Retirer la photo",
       "trustPrivacy": "Utilisée uniquement pour votre vidéo, supprimée sous 30 jours après la livraison",
-      "trustRefund": "Pas satisfait ? Vidéo refaite gratuitement ou remboursement intégral sous 7 jours"
+      "trustRefund": "Pas satisfait ? Vidéo refaite gratuitement ou remboursement intégral sous 7 jours",
+      "helpExample": "Les danseurs montrent cette photo dans la vidéo, pour que la personne fêtée sache qu'elle a été faite rien que pour elle.",
+      "chooseGallery": "Choisir une photo dans ma galerie",
+      "restored": "Nous avons gardé la photo que vous aviez choisie."
     },
     "message": {
       "label": "Message d'anniversaire",
@@ -322,7 +327,9 @@
       "preparing": "Préparation du paiement sécurisé…",
       "setupError": "Impossible de préparer le paiement. Réessayez.",
       "retry": "Réessayer",
-      "orCard": "ou payer par carte"
+      "orCard": "ou payer par carte",
+      "cardUnavailable": "Le paiement par carte n'a pas pu se charger sur cet appareil, nous avons donc sélectionné PayPal. Vous pouvez aussi payer par carte via PayPal.",
+      "usePaypal": "Payer plutôt avec PayPal"
     },
     "promo": {
       "label": "Code promo",
@@ -391,7 +398,12 @@
       "recent": "Taux mis à jour récemment",
       "updatedAt": "Taux mis à jour {time}"
     },
-    "reassurance": "✓ Satisfait ou remboursé pendant 7 jours · Livrée par e-mail en {time}"
+    "reassurance": "✓ Satisfait ou remboursé pendant 7 jours · Livrée par e-mail en {time}",
+    "example": {
+      "title": "Ce que vous allez recevoir",
+      "caption": "Une vraie vidéo : la photo brandie, votre message crié haut et fort, et une vraie danse.",
+      "play": "Lire la vidéo d'exemple"
+    }
   },
   "AboutPage": {
     "meta": {
@@ -581,7 +593,8 @@
     "encrypted": "Chiffré de bout en bout",
     "retry": "Réessayer",
     "retryWithCard": "Réessayer avec une autre carte",
-    "globalError": "Impossible de charger le formulaire de paiement. Réessaie."
+    "globalError": "Impossible de charger le formulaire de paiement. Réessaie.",
+    "guarantee": "Satisfait ou remboursé 7 jours : pas content, on refait la vidéo ou on rembourse."
   },
   "Chat": {
     "open": "Ouvrir le chat",
