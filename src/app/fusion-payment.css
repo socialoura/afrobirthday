@@ -15,6 +15,11 @@
 @media(max-width:450px) {
   .fusion-payment-recap { margin-inline:16px; gap:9px; }
 }
+@media(max-width:380px) {
+  .fusion-payment-recap { grid-template-columns:48px minmax(0,1fr); column-gap:10px; row-gap:4px; }
+  .fusion-payment-recap img { grid-row:1 / span 2; width:48px; height:48px; }
+  .fusion-payment-recap b { grid-column:2; }
+}
 .fusion-payment-card { background:#f8fbfe; border:1px solid #e1eaf3; }
 .fusion-payment-dialog .fusion-payment-submit { background:#075dbb; color:#fff; }
 .fusion-payment-dialog .fusion-payment-submit:not(:disabled):hover { background:#064e9b; }

@@ -279,26 +279,26 @@ function PaymentForm({
 
         {/* Card Number */}
         <div className="mb-4">
-          <label className="block text-slate-600 text-sm mb-2">{t("cardNumber")}</label>
-          <div className="relative">
-            <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
-              <CardNumberElement
-                options={cardElementOptions}
-                onReady={() =>
-                  track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
-                    ms_to_ready:
-                      mountedAtRef.current > 0
-                        ? Math.round(performance.now() - mountedAtRef.current)
-                        : null,
-                  })
-                }
-              />
-            </div>
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <label className="text-slate-600 text-sm">{t("cardNumber")}</label>
+            <div className="flex items-center gap-1.5" aria-hidden="true">
               <VisaLogo />
               <MastercardLogo />
               <AmexLogo />
             </div>
+          </div>
+          <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
+            <CardNumberElement
+              options={cardElementOptions}
+              onReady={() =>
+                track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
+                  ms_to_ready:
+                    mountedAtRef.current > 0
+                      ? Math.round(performance.now() - mountedAtRef.current)
+                      : null,
+                })
+              }
+            />
           </div>
         </div>
 
