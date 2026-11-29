@@ -19,6 +19,8 @@ type Props = {
   valueUsd: number;
   currency: string;
   onSuccess: () => void;
+  beginPayment: () => boolean;
+  finishPayment: () => void;
 };
 
 /**
@@ -27,8 +29,9 @@ type Props = {
  * switched off so this never turns back into the multi-method Payment Element
  * that hurt conversion. Renders nothing on devices without a wallet.
  */
-function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, currency, onSuccess }: Props) {
+function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, currency, onSuccess, beginPayment, finishPayment }: Props) {
   const t = useTranslations("OrderForm");
+  const payment = useTranslations("PaymentModal");
   const stripe = useStripe();
   const elements = useElements();
   const [available, setAvailable] = useState(false);
@@ -55,47 +58,52 @@ function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, cu
   };
 
   const onConfirm = async (event: StripeExpressCheckoutElementConfirmEvent) => {
-    if (!stripe || !elements) return;
-    setError(null);
-    track(ANALYTICS_EVENTS.PAYMENT_SUBMITTED, { payment_method_type: event.expressPaymentType });
-
-    const returnUrl = `${window.location.origin}/${locale}/success?orderId=${encodeURIComponent(orderId ?? "")}`;
-    const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      clientSecret,
-      confirmParams: { return_url: returnUrl },
-      redirect: "if_required",
-    });
-
-    if (stripeError) {
+    if (!stripe || !elements || !beginPayment()) {
       event.paymentFailed({ reason: "fail" });
-      track(ANALYTICS_EVENTS.PAYMENT_FAILED, {
-        payment_method_type: event.expressPaymentType,
-        stage: "confirm",
-        error_code: stripeError.code ?? null,
-        decline_code: stripeError.decline_code ?? null,
-      });
-      setError(stripeError.message ?? null);
       return;
     }
+    setError(null);
+    const method = { payment_method_type: event.expressPaymentType };
+    track(ANALYTICS_EVENTS.PAYMENT_SUBMITTED, method);
+    let completed = false;
 
-    track(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, {
-      payment_method_type: event.expressPaymentType,
-      payment_intent_id: paymentIntent?.id,
-    });
-    if (paymentIntent?.id) {
-      // Same server confirmation as the card modal; the webhook is the backup.
+    try {
+      const returnUrl = `${window.location.origin}/${locale}/success?orderId=${encodeURIComponent(orderId ?? "")}`;
+      const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        clientSecret,
+        confirmParams: { return_url: returnUrl },
+        redirect: "if_required",
+      });
+      if (stripeError || paymentIntent?.status !== "succeeded") {
+        event.paymentFailed({ reason: "fail" });
+        track(ANALYTICS_EVENTS.PAYMENT_FAILED, {
+          ...method, stage: "confirm", error_code: stripeError?.code ?? null,
+          decline_code: stripeError?.decline_code ?? null, payment_intent_status: paymentIntent?.status ?? null,
+        });
+        setError(stripeError?.message || payment("errors.generic"));
+        return;
+      }
+
+      completed = true;
+      track(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, { ...method, payment_intent_id: paymentIntent.id });
       await fetch("/api/confirm-payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ paymentIntentId: paymentIntent.id, orderId }),
       }).catch(() => {});
+      onSuccess();
+    } catch {
+      event.paymentFailed({ reason: "fail" });
+      track(ANALYTICS_EVENTS.PAYMENT_FAILED, { ...method, stage: "confirm", error_code: "unexpected_error" });
+      setError(payment("errors.generic"));
+    } finally {
+      if (!completed) finishPayment();
     }
-    onSuccess();
   };
 
   return (
-    <div className={available ? "mt-5" : "h-0 overflow-hidden"}>
+    <div className={available ? "mb-4" : "h-0 overflow-hidden"}>
       <ExpressCheckoutElement
         onReady={onReady}
         onConfirm={onConfirm}
@@ -161,7 +169,7 @@ export default function WalletButtons(props: Props) {
         options={{
           clientSecret: props.clientSecret,
           locale: (STRIPE_LOCALES.has(props.locale) ? props.locale : "auto") as StripeElementLocale,
-          appearance: { theme: "night" },
+          appearance: { theme: "stripe" },
         }}
       >
         <WalletButtonsInner {...props} />

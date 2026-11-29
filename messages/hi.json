@@ -560,6 +560,7 @@
     }
   },
   "PaymentModal": {
+    "paypalRedirect": "भुगतान की पुष्टि करने के लिए आपको PayPal पर भेजा जाएगा।",
     "title": "भुगतान पूरा करें",
     "close": "बंद करें",
     "securePayment": "सुरक्षित भुगतान",

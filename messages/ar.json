@@ -560,6 +560,7 @@
     }
   },
   "PaymentModal": {
+    "paypalRedirect": "سيتم توجيهك إلى PayPal لتأكيد الدفع.",
     "title": "أكمل الدفع",
     "close": "إغلاق",
     "securePayment": "دفع آمن",

@@ -560,6 +560,7 @@
     }
   },
   "PaymentModal": {
+    "paypalRedirect": "你将前往 PayPal 确认付款。",
     "title": "完成支付",
     "close": "关闭",
     "securePayment": "安全支付",
