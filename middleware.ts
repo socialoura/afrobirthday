@@ -7,7 +7,7 @@ const routing = {
   defaultLocale,
   localePrefix: "always",
   localeDetection: true,
-  localeCookie: localePreferenceCookie,
+  localeCookie: false,
   alternateLinks: false, // Each indexable page declares its real translations in metadata.
 } as const;
 
@@ -25,12 +25,16 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(target, 308);
   }
 
-  const response = intlMiddleware(request);
-  // The language links write the preference when the visitor chooses a language.
-  // Rendering or prefetching another locale must not overwrite that choice.
-  // next-intl only sets the locale cookie here. The geo cookie is added below.
-  response.headers.delete("Set-Cookie");
-  if (pathname === "/" && response.headers.has("location")) {
+  const pathLocale = pathname.split("/")[1];
+  const hasLocale = locales.some((locale) => locale === pathLocale);
+  const savedLanguage = request.cookies.get(localePreferenceCookie.name)?.value;
+  const preferredLocale = !hasLocale && locales.find((locale) => locale === savedLanguage);
+  // Language links write the preference. Direct links and background requests
+  // to another locale leave that explicit choice alone.
+  const response = preferredLocale
+    ? NextResponse.redirect(new URL(`/${preferredLocale}${pathname === "/" ? "" : pathname}${search}`, request.url))
+    : intlMiddleware(request);
+  if (!hasLocale && response.headers.has("location")) {
     response.headers.append("Vary", "Accept-Language, Cookie");
     response.headers.set("Cache-Control", "private, no-store");
   }
