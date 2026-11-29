@@ -66,12 +66,11 @@ export default function HeroPrice({ prominent = false }: { prominent?: boolean }
     };
   }, []);
 
-  // Same rule as the order form and the payment routes (EUR parity, then
-  // overrides, then the live rate), so the hero never advertises a price the
-  // checkout does not charge.
+  // Use the same local base price as the order form and payment routes.
   const displayPrice = useMemo(() => {
     const rate = localCurrency === "USD" ? 1 : rates[localCurrency] ?? 1;
     const local = resolveLocalPriceComponent({
+      component: "base",
       usdPrice: basePriceUsd,
       currency: localCurrency,
       rate,

@@ -1,13 +1,15 @@
-/* The light storefront is scoped to Fusion's landing page. */
+/* Storefront backgrounds use the same beige, cream and recessed tones as Cartoonova. */
 .fusion-home, body:has(.fusion-home) {
   --fusion-ink: #102942;
   --fusion-muted: #445a70;
   --fusion-blue: #055ebf;
   --fusion-blue-hover: #084e9c;
-  --fusion-surface: #f0f6fc;
-  --fusion-line: #d8e4ef;
+  --fusion-page: #f6f0e4;
+  --fusion-surface: #fff9ed;
+  --fusion-inset: #ede5d5;
+  --fusion-line: #ded3bf;
   --fusion-peach: #fff0e4;
-  background: #fff;
+  background: var(--fusion-page);
   color: var(--fusion-ink);
 }
 
@@ -60,21 +62,22 @@ body:has(.fusion-home) :is([data-fusion-header], [data-fusion-footer]) .section-
 .fusion-story-image { position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; }
 .fusion-story-image img { object-fit: cover; }
 .fusion-story p { color: var(--fusion-muted); margin: 13px 0 20px; }
-.fusion-final { background: var(--fusion-surface); text-align: center; padding: clamp(40px, 7vw, 72px) 0; }
+.fusion-final { background: var(--fusion-inset); text-align: center; padding: clamp(40px, 7vw, 72px) 0; }
 .fusion-final .btn-primary { margin-top: 19px; }
-.fusion-home .fusion-reviews > section { background: var(--fusion-peach); }
+.fusion-home .fusion-reviews > section { background: var(--fusion-inset); }
 .fusion-home .fusion-how > section, .fusion-home #order { background: var(--fusion-surface); }
 .fusion-home .fusion-how .text-accent { color: #18635e; }
 .fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) { padding-block: clamp(36px, 6vw, 78px); }
 .fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) > .absolute { display: none; }
-.fusion-home .fusion-faq > section { background: #fff; }
-.fusion-home .fusion-faq .glass-card { border-inline: 0; border-radius: 0; box-shadow: none; }
+.fusion-home .fusion-faq > section { background: var(--fusion-page); }
+.fusion-home .fusion-faq .glass-card { background: transparent; border-inline: 0; border-radius: 0; box-shadow: none; }
 
-body:has(.fusion-home) :is([data-fusion-header], [data-fusion-footer]) { background: #fff; color: var(--fusion-ink); border-color: var(--fusion-line); }
+body:has(.fusion-home) :is([data-fusion-header], [data-fusion-footer]) { background: var(--fusion-page); color: var(--fusion-ink); border-color: var(--fusion-line); }
 body:has(.fusion-home) [data-fusion-header] { padding-block: 7px; border-bottom: 1px solid var(--fusion-line); }
-body:has(.fusion-home) [data-fusion-header] [role="listbox"] { background: #fff; border-color: var(--fusion-line); }
+body:has(.fusion-home) [data-fusion-header] [role="listbox"] { background: var(--fusion-surface); border-color: var(--fusion-line); }
+body:has(.fusion-home) [data-fusion-footer] { background: var(--fusion-inset); }
 body:has(.fusion-home) [data-fusion-footer] > .absolute { display: none; }
-.fusion-home .fusion-sticky [class~="bg-dark/95"] { background: #fff; border-color: var(--fusion-line); }
+.fusion-home .fusion-sticky [class~="bg-dark/95"] { background: var(--fusion-surface); border-color: var(--fusion-line); }
 
 :is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer])
   :is(.text-white, [class~="text-white/90"], [class~="text-white/80"], [class~="hover:text-white"]:hover) { color: var(--fusion-ink); }
@@ -84,7 +87,7 @@ body:has(.fusion-home) [data-fusion-footer] > .absolute { display: none; }
 :is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer]) .glass-card { background: #fff; border-color: var(--fusion-line); box-shadow: 0 2px 10px #10294209; }
 :is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer])
   :is([class~="border-white/5"], [class~="border-white/10"], [class~="border-white/20"], [class~="border-white/30"]) { border-color: var(--fusion-line); }
-:is(.fusion-home, body:has(.fusion-home) [data-fusion-header]) :is([class~="bg-white/5"], [class~="bg-white/10"]) { background-color: #edf4fb; }
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header]) :is([class~="bg-white/5"], [class~="bg-white/10"]) { background-color: var(--fusion-surface); }
 .fusion-home #order :is(input, textarea)::placeholder { color: #5b6c80; }
 .fusion-home .text-primary { color: var(--fusion-blue); }
 .fusion-home #order .bg-primary { background-color: var(--fusion-blue); }
@@ -92,7 +95,7 @@ body:has(.fusion-home) [data-fusion-footer] > .absolute { display: none; }
 .fusion-home #order [class~="bg-primary/10"] { background-color: #e5f0fe; }
 .fusion-home #order .border-primary { border-color: var(--fusion-blue); }
 .fusion-home #order :is(.text-accent, .text-secondary) { color: #28547b; }
-.fusion-order-summary { border: 1px solid #d5e4f1; border-radius: 20px; background: white; overflow: hidden; box-shadow: 0 8px 22px #1029420d; }
+.fusion-order-summary { border: 1px solid var(--fusion-line); border-radius: 20px; background: white; overflow: hidden; box-shadow: 0 8px 22px #1029420d; }
 .fusion-summary-image { position: relative; aspect-ratio: 720 / 406; background: var(--fusion-surface); }
 .fusion-summary-image img { object-fit: cover; }
 .fusion-summary-details { padding: clamp(14px, 2vw, 22px); }
@@ -103,7 +106,7 @@ body:has(.fusion-home) [data-fusion-footer] > .absolute { display: none; }
 .fusion-summary-product strong { display: block; font-size: 1.15rem; line-height: 1.2; }
 .fusion-summary-product span, .fusion-summary-delivery dt span { display: block; margin-top: 4px; color: var(--fusion-muted); line-height: 1.35; }
 .fusion-summary-delivery { border-top: 1px solid var(--fusion-line); padding-top: 11px; }
-.fusion-summary-total { border-radius: 11px; background: #eaf4ff; color: #103e69; padding: 8px 12px; font-size: 1rem; font-weight: 700; }
+.fusion-summary-total { border-radius: 11px; background: var(--fusion-inset); color: #103e69; padding: 8px 12px; font-size: 1rem; font-weight: 700; }
 .fusion-summary-total dd { font-size: clamp(1.2rem, 3vw, 1.55rem); letter-spacing: -.025em; }
 .fusion-home :is(.text-red-400, .text-red-300) { color: #9d2727; }
 .fusion-home .text-success { color: #176c45; }
@@ -112,10 +115,10 @@ body:has(.fusion-home) [data-fusion-footer] > .absolute { display: none; }
   :is(.btn-primary, .btn-secondary) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--fusion-blue); border-radius: 999px; min-height: 44px; padding: 9px 18px; font-weight: 700; box-shadow: none; transform: none; --tw-ring-color: #3374bb; --tw-ring-offset-color: #fff; }
 :is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer]) .btn-primary { background: var(--fusion-blue); color: #fff; }
 :is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer]) .btn-primary:hover { background: var(--fusion-blue-hover); color: #fff; }
-.fusion-home .btn-secondary { background: #fff; color: var(--fusion-blue); }
-.fusion-home .btn-secondary:hover { color: var(--fusion-blue-hover); background: var(--fusion-surface); }
+.fusion-home .btn-secondary { background: var(--fusion-surface); color: var(--fusion-blue); }
+.fusion-home .btn-secondary:hover { color: var(--fusion-blue-hover); background: var(--fusion-inset); }
 .fusion-home #order .btn-primary:disabled { background: #426487; border-color: #426487; color: #fff; opacity: 1; }
-.fusion-home .fusion-order-hint { background: #fff; border-color: var(--fusion-line); }
+.fusion-home .fusion-order-hint { background: var(--fusion-surface); border-color: var(--fusion-line); }
 body:has(.fusion-home) .fusion-sticky a.btn-primary { padding-inline: 12px; }
 .fusion-home :is(a, button):focus-visible { outline: 2px solid var(--fusion-blue); outline-offset: 3px; }
 
@@ -159,7 +162,6 @@ body:has(.fusion-home) [data-fusion-footer-cta] { display: none; }
 .fusion-home {
   --fusion-ink: #0c263e;
   --fusion-blue: #075dbd;
-  --fusion-surface: #eef5fc;
   font-family: "Fusion Source Sans", var(--font-body), sans-serif;
 }
 .fusion-home :is(.fusion-hero h1, .fusion-section-heading h2) {
@@ -231,8 +233,8 @@ body:has(.fusion-home) [data-fusion-footer] .fusion-footer-language { display: b
   body:has(.fusion-home) [data-fusion-header] .fusion-reference-order { min-height: 44px; padding-inline: 16px; font-size: 16px; }
   .fusion-reference-details { display: block; }
   .fusion-reference-menu-toggle::-webkit-details-marker { display: none; }
-  .fusion-reference-menu-toggle { list-style: none; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eef5fc; }
-  .fusion-reference-menu { display: grid; gap: 2px; position: absolute; inset-inline-end: 16px; top: 100%; min-width: 205px; padding: 10px; background: white; border: 1px solid var(--fusion-line); border-radius: 13px; box-shadow: 0 10px 28px #10294220; font-weight: 700; }
+  .fusion-reference-menu-toggle { list-style: none; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fusion-inset); }
+  .fusion-reference-menu { display: grid; gap: 2px; position: absolute; inset-inline-end: 16px; top: 100%; min-width: 205px; padding: 10px; background: var(--fusion-surface); border: 1px solid var(--fusion-line); border-radius: 13px; box-shadow: 0 10px 28px #10294220; font-weight: 700; }
   .fusion-reference-menu > a { padding: 8px; }
   .fusion-home :is(#order,#showcase,#fusion-how,#fusion-story,#fusion-faq) { scroll-margin-top: 85px; }
 }
