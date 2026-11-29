@@ -16,7 +16,8 @@ import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
 import { getAttributionPayload } from "@/lib/attribution";
 import { getGeoCountry, hasAdsConsent } from "@/lib/consent";
 import { checkoutVariantFor } from "@/lib/checkoutVariant";
-import { resolveLocalPriceComponent } from "@/lib/currency";
+import type { PreparedPayment } from "@/components/CustomPaymentModal";
+import { resolveLocalPriceComponent, toStripeMinor, ZERO_DECIMAL_CURRENCIES } from "@/lib/currency";
 import { resolveOrderUploads } from "@/lib/orderUploads";
 import { clearPhotoDraft, loadPhotoDraft, savePhotoDraft } from "@/lib/photoDraft";
 import FormExampleVideo from "@/components/sections/FormExampleVideo";
@@ -282,7 +283,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   // the user ever tried to submit. Only surface validation errors after a
   // genuine submit attempt so nothing looks broken on arrival at step 3.
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
-  const [stripeClientSecret, setStripeClientSecret] = useState<string | null>(null);
+  const [preparedPayment, setPreparedPayment] = useState<PreparedPayment | null>(null);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [currentOrderId, setCurrentOrderId] = useState<string | null>(null);
   const [isPreparingPayment, setIsPreparingPayment] = useState(false);
@@ -457,7 +458,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   const orderIdRef = useRef<string | null>(null);
   const sessionOrderId = () => (orderIdRef.current ??= crypto.randomUUID());
 
-  const paymentSetupInFlightRef = useRef<Promise<void> | null>(null);
+  const paymentSetupInFlightRef = useRef<Promise<PreparedPayment | null> | null>(null);
+  const preparedPaymentRef = useRef<PreparedPayment | null>(null);
   const paypalSetupRef = useRef(false);
 
   const isFirstMusicOptionRender = useRef(true);
@@ -802,7 +804,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     setPhoto(finalFile);
     setPhotoError(null);
     photoUrlRef.current = null;
-    setStripeClientSecret(null);
+    setPreparedPayment(null);
+    preparedPaymentRef.current = null;
     if (!options.restored) {
       // A restored photo is uploaded only if the customer goes on to pay
       // (resolveUploadedFiles uploads what was not uploaded yet): restoring
@@ -956,7 +959,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         // fresh PaymentIntent next time step 3 is reached. orderIdRef is
         // deliberately kept: it is the same order at a new price, and minting a
         // new id here is what left duplicate rows behind.
-        setStripeClientSecret(null);
+        setPreparedPayment(null);
+        preparedPaymentRef.current = null;
         setCurrentOrderId(null);
         setPaymentSetupError(null);
       }
@@ -1066,7 +1070,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   };
 
   const setupCardPayment = useCallback(() => {
-    if (!photo || paymentSetupInFlightRef.current || paypalSetupRef.current) return;
+    if (paymentSetupInFlightRef.current) return paymentSetupInFlightRef.current;
+    if (!photo || paypalSetupRef.current) return Promise.resolve(null);
     setIsPreparingPayment(true);
     setPaymentSetupError(null);
 
@@ -1109,8 +1114,18 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           throw new Error(err?.error ?? "Payment failed");
         }
 
-        const payload = (await response.json()) as { clientSecret?: string; paymentMethodTypes?: string[] };
-        if (!payload.clientSecret) throw new Error("Missing payment client secret");
+        const payload = (await response.json()) as {
+          clientSecret?: string;
+          amount?: number;
+          currency?: string;
+          paymentMethodTypes?: string[];
+        };
+        if (!payload.clientSecret || typeof payload.amount !== "number" || !Number.isInteger(payload.amount) || payload.currency !== localCurrency.toLowerCase()) {
+          throw new Error("Invalid Stripe payment details");
+        }
+        const intent = { clientSecret: payload.clientSecret, orderId, amount: payload.amount, currency: payload.currency };
+        preparedPaymentRef.current = intent;
+        setPreparedPayment(intent);
 
         // checkout_initiated deliberately does NOT fire here. This setup runs on
         // its own the moment step 3 is reached, so firing it here would count
@@ -1120,8 +1135,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         withPostHog((ph) => ph.identify(email, { email }));
 
         setCurrentOrderId(orderId);
-        setStripeClientSecret(payload.clientSecret);
         setAlipayAvailable(payload.paymentMethodTypes?.includes("alipay") ?? false);
+        return intent;
       } catch (err) {
         console.error("Payment setup error:", err);
         // A customer who never gets a payment form can't fail at paying, so this
@@ -1135,11 +1150,13 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           currency: localCurrency,
         });
         setPaymentSetupError(t("payment.setupError"));
+        return null;
       } finally {
         setIsPreparingPayment(false);
         paymentSetupInFlightRef.current = null;
       }
     })();
+    return paymentSetupInFlightRef.current;
   }, [
     resolveUploadedFiles,
     photo,
@@ -1175,9 +1192,12 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
 
   useEffect(() => {
     if (currentStep !== 3 || cardFallbackNotice || !photo) return;
-    if (stripeClientSecret || paymentSetupError || paymentSetupInFlightRef.current) return;
+    if (preparedPayment || paymentSetupError || paymentSetupInFlightRef.current) return;
     setupCardPayment();
-  }, [currentStep, cardFallbackNotice, photo, stripeClientSecret, paymentSetupError, paypalError, setupCardPayment]);
+  }, [currentStep, cardFallbackNotice, photo, preparedPayment, paymentSetupError, paypalError, setupCardPayment]);
+
+  const getPreparedPayment = () =>
+    preparedPaymentRef.current ? Promise.resolve(preparedPaymentRef.current) : setupCardPayment();
 
   const closePayment = useCallback(() => setIsPaymentOpen(false), []);
 
@@ -1213,10 +1233,14 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     return `/${activeLocale}/success?${qs.toString()}`;
   }, [currentOrderId, finalTotal, finalTotalUsd, localCurrency, activeLocale]);
 
-  const handlePaymentSuccess = useCallback(() => {
+  const handlePaymentSuccess = useCallback((orderId: string) => {
     clearPhotoDraft();
-    window.location.href = successPath;
+    const url = new URL(successPath, window.location.origin);
+    url.searchParams.set("orderId", orderId);
+    window.location.href = url.href;
   }, [successPath]);
+
+  const paymentAmount = preparedPayment?.amount ?? toStripeMinor(finalTotal, localCurrency);
 
   return (
     <section id="order" className="py-24 bg-dark relative overflow-hidden">
@@ -1229,6 +1253,12 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
             {t("badge")}
           </span>
           <h2 className="heading-2 text-white mb-4">{t("title")}</h2>
+          {currentStep === 1 && (
+            <div className="fusion-hero-price mb-4">
+              <span>{tHero("priceFrom")}</span>
+              <strong className="font-display">{formatMoney(localComponent("base"))}</strong>
+            </div>
+          )}
           <p className="text-white/60 max-w-xl mx-auto">
             {t("subtitle")}
           </p>
@@ -1823,8 +1853,10 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         <CustomPaymentModal
           isOpen={isPaymentOpen}
           onClose={closePayment}
-          clientSecret={stripeClientSecret}
-          amount={formatMoney(finalTotal)}
+          clientSecret={preparedPayment?.clientSecret ?? null}
+          getPreparedPayment={getPreparedPayment}
+          amountMinor={paymentAmount}
+          amount={formatMoney(paymentAmount / (ZERO_DECIMAL_CURRENCIES.has(localCurrency) ? 1 : 100))}
           productName={t("productName")}
           photoPreview={photoPreview}
           email={getValues("email") ?? ""}
@@ -1841,9 +1873,11 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           onRetry={setupCardPayment}
           paypalError={paypalError}
           cardFallbackNotice={cardFallbackNotice}
-          walletSlot={stripeClientSecret ? (lock) => (
+          walletSlot={(lock) => (
             <WalletButtons
-              clientSecret={stripeClientSecret}
+              isOpen={isPaymentOpen}
+              amount={paymentAmount}
+              getPreparedPayment={getPreparedPayment}
               orderId={currentOrderId}
               locale={activeLocale}
               value={finalTotal}
@@ -1852,7 +1886,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
               onSuccess={handlePaymentSuccess}
               {...lock}
             />
-          ) : undefined}
+          )}
         />
       )}
     </section>

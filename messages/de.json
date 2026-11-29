@@ -15,6 +15,7 @@
     "homeOrder": "Bestellen"
   },
   "Hero": {
+    "priceFrom": "Ab",
     "badge": "Über 500 unvergessliche Geburtstage",
     "title1": "Das Geburtstagsgeschenk",
     "title2": "das sie nie vergessen werden",

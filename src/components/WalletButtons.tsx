@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { Elements, ExpressCheckoutElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import type {
   StripeElementLocale,
@@ -8,17 +8,19 @@ import type {
   StripeExpressCheckoutElementReadyEvent,
 } from "@stripe/stripe-js";
 import { useTranslations } from "next-intl";
-import { preloadStripe } from "@/components/CustomPaymentModal";
+import { preloadStripe, type PreparedPayment } from "@/components/CustomPaymentModal";
 import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
 
 type Props = {
-  clientSecret: string;
+  isOpen: boolean;
+  amount: number;
+  getPreparedPayment: () => Promise<PreparedPayment | null>;
   orderId: string | null;
   locale: string;
   value: number;
   valueUsd: number;
   currency: string;
-  onSuccess: () => void;
+  onSuccess: (orderId: string) => void;
   beginPayment: () => boolean;
   finishPayment: () => void;
 };
@@ -29,12 +31,15 @@ type Props = {
  * switched off so this never turns back into the multi-method Payment Element
  * that hurt conversion. Renders nothing on devices without a wallet.
  */
-function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, currency, onSuccess, beginPayment, finishPayment }: Props) {
+function WalletButtonsInner({ isOpen, amount, getPreparedPayment, orderId, locale, value, valueUsd, currency, onSuccess, beginPayment, finishPayment }: Props) {
   const t = useTranslations("OrderForm");
   const payment = useTranslations("PaymentModal");
   const stripe = useStripe();
   const elements = useElements();
-  const [available, setAvailable] = useState(false);
+  const [methods, setMethods] = useState<StripeExpressCheckoutElementReadyEvent["availablePaymentMethods"]>(null);
+  const available = Boolean(methods?.applePay || methods?.googlePay);
+  const reportedReady = useRef(false);
+  const openedAmount = useRef(amount);
   const [error, setError] = useState<string | null>(null);
 
   const track = (event: Parameters<typeof captureEvent>[0], props: Record<string, unknown> = {}) =>
@@ -47,18 +52,18 @@ function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, cu
       ...props,
     });
 
-  const onReady = (event: StripeExpressCheckoutElementReadyEvent) => {
-    const methods = event.availablePaymentMethods;
-    const any = Boolean(methods && Object.values(methods).some(Boolean));
-    setAvailable(any);
-    track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
+  useEffect(() => {
+    if (!isOpen || !methods || reportedReady.current) return;
+    reportedReady.current = true;
+    captureEvent(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
+      order_id: orderId, value, value_usd: valueUsd, currency, checkout_variant: "wallets",
       element: "express_checkout",
-      wallets: methods ? Object.keys(methods).filter((k) => methods[k as keyof typeof methods]) : [],
+      wallets: Object.keys(methods).filter((key) => methods[key as keyof typeof methods]),
     });
-  };
+  }, [currency, isOpen, methods, orderId, value, valueUsd]);
 
   const onConfirm = async (event: StripeExpressCheckoutElementConfirmEvent) => {
-    if (!stripe || !elements || !beginPayment()) {
+    if (!isOpen || !stripe || !elements || !beginPayment()) {
       event.paymentFailed({ reason: "fail" });
       return;
     }
@@ -68,10 +73,24 @@ function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, cu
     let completed = false;
 
     try {
-      const returnUrl = `${window.location.origin}/${locale}/success?orderId=${encodeURIComponent(orderId ?? "")}`;
+      const { error: submitError } = await elements.submit();
+      if (submitError) {
+        event.paymentFailed({ reason: "fail" });
+        setError(submitError.message || payment("errors.generic"));
+        return;
+      }
+      const intent = await getPreparedPayment();
+      // The wallet sheet may have opened on the displayed estimate. Never
+      // confirm an intent for a different amount than the wallet authorized.
+      if (!intent || intent.currency !== currency.toLowerCase() || intent.amount !== openedAmount.current) {
+        event.paymentFailed({ reason: "fail" });
+        setError(payment("errors.generic"));
+        return;
+      }
+      const returnUrl = `${window.location.origin}/${locale}/success?orderId=${encodeURIComponent(intent.orderId)}`;
       const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
         elements,
-        clientSecret,
+        clientSecret: intent.clientSecret,
         confirmParams: { return_url: returnUrl },
         redirect: "if_required",
       });
@@ -90,9 +109,9 @@ function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, cu
       await fetch("/api/confirm-payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paymentIntentId: paymentIntent.id, orderId }),
+        body: JSON.stringify({ paymentIntentId: paymentIntent.id, orderId: intent.orderId }),
       }).catch(() => {});
-      onSuccess();
+      onSuccess(intent.orderId);
     } catch {
       event.paymentFailed({ reason: "fail" });
       track(ANALYTICS_EVENTS.PAYMENT_FAILED, { ...method, stage: "confirm", error_code: "unexpected_error" });
@@ -105,7 +124,11 @@ function WalletButtonsInner({ clientSecret, orderId, locale, value, valueUsd, cu
   return (
     <div className={available ? "mb-4" : "h-0 overflow-hidden"}>
       <ExpressCheckoutElement
-        onReady={onReady}
+        onReady={(event) => setMethods(event.availablePaymentMethods)}
+        onClick={(event) => {
+          openedAmount.current = amount;
+          event.resolve();
+        }}
         onConfirm={onConfirm}
         options={{
           paymentMethods: { link: "never", paypal: "never", amazonPay: "never" },
@@ -161,13 +184,17 @@ class WalletErrorBoundary extends Component<{ children: ReactNode }, { failed: b
 
 export default function WalletButtons(props: Props) {
   const stripePromise = preloadStripe();
-  if (!stripePromise) return null;
+  if (!stripePromise || props.amount <= 0) return null;
   return (
     <WalletErrorBoundary>
       <Elements
+        key={props.currency}
         stripe={stripePromise}
         options={{
-          clientSecret: props.clientSecret,
+          mode: "payment",
+          amount: props.amount,
+          currency: props.currency.toLowerCase(),
+          paymentMethodTypes: ["card"],
           locale: (STRIPE_LOCALES.has(props.locale) ? props.locale : "auto") as StripeElementLocale,
           appearance: { theme: "stripe" },
         }}

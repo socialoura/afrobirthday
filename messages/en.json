@@ -15,6 +15,7 @@
     "homeOrder": "Order"
   },
   "Hero": {
+    "priceFrom": "From",
     "badge": "500+ birthdays made unforgettable",
     "title1": "The birthday gift",
     "title2": "they'll never forget",

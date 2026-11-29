@@ -32,6 +32,13 @@ export function preloadStripe() {
 
 type StripeMethod = "card" | "alipay";
 
+export type PreparedPayment = {
+  clientSecret: string;
+  orderId: string;
+  amount: number;
+  currency: string;
+};
+
 type PaymentLock = {
   beginPayment: () => boolean;
   finishPayment: () => void;
@@ -41,7 +48,9 @@ interface CustomPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
   clientSecret: string | null;
+  getPreparedPayment: () => Promise<PreparedPayment | null>;
   amount: string;
+  amountMinor: number;
   productName: string;
   photoPreview: string | null;
   email: string;
@@ -49,7 +58,7 @@ interface CustomPaymentModalProps {
   value: number;
   valueUsd: number;
   currency: string;
-  onSuccess: () => void;
+  onSuccess: (orderId: string) => void;
   alipayAvailable: boolean;
   successPath: string;
   onPayPal: () => Promise<boolean>;
@@ -113,12 +122,12 @@ const cardElementOptions = {
 };
 
 type PaymentFormProps = Pick<CustomPaymentModalProps,
-  "isOpen" | "clientSecret" | "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit" | "alipayAvailable"
+  "isOpen" | "clientSecret" | "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit" | "alipayAvailable" | "getPreparedPayment" | "amountMinor"
 > & PaymentLock & { formId: string; processing: boolean; onCardReady: () => void; onCardLoadError: () => void };
 
 function PaymentForm({
   isOpen, clientSecret, orderId, value, valueUsd, currency, onSuccess, successPath,
-  formId, processing, beginPayment, finishPayment, onStripeSubmit, alipayAvailable, onCardReady, onCardLoadError,
+  formId, processing, beginPayment, finishPayment, onStripeSubmit, alipayAvailable, onCardReady, onCardLoadError, getPreparedPayment, amountMinor,
 }: PaymentFormProps) {
   const t = useTranslations("PaymentModal");
   const stripe = useStripe();
@@ -149,14 +158,19 @@ function PaymentForm({
   }, [cardReadyAt, clientSecret, isOpen, mountedAt, track]);
 
   async function confirm(method: StripeMethod) {
-    if (!isOpen || !clientSecret || !stripe || !elements || !beginPayment()) return;
+    if (!isOpen || !stripe || !elements || !beginPayment()) return;
     setError(null);
     onStripeSubmit(method);
     let finished = false;
     try {
+      const intent = await getPreparedPayment();
+      if (!intent || intent.amount !== amountMinor) {
+        setError(t("errors.generic"));
+        return;
+      }
       if (method === "alipay") {
         track(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED, { payment_method_type: "alipay" });
-        const redirect = await stripe.confirmAlipayPayment(clientSecret, {
+        const redirect = await stripe.confirmAlipayPayment(intent.clientSecret, {
           return_url: new URL(successPath, window.location.origin).href,
         });
         if (redirect.error) {
@@ -176,7 +190,7 @@ function PaymentForm({
         return;
       }
 
-      const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(intent.clientSecret, {
         payment_method: { card },
       });
       if (stripeError) {
@@ -196,14 +210,12 @@ function PaymentForm({
 
       finished = true;
       track(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, { payment_intent_id: paymentIntent.id });
-      if (orderId) {
-        await fetch("/api/confirm-payment", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ paymentIntentId: paymentIntent.id, orderId }),
-        }).catch((err) => console.error("Failed to confirm payment:", err));
-      }
-      onSuccess();
+      await fetch("/api/confirm-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentIntentId: paymentIntent.id, orderId: intent.orderId }),
+      }).catch((err) => console.error("Failed to confirm payment:", err));
+      onSuccess(intent.orderId);
     } catch {
       track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "confirm", payment_method_type: method, error_code: "unexpected_error" });
       setError(t("errors.generic"));
@@ -281,7 +293,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   const [paypalProcessing, setPayPalProcessing] = useState(false);
   const [paypalCallError, setPaypalCallError] = useState(false);
   const cardUnavailable = cardFallbackNotice || cardLoadFailed;
-  const stripeFormReady = !cardUnavailable && cardReady && clientSecret !== null;
+  const stripeFormReady = !cardUnavailable && cardReady && !setupError;
   const retryStripe = !cardUnavailable && !clientSecret && Boolean(setupError);
   const unavailable = !stripeFormReady && !retryStripe;
   const paypalDescriptionId = `${formId}-paypal-description`;
@@ -405,7 +417,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
               <p className="sr-only" id={paypalDescriptionId}>{t("paypalRedirect")}</p>
               {(paypalError || paypalCallError) && <p className="fusion-checkout-error" role="alert">{paypalError || t("errors.generic")}</p>}
             </div>
-            {isOpen && stripe && clientSecret && walletSlot?.({ beginPayment, finishPayment })}
+            {stripe && walletSlot?.({ beginPayment, finishPayment })}
             <section className="fusion-checkout-methods" aria-labelledby={`${formId}-card`}>
               <h3 className="fusion-checkout-card-heading" id={`${formId}-card`}>
                 <CreditCard size={19} aria-hidden="true" />{order("payment.card.title")}

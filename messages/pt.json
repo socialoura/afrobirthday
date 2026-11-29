@@ -15,6 +15,7 @@
     "homeOrder": "Pedir"
   },
   "Hero": {
+    "priceFrom": "A partir de",
     "badge": "Confiado por mais de 500 clientes felizes",
     "title1": "O presente de aniversário que",
     "title2": "viraliza",
