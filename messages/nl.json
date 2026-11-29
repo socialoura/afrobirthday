@@ -15,6 +15,7 @@
     "homeOrder": "Bestellen"
   },
   "Hero": {
+    "priceFrom": "Vanaf",
     "badge": "Vertrouwd door 500+ tevreden klanten",
     "title1": "Het verjaardagscadeau dat",
     "title2": "viraal gaat",

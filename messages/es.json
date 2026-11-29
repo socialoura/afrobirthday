@@ -15,6 +15,7 @@
     "homeOrder": "Pedir"
   },
   "Hero": {
+    "priceFrom": "Desde",
     "badge": "Más de 500 cumpleaños inolvidables",
     "title1": "El regalo de cumpleaños",
     "title2": "que nunca olvidarán",

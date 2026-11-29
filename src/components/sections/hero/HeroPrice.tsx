@@ -12,7 +12,7 @@ import { resolveLocalPriceComponent } from "@/lib/currency";
  * on the browser locale, live pricing and exchange rates; the rest of the
  * hero is rendered on the server.
  */
-export default function HeroPrice() {
+export default function HeroPrice({ prominent = false }: { prominent?: boolean }) {
   const tHero = useTranslations("Hero");
   const [localCurrency, setLocalCurrency] = useState<CurrencyCode>("USD");
   const [browserLocale, setBrowserLocale] = useState("en-US");
@@ -20,7 +20,7 @@ export default function HeroPrice() {
   const [baseOverrides, setBaseOverrides] = useState<Partial<Record<CurrencyCode, number>>>({});
   const [pricingLoaded, setPricingLoaded] = useState(false);
   const { rates, loading: ratesLoading } = useExchangeRates();
-  const priceReady = pricingLoaded && !ratesLoading;
+  const priceReady = pricingLoaded && (!ratesLoading || localCurrency === "USD" || localCurrency === "EUR" || baseOverrides[localCurrency] !== undefined);
 
   useEffect(() => {
     const nextLocale = navigator.language || "en-US";
@@ -83,6 +83,17 @@ export default function HeroPrice() {
       maximumFractionDigits: 2,
     }).format(local);
   }, [baseOverrides, localCurrency, browserLocale, basePriceUsd, rates]);
+
+  if (prominent) {
+    return (
+      <div className="fusion-hero-price">
+        <span>{tHero("priceFrom")}</span>
+        {priceReady
+          ? <strong className="font-display">{displayPrice}</strong>
+          : <span className="fusion-hero-price-placeholder" aria-hidden="true" />}
+      </div>
+    );
+  }
 
   return (
     <>

@@ -15,6 +15,7 @@
     "homeOrder": "Commander"
   },
   "Hero": {
+    "priceFrom": "À partir de",
     "badge": "Plus de 500 anniversaires inoubliables",
     "title1": "Le cadeau d’anniversaire",
     "title2": "qu’on n’oublie jamais",

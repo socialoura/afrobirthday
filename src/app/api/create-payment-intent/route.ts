@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
       discountUsd = usdDiscountAmount(referenceUsd, promo);
     }
 
-    await createOrder({
+    const saveOrder = createOrder({
       id: orderId,
       email,
       message,
@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
       synthetic,
     });
 
-    const paymentIntent = await stripeClient.paymentIntents.create({
+    const createIntent = stripeClient.paymentIntents.create({
       amount: finalCharge.stripeAmount,
       currency: finalCharge.currency.toLowerCase(),
       receipt_email: email,
@@ -167,7 +167,18 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    await attachStripePaymentIntentToOrder(orderId, paymentIntent.id);
+    // These operations are independent. Return the secret only after the order
+    // exists and points to this intent.
+    const [orderResult, intentResult] = await Promise.allSettled([saveOrder, createIntent]);
+    if (intentResult.status === "rejected") throw intentResult.reason;
+    const paymentIntent = intentResult.value;
+    try {
+      if (orderResult.status === "rejected") throw orderResult.reason;
+      await attachStripePaymentIntentToOrder(orderId, paymentIntent.id);
+    } catch (error) {
+      await stripeClient.paymentIntents.cancel(paymentIntent.id).catch(() => {});
+      throw error;
+    }
 
     if (previousIntentId && previousIntentId !== paymentIntent.id) {
       // Best effort: a superseded intent left open could still be paid at its
@@ -180,6 +191,8 @@ export async function POST(request: NextRequest) {
       clientSecret: paymentIntent.client_secret, 
       orderId,
       paymentIntentId: paymentIntent.id,
+      amount: paymentIntent.amount,
+      currency: paymentIntent.currency,
       // Which methods Stripe will accept for this intent (card, and alipay
       // once the account is approved for it): the modal shows what is listed.
       paymentMethodTypes: paymentIntent.payment_method_types,

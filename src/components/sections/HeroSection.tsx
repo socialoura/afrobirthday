@@ -1,6 +1,7 @@
 "use client";
 
 import { Play } from "lucide-react";
+import HeroPrice from "@/components/sections/hero/HeroPrice";
 import OrderCtaLink from "@/components/OrderCtaLink";
 import { siteMedia } from "@/lib/siteMedia";
 import { useRef, useState } from "react";
@@ -18,6 +19,7 @@ export default function HeroSection() {
           <span className="fusion-hero-decoration" aria-hidden="true"><span>✦</span><b>♥</b><span>✧</span></span>
           <h1 className="font-display"><span>{t("title1")}</span> <span>{t("title2")}</span></h1>
           <p>{t("referenceSubtitle")}</p>
+          <HeroPrice prominent />
           <div className="fusion-actions">
             <a className="btn-secondary" href="#showcase">{t("ctaWatch")}</a>
             <OrderCtaLink id="hero-cta" className="btn-primary" location="hero">{t("ctaOrder")}</OrderCtaLink>
