@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { defaultLocale, locales } from "./src/i18n/config";
+import { defaultLocale, locales, localePreferenceCookie } from "./src/i18n/config";
 
 const routing = {
   locales,
   defaultLocale,
   localePrefix: "always",
   localeDetection: true,
+  localeCookie: localePreferenceCookie,
   alternateLinks: false, // Each indexable page declares its real translations in metadata.
 } as const;
 
@@ -25,6 +26,10 @@ export default function middleware(request: NextRequest) {
   }
 
   const response = intlMiddleware(request);
+  // The language links write the preference when the visitor chooses a language.
+  // Rendering or prefetching another locale must not overwrite that choice.
+  // next-intl only sets the locale cookie here. The geo cookie is added below.
+  response.headers.delete("Set-Cookie");
   if (pathname === "/" && response.headers.has("location")) {
     response.headers.append("Vary", "Accept-Language, Cookie");
     response.headers.set("Cache-Control", "private, no-store");
