@@ -479,14 +479,13 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     (deliveryMethod === "express" ? pricing.expressDelivery : 0) +
     (danceExtended ? pricing.danceExtended : 0);
 
-  // Resolves a price component in the active local currency. EUR keeps the USD
-  // numerical price (€20 for $20); other currencies use an admin override or
-  // the live rate. Mirrors the server-side resolveLocalCharge logic.
+  // Use the same local component prices as Stripe and PayPal.
   const localComponent = useMemo(() => {
     const override = priceOverrides[localCurrency];
     const rate = localCurrency === "USD" ? 1 : rates[localCurrency] ?? 1;
     return (key: "base" | "customSong" | "expressDelivery" | "danceExtended") => {
       return resolveLocalPriceComponent({
+        component: key,
         usdPrice: pricing[key],
         currency: localCurrency,
         rate,

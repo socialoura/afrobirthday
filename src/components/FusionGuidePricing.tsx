@@ -44,6 +44,7 @@ export default function FusionGuidePricing() {
     const hasOverride = typeof override === "number" && Number.isFinite(override) && override >= 0;
     if (!hasOverride && currency !== "USD" && currency !== "EUR" && loading) return;
     const value = resolveLocalPriceComponent({
+      component: key,
       usdPrice: prices[key],
       currency,
       rate: currency === "USD" ? 1 : (rates[currency] ?? 1),

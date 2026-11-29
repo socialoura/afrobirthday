@@ -6,8 +6,8 @@
 .fusion-reactions-intro { text-align: center; padding-inline: 16px; }
 .fusion-reactions-intro h2 { margin-bottom: 11px; color: var(--fusion-muted); font-size: 16px; }
 .fusion-reaction-shortcuts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.fusion-reaction-shortcuts button { min-height: 36px; border-radius: 999px; padding: 5px 14px; background: #dfe6ef; color: var(--fusion-ink); }
-.fusion-reaction-shortcuts button:hover { background: #d1dfef; }
+.fusion-reaction-shortcuts button { min-height: 36px; border-radius: 999px; padding: 5px 14px; background: var(--fusion-inset); color: var(--fusion-ink); }
+.fusion-reaction-shortcuts button:hover { background: var(--fusion-surface); }
 .fusion-reaction-art {
   position: relative;
   height: clamp(76px, 7.3vw, 180px);

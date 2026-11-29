@@ -87,23 +87,25 @@ export type ResolvedCharge = {
   usdEquivalent: number;
 };
 
+const DEFAULT_EUR_BASE_PRICE = 19.99;
+
 /**
- * AfroBirthday uses price parity for euro customers: a component priced at
- * $20 is sold for €20. This is a commercial price rule, not an FX conversion,
- * and therefore takes precedence over legacy EUR overrides.
+ * The EUR base uses the configured local price. EUR add-ons keep numerical
+ * parity with the USD price list instead of using legacy EUR overrides.
  */
 export function resolveLocalPriceComponent(params: {
+  component: keyof PriceComponents;
   usdPrice: number;
   currency: CurrencyCode;
   rate: number;
   override?: number;
 }): number {
-  const { usdPrice, currency, rate, override } = params;
-  if (currency === "EUR") return usdPrice;
+  const { component, usdPrice, currency, rate, override } = params;
+  if (currency === "EUR" && component !== "base") return usdPrice;
   if (typeof override === "number" && Number.isFinite(override) && override >= 0) {
     return override;
   }
-  return usdPrice * rate;
+  return currency === "EUR" ? DEFAULT_EUR_BASE_PRICE : usdPrice * rate;
 }
 
 /** Converts a local amount back to USD at the rate that was used to charge it. */
@@ -115,9 +117,8 @@ export function toUsdEquivalent(localAmount: number, rate: number): number {
 /**
  * Resolves the amount to charge in the customer's local currency.
  *
- * EUR follows numerical price parity with USD. For every other currency, a
- * manual component override wins; otherwise the USD price is converted with
- * the live rate.
+ * Each component follows the same local pricing rules used by the storefront.
+ * The exchange rate also converts the final charge to USD for reporting.
  */
 export function resolveLocalCharge(params: {
   usdPricing: PriceComponents;
@@ -133,6 +134,7 @@ export function resolveLocalCharge(params: {
 
   const component = (key: keyof PriceComponents): number => {
     return resolveLocalPriceComponent({
+      component: key,
       usdPrice: usdPricing[key],
       currency,
       rate,

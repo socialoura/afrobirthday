@@ -7,7 +7,7 @@
 .fusion-payment-header h2 { color:inherit; font-size:clamp(23px,5vw,30px); font-weight:800; letter-spacing:-.035em; line-height:1.15; }
 .fusion-payment-header button { display:grid; place-items:center; flex:none; width:37px; height:37px; border-radius:50%; background:#edf4fa; cursor:pointer; }
 .fusion-payment-header button:hover { background:#e0ebf5; }
-.fusion-payment-recap { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; margin:0 24px; padding:10px; background:#f2f7fc; border:1px solid #e1eaf3; border-radius:13px; }
+.fusion-payment-recap { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; margin:0 24px; padding:10px; background:var(--fusion-surface, #fff9ed); border:1px solid var(--fusion-line, #ded3bf); border-radius:13px; }
 .fusion-payment-recap img { width:55px; height:55px; border-radius:8px; object-fit:cover; }
 .fusion-payment-recap strong,.fusion-payment-recap span { display:block; overflow-wrap:anywhere; }
 .fusion-payment-recap strong { font-size:15px; line-height:1.2; }
@@ -15,7 +15,7 @@
 .fusion-payment-recap b { font-size:19px; padding-right:4px; white-space:nowrap; }
 .fusion-payment-fields { padding:16px 24px 20px; }
 .fusion-checkout-methods { display:grid; min-inline-size:0; border:1px solid #dce7f1; border-radius:13px; overflow:hidden; }
-.fusion-checkout-card-heading { display:flex; align-items:center; gap:10px; padding:11px 13px; color:#142d45; background:#eef5ff; font-size:15px; font-weight:700; }
+.fusion-checkout-card-heading { display:flex; align-items:center; gap:10px; padding:11px 13px; color:#142d45; background:var(--fusion-inset, #ede5d5); font-size:15px; font-weight:700; }
 .fusion-checkout-express { display:grid; gap:7px; margin-bottom:14px; }
 .fusion-checkout-paypal { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:9px 12px; border:1px solid #b9cde5; border-radius:11px; background:#fff; color:#003087; font-weight:750; cursor:pointer; }
 .fusion-checkout-paypal:hover:not(:disabled) { background:#f2f7fc; }
@@ -33,7 +33,7 @@
   .fusion-payment-recap b { grid-column:2; }
 }
 .fusion-payment-card { color:#142d45; }
-.fusion-checkout-footer { flex:none; padding:13px 24px max(13px,env(safe-area-inset-bottom)); background:#f8fbfe; border-top:1px solid #e1eaf3; }
+.fusion-checkout-footer { flex:none; padding:13px 24px max(13px,env(safe-area-inset-bottom)); background:var(--fusion-surface, #fff9ed); border-top:1px solid var(--fusion-line, #ded3bf); }
 .fusion-payment-dialog .fusion-payment-submit { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:49px; padding:10px 14px; border-radius:11px; background:#075dbb; color:#fff; font-weight:750; cursor:pointer; }
 .fusion-payment-dialog .fusion-payment-submit:not(:disabled):hover { background:#064e9b; }
 .fusion-payment-dialog .fusion-payment-submit:disabled { background:#426487; cursor:default; }
