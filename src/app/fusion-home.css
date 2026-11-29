@@ -192,7 +192,7 @@ body:has(.fusion-home) [data-fusion-footer] .fusion-footer-language { display: b
 
 .fusion-home .fusion-hero { padding: clamp(113px, 15.9vw, 178px) 0 40px; }
 .fusion-home .fusion-hero-copy { max-width: 1015px; }
-.fusion-home .fusion-hero h1 { font-size: clamp(2rem, 5.8vw, 4.08rem); line-height: 1.12; letter-spacing: -.06em; }
+.fusion-home .fusion-hero h1 { font-size: clamp(2rem, 5.8vw, 4.08rem); line-height: 1.12; letter-spacing: -.06em; hyphens: auto; overflow-wrap: anywhere; }
 .fusion-home .fusion-hero-copy > p:first-of-type { max-width: 780px; font-size: clamp(1.1rem, 2.3vw, 1.625rem); line-height: 1.42; margin-top: 26px; text-wrap: wrap; }
 .fusion-home .fusion-hero-decoration { inset-inline-end: 4px; top: 15%; width: 100px; height: 100px; gap: 5px; font-size: 19px; }
 .fusion-home .fusion-hero-decoration b { font-size: 31px; }
