@@ -3,20 +3,14 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { OPEN_CONSENT_EVENT, consentRequired, getStoredConsent, setConsent } from "@/lib/consent";
+import { OPEN_CONSENT_EVENT, setConsent } from "@/lib/consent";
 
-/**
- * Opt-in banner for visitors from the EEA, UK and Switzerland. Until they
- * accept, Google tags run in Consent Mode "denied", PostHog keeps no cookies
- * and the ChatGPT Ads pixel is not loaded. Both buttons carry equal weight.
- */
+/** Opens when the visitor chooses Cookie settings in the footer. */
 export default function ConsentBanner() {
   const t = useTranslations("Consent");
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setVisible(consentRequired() && getStoredConsent() === null);
-    // Anyone can reopen it from the footer to change or withdraw consent.
     const open = () => setVisible(true);
     window.addEventListener(OPEN_CONSENT_EVENT, open);
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);

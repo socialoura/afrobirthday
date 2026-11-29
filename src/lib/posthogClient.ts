@@ -71,8 +71,8 @@ export function loadPostHog(): Promise<void> {
       // business rather than a change in the library.
       defaults: "2026-06-25",
 
-      // No cookies or localStorage until the visitor may be tracked (opt-in
-      // countries ask first, see ConsentBanner); switched on when they accept.
+      // No cookies or localStorage until the visitor may be tracked. In opt-in
+      // countries, storage switches on when the visitor accepts in Cookie settings.
       persistence: hasAdsConsent() ? "localStorage+cookie" : "memory",
 
       capture_pageview: "history_change",
