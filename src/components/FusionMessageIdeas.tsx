@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fusionMessageIdeas } from "@/lib/fusionGuides";
+import { useTranslations } from "next-intl";
+import type { GuideMessageGroup } from "@/lib/fusionGuides";
 
-export default function FusionMessageIdeas() {
+export default function FusionMessageIdeas({ ideas }: { ideas: GuideMessageGroup[] }) {
+  const t = useTranslations("GuideUI");
   const [status, setStatus] = useState<{ message: string; text: string }>();
   const [ready, setReady] = useState(false);
 
@@ -12,7 +14,7 @@ export default function FusionMessageIdeas() {
   async function copy(message: string, button: HTMLButtonElement) {
     try {
       await navigator.clipboard.writeText(message);
-      setStatus({ message, text: "Message copié" });
+      setStatus({ message, text: t("copied") });
     } catch {
       const paragraph = button.parentElement?.querySelector("p");
       const selection = window.getSelection();
@@ -21,13 +23,13 @@ export default function FusionMessageIdeas() {
       range.selectNodeContents(paragraph);
       selection.removeAllRanges();
       selection.addRange(range);
-      setStatus({ message, text: "Texte sélectionné" });
+      setStatus({ message, text: t("selected") });
     }
   }
 
   return (
-    <section className="section-container fusion-guide-messages" aria-label="Messages à copier">
-      {fusionMessageIdeas.map(({ label, messages }) => (
+    <section className="section-container fusion-guide-messages" aria-label={t("messages")}>
+      {ideas.map(({ label, messages }) => (
         <div key={label}>
           <h2>{label}</h2>
           <ul role="list">
@@ -35,7 +37,7 @@ export default function FusionMessageIdeas() {
               <li key={message}>
                 <p>{message}</p>
                 <button type="button" className="btn-secondary" disabled={!ready} onClick={(event) => void copy(message, event.currentTarget)}>
-                  {status?.message === message ? status.text : "Copier"}
+                  {status?.message === message ? status.text : t("copy")}
                 </button>
               </li>
             ))}

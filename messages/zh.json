@@ -1,4 +1,25 @@
 {
+  "GuideUI": {
+    "directory": "指南和价格",
+    "breadcrumb": "面包屑导航",
+    "home": "首页",
+    "personalize": "定制我的视频",
+    "order": "订购我的视频",
+    "faq": "常见问题",
+    "related": "你可能也喜欢",
+    "messages": "要复制的消息",
+    "copied": "消息已复制",
+    "selected": "选定的文本",
+    "copy": "复制",
+    "priceLoading": "正在加载价格…",
+    "priceFallback": "订单中显示的价格",
+    "priceRegion": "价格和选项",
+    "priceDetails": "用您的照片和消息拍摄的视频。",
+    "priceForm": "表格中的价格",
+    "options": "定制选项",
+    "audio": "添加链接或音频文件。",
+    "priceNote": "该表格显示付款前选择的选项的总计。"
+  },
   "LanguageSwitcher": {
     "change": "切换语言",
     "list": "语言"

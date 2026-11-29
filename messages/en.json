@@ -1,4 +1,25 @@
 {
+  "GuideUI": {
+    "directory": "Guides and pricing",
+    "breadcrumb": "Breadcrumb",
+    "home": "Welcome",
+    "personalize": "Customize my video",
+    "order": "Order my video",
+    "faq": "Frequently asked questions",
+    "related": "You might also like",
+    "messages": "Messages to copy",
+    "copied": "Message copied",
+    "selected": "Selected text",
+    "copy": "Copy",
+    "priceLoading": "Loading prices…",
+    "priceFallback": "See the order form for pricing",
+    "priceRegion": "Prices and options",
+    "priceDetails": "A video shot with your photo and your message.",
+    "priceForm": "See price in the order form",
+    "options": "Customization options",
+    "audio": "Adds a link or audio file.",
+    "priceNote": "The form displays the total with the options chosen before payment."
+  },
   "LanguageSwitcher": {
     "change": "Change language",
     "list": "Languages"

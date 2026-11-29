@@ -1,4 +1,25 @@
 {
+  "GuideUI": {
+    "directory": "Guias e preços",
+    "breadcrumb": "Trilha de navegação",
+    "home": "Bem-vindo",
+    "personalize": "Personalizar meu vídeo",
+    "order": "Encomende meu vídeo",
+    "faq": "Perguntas frequentes",
+    "related": "Veja também",
+    "messages": "Mensagens para copiar",
+    "copied": "Mensagem copiada",
+    "selected": "Texto selecionado",
+    "copy": "Cópia",
+    "priceLoading": "Carregando o preço…",
+    "priceFallback": "Preço exibido no formulário de pedido",
+    "priceRegion": "Preços e opções",
+    "priceDetails": "Um vídeo gravado com sua foto e sua mensagem.",
+    "priceForm": "Preço no formulário",
+    "options": "Opções de personalização",
+    "audio": "Adiciona um link ou arquivo de áudio.",
+    "priceNote": "O formulário exibe o total com as opções escolhidas antes do pagamento."
+  },
   "LanguageSwitcher": {
     "change": "Alterar idioma",
     "list": "Idiomas"

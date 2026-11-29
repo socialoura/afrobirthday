@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LOCALE_LABELS, locales, type AppLocale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
-import { isFusionGuideSlug } from "@/lib/fusionGuideRoutes";
+import { getFusionGuideId, getFusionGuidePath } from "@/lib/fusionGuideRoutes";
 
 export default function LocaleSwitcher({ className }: { className?: string }) {
   const locale = useLocale() as AppLocale;
@@ -74,14 +74,7 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
     event.preventDefault();
   };
 
-  const guide = pathname.slice(1);
-  const target = isFusionGuideSlug(guide)
-    ? guide === "tarifs"
-      ? { pathname: "/", hash: "order" }
-      : guide === "exemples"
-        ? { pathname: "/", hash: "showcase" }
-        : { pathname: "/personalized-birthday-video" }
-    : { pathname, ...location };
+  const guide = getFusionGuideId(locale, pathname.slice(1));
 
   const current = LOCALE_LABELS[locale];
 
@@ -128,7 +121,7 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
               <li key={code} role="presentation">
                 <Link
                   ref={(element) => { optionRefs.current[index] = element; }}
-                  href={target}
+                  href={{ pathname: guide ? getFusionGuidePath(code, guide) : pathname, ...location }}
                   locale={code}
                   replace
                   prefetch={false}

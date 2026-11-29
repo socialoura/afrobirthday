@@ -1,0 +1,248 @@
+{
+  "guides": {
+    "cadeau-video-60-ans": {
+      "label": "Regalo para el 60 cumpleaños",
+      "title": "Un vídeo de regalo para un 60.º cumpleaños",
+      "introduction": "Una foto que trae un buen recuerdo, unas palabras de la familia y un baile filmado para quien celebra su 60 cumpleaños.",
+      "sections": [
+        {
+          "title": "Elige la foto que quiere volver a ver.",
+          "text": "Una foto de la infancia, un retrato reciente o un recuerdo de unas vacaciones pueden dar en el blanco. Elija una imagen en la que la persona sea reconocible, incluso en la pantalla de un teléfono."
+        },
+        {
+          "title": "Prepara el momento de la sorpresa",
+          "text": "Reproduzca el video a la hora del pastel o justo después del discurso familiar. Si alguien está lejos, envíale el enlace para que pueda verlo también."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿Qué puedes escribir para personas de 60 años?",
+          "answer": "Por ejemplo: \"¡Feliz cumpleaños número 60, mamá! Gracias por todos nuestros recuerdos. ¡Te amamos! »"
+        },
+        {
+          "question": "¿Podemos firmar en nombre de la familia?",
+          "answer": "Sí. Añade “de toda la familia” en el mensaje que envíes al equipo."
+        }
+      ]
+    },
+    "cadeau-anniversaire-parents": {
+      "label": "Regalo para mamá o papá",
+      "title": "Un vídeo de cumpleaños para mamá o papá",
+      "introduction": "Ofrece un mensaje que reconocerán de inmediato. Toma una foto de un recuerdo tuyo, agrega su apodo y deja que el equipo filme la sorpresa.",
+      "sections": [
+        {
+          "title": "para mamá",
+          "text": "Piensa en un pequeño hábito que te haga sonreír. Una frase como \"Mamá, hoy bailamos para ti. ¡Feliz cumpleaños!\" puede ser suficiente."
+        },
+        {
+          "title": "para papa",
+          "text": "Introduzca una referencia a su chiste favorito, su equipo o su canción favorita. Puede agregar música opcional durante la personalización."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿Debo elegir una foto reciente?",
+          "answer": "Una foto antigua también sirve. Elija una imagen clara que sea lo suficientemente brillante como para reconocer a la persona."
+        },
+        {
+          "question": "¿Puede el vídeo ser un regalo de todos nosotros?",
+          "answer": "Sí. Puedes escribir “de tus hijos” o “de toda la familia” en el mensaje."
+        }
+      ]
+    },
+    "cadeau-anniversaire-derniere-minute": {
+      "label": "Regalo de última hora",
+      "title": "Un vídeo de regalo de cumpleaños de última hora",
+      "introduction": "Si se acerca la fiesta, prepara una foto, un mensaje corto y la dirección de correo electrónico donde te gustaría recibir el vídeo. Puedes elegir Envío Express en el formulario.",
+      "sections": [
+        {
+          "title": "Compara los dos plazos",
+          "text": "La entrega estándar tarda entre 24 y 48 horas. La opción Express permite de 12 a 24 horas. Mira la hora de la fiesta antes de elegir."
+        },
+        {
+          "title": "Mantenga la personalización simple",
+          "text": "Usa una foto que ya tengas, escribe el nombre y una frase de cumpleaños, luego deja que el equipo elija la música si no tienes una canción en mente."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿Es posible recibir el vídeo en una hora?",
+          "answer": "El tiempo de entrega urgente mostrado es de 12 a 24 horas. Planifique esta ventana antes de realizar el pedido."
+        },
+        {
+          "question": "¿Dónde ver el suplemento Express?",
+          "answer": "La página Tarifas muestra el recargo y el formulario actualiza el total cuando selecciona Express."
+        }
+      ]
+    },
+    "cadeau-collegue": {
+      "label": "Regalo para un colega",
+      "title": "Un vídeo sorpresa para un compañero de trabajo",
+      "introduction": "Para un cumpleaños en la oficina o una despedida, recopile las ideas del equipo y firme el mensaje en nombre de todos. Una persona puede hacerse cargo del pedido.",
+      "sections": [
+        {
+          "title": "Entrega un recuerdo del equipo",
+          "text": "Elijan juntos un recuerdo que a su colega le gustaría recordar: un proyecto exitoso, una expresión que repite a menudo o la pausa para el café que se ha convertido en un ritual."
+        },
+        {
+          "title": "Prepárate para compartir",
+          "text": "Planee comenzar el video al comienzo de ir al baño o al final de una llamada de equipo. También puedes enviar el enlace en tu canal de chat."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿Cada colega tiene que crear una cuenta?",
+          "answer": "Sólo una persona completa el formulario con la foto, el mensaje común y su dirección de entrega."
+        },
+        {
+          "question": "¿Podemos ofrecerlo a un equipo remoto?",
+          "answer": "Sí. Comparta el enlace recibido por correo electrónico o reproduzca el vídeo durante una reunión por videoconferencia."
+        }
+      ]
+    },
+    "cadeau-depart-retraite": {
+      "label": "regalo de jubilación",
+      "title": "Un vídeo de regalo por la jubilación",
+      "introduction": "Dile lo que vas a extrañar y deséale lo mejor. Una buena frase inicial suele surgir de un recuerdo específico.",
+      "sections": [
+        {
+          "title": "Un gracias que se parece a él.",
+          "text": "Para un colega, recuerde lo que aportó al equipo. Para un padre, nombre lo que espera de esta nueva etapa, como un viaje o un tiempo con sus seres queridos."
+        },
+        {
+          "title": "Para acompañar la bebida de salida",
+          "text": "Elige una foto grupal donde destaque la persona o su retrato favorito. Guarde el vídeo para el final de los discursos y luego envíele el enlace."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿Podemos publicar un mensaje de jubilación?",
+          "answer": "Escriba su texto inicial en el campo del mensaje y agregue el nombre de la persona. Por ejemplo: \"Gracias por todo, Jean. ¡Feliz jubilación de parte de todo el equipo! »"
+        },
+        {
+          "question": "¿Qué música elegir?",
+          "answer": "Elija una canción relacionada con un recuerdo compartido o deje que el equipo elija la música."
+        }
+      ]
+    },
+    "cadeau-anniversaire-mariage": {
+      "label": "regalo de aniversario de boda",
+      "title": "Un vídeo de regalo para un aniversario de boda",
+      "introduction": "Una foto de la pareja y unas palabras sobre su historia. También puedes agregar la canción que les recuerde el día en que se dijeron que sí.",
+      "sections": [
+        {
+          "title": "Elijan un recuerdo juntos",
+          "text": "Una foto de la boda, del primer viaje o del aniversario reciente marca la pauta. En el mensaje, escribe sus dos nombres y el número de años que estás celebrando."
+        },
+        {
+          "title": "Ofrecer el vídeo durante la comida.",
+          "text": "Para una celebración familiar, prepara el vídeo con antelación y reprodúcelo durante el brindis. Para una velada para dos, acompañe el enlace con una nota personal."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿Podemos agregar la canción de la boda?",
+          "answer": "Sí. Elija la música personalizada en el formulario, luego agregue un enlace o archivo de audio."
+        },
+        {
+          "question": "¿Qué mensaje enviar a una pareja?",
+          "answer": "Por ejemplo: \"Léa y Paul, ¡felices 25 años de matrimonio! Os deseamos muchas más aventuras maravillosas. »"
+        }
+      ]
+    },
+    "cadeau-anniversaire-distance": {
+      "label": "Regalo de cumpleaños remoto",
+      "title": "Cómo celebrar un cumpleaños a distancia con un vídeo",
+      "introduction": "Incluso cuando no puedas venir a la fiesta, podrás compartir un momento con la persona que te importa. Prepara el vídeo y luego elige cuándo enviarle la sorpresa.",
+      "sections": [
+        {
+          "title": "Piensa en tu hora local",
+          "text": "Si vive en dos zonas horarias diferentes, verifique la hora de la comida o de la llamada antes de elegir su horario. Puedes recibir el vídeo con antelación y conservar el enlace hasta el momento adecuado."
+        },
+        {
+          "title": "Elige cómo mostrarle el regalo",
+          "text": "Envía el enlace a WhatsApp con una nota o guárdalo para una videollamada. Si hay seres queridos allí, pídales que reproduzcan el vídeo durante la fiesta."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿A qué dirección va el vídeo?",
+          "answer": "El correo electrónico de entrega es el que introduces al realizar el pedido. Puedes guardar la sorpresa utilizando tu propia dirección."
+        },
+        {
+          "question": "¿Puedo compartir el enlace con otros seres queridos?",
+          "answer": "Sí. Puedes compartir el enlace recibido por correo electrónico con las personas con las que quieras ver el vídeo."
+        }
+      ]
+    },
+    "exemples": {
+      "label": "Ejemplos de vídeos",
+      "title": "Ejemplos de vídeos de cumpleaños personalizados",
+      "introduction": "Mira cómo el equipo muestra la foto, anuncia el mensaje y convierte cada petición en un vídeo diferente.",
+      "sections": [
+        {
+          "title": "¿Qué puedo sacar de estos ejemplos?",
+          "text": "Elige el tono que te hable. Luego podrás enviar tu propia foto, escribir tu mensaje y elegir la música en el formulario."
+        }
+      ]
+    },
+    "tarifs": {
+      "label": "Precios y plazos",
+      "title": "Precios y plazos de entrega de AfroBirthday",
+      "introduction": "Compara el precio del vídeo, los recargos y los plazos de entrega antes de preparar tu pedido.",
+      "sections": [
+        {
+          "title": "Que esta incluido",
+          "text": "El equipo graba un vídeo con tu foto y tu mensaje. Se incluye música elegida por el equipo y Entrega Estándar. Recibirás el vídeo por correo electrónico."
+        }
+      ],
+      "questions": [
+        {
+          "question": "¿Cuándo ver el total?",
+          "answer": "El resumen del formulario se actualiza cuando cambia las opciones. Puede consultar el total mostrado en la etapa de pago antes de confirmar."
+        },
+        {
+          "question": "¿Cuándo empezar si se acerca la fecha?",
+          "answer": "Ten en cuenta las 24 a 48 horas en Estándar o las 12 a 24 horas en Express antes de elegir tu opción."
+        }
+      ]
+    },
+    "idees-messages": {
+      "label": "Ideas de mensajes de cumpleaños",
+      "title": "Ideas de mensajes cortos para un vídeo de cumpleaños",
+      "introduction": "Elige un mensaje, cópialo y adáptalo con un nombre o un recuerdo. Cada ejemplo se ajusta al límite de 100 caracteres del formulario.",
+      "sections": []
+    }
+  },
+  "ideas": [
+    {
+      "label": "Conmovedor",
+      "messages": [
+        "¡Feliz cumpleaños, Lea! Que este día te devuelva un poco de toda la alegría que nos das.",
+        "Papá, gracias por todos nuestros recuerdos. ¡Feliz cumpleaños, te amamos!",
+        "¡Feliz 60 cumpleaños, mamá! Estamos orgullosos de ti y felices de celebrar este momento juntos."
+      ]
+    },
+    {
+      "label": "Divertido",
+      "messages": [
+        "¡Feliz cumpleaños, Sam! Cuente las rebanadas de pastel en lugar de las velas.",
+        "¡Feliz cumpleaños, Álex! Te dejamos elegir la música, pero no dejes de bailar."
+      ]
+    },
+    {
+      "label": "para un colega",
+      "messages": [
+        "¡Feliz cumpleaños, Camila! Hoy, pausa para el café ampliada. De todo el equipo.",
+        "¡Feliz cumpleaños, Max! Gracias por su buen humor, incluso el lunes por la mañana."
+      ]
+    },
+    {
+      "label": "desde la distancia",
+      "messages": [
+        "¡Feliz cumpleaños, Lina! Incluso desde lejos, celebro este día contigo.",
+        "¡Feliz cumpleaños, Pablo! Te esperamos para el próximo trozo de pastel juntos."
+      ]
+    }
+  ]
+}

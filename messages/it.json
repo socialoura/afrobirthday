@@ -1,4 +1,25 @@
 {
+  "GuideUI": {
+    "directory": "Guide e prezzi",
+    "breadcrumb": "Percorso di navigazione",
+    "home": "Benvenuto",
+    "personalize": "Personalizza il mio video",
+    "order": "Ordina il mio video",
+    "faq": "Domande frequenti",
+    "related": "Ti potrebbe interessare anche",
+    "messages": "Messaggi da copiare",
+    "copied": "Messaggio copiato",
+    "selected": "Testo selezionato",
+    "copy": "Copia",
+    "priceLoading": "Caricamento del prezzo…",
+    "priceFallback": "Prezzo visualizzato nel modulo d'ordine",
+    "priceRegion": "Prezzi e opzioni",
+    "priceDetails": "Un video girato con la tua foto e il tuo messaggio.",
+    "priceForm": "Prezzo nel modulo",
+    "options": "Opzioni di personalizzazione",
+    "audio": "Aggiunge un collegamento o un file audio.",
+    "priceNote": "Nel modulo viene visualizzato il totale con le opzioni scelte prima del pagamento."
+  },
   "LanguageSwitcher": {
     "change": "Cambia lingua",
     "list": "Lingue"

@@ -1,18 +1,27 @@
 import Link from "next/link";
-import { fusionGuides } from "@/lib/fusionGuides";
-import { fusionGuideSlugs, type FusionGuideSlug } from "@/lib/fusionGuideRoutes";
+import { getTranslations } from "next-intl/server";
+import type { AppLocale } from "@/i18n/config";
+import { getFusionGuideCatalog } from "@/lib/fusionGuides";
+import { fusionGuideSlugs, getFusionGuidePath, type FusionGuideSlug } from "@/lib/fusionGuideRoutes";
 
-export default function FusionGuideDirectory({ guides = fusionGuideSlugs, heading = "Guides et tarifs" }: {
+export default async function FusionGuideDirectory({ locale, guides = fusionGuideSlugs, related = false }: {
+  locale: AppLocale;
   guides?: readonly FusionGuideSlug[];
-  heading?: string;
+  related?: boolean;
 }) {
+  const [{ guides: copy }, t] = await Promise.all([
+    getFusionGuideCatalog(locale),
+    getTranslations({ locale, namespace: "GuideUI" }),
+  ]);
   return (
     <section className="fusion-guide-directory" id="fusion-guides">
       <div className="section-container">
-        <h2>{heading}</h2>
+        <h2>{t(related ? "related" : "directory")}</h2>
         <ul role="list">
-          {guides.map((slug) => (
-            <li key={slug}><Link href={`/fr/${slug}`}>{fusionGuides[slug].label}</Link></li>
+          {guides.map((guide) => (
+            <li key={guide}>
+              <Link href={`/${locale}${getFusionGuidePath(locale, guide)}`}>{copy[guide].label}</Link>
+            </li>
           ))}
         </ul>
       </div>
