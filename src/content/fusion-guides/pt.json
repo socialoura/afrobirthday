@@ -1,0 +1,248 @@
+{
+  "guides": {
+    "cadeau-video-60-ans": {
+      "label": "Presente para aniversário de 60 anos",
+      "title": "Um vídeo de presente para comemorar 60 anos",
+      "introduction": "Uma foto que traz uma boa lembrança, algumas palavras da família e uma dança filmada para quem comemora 60 anos.",
+      "sections": [
+        {
+          "title": "Escolha a foto que ela quer ver novamente",
+          "text": "Uma foto de infância, um retrato recente ou uma lembrança de férias podem acertar o alvo. Escolha uma imagem onde a pessoa seja reconhecível, mesmo na tela do telefone."
+        },
+        {
+          "title": "Prepare o momento de surpresa",
+          "text": "Reproduza o vídeo na hora do bolo ou logo após o discurso em família. Se alguém estiver longe, envie o link para que ele possa assistir também."
+        }
+      ],
+      "questions": [
+        {
+          "question": "O que você pode escrever para pessoas de 60 anos?",
+          "answer": "Por exemplo: “Feliz aniversário de 60 anos, mãe! Obrigado por todas as nossas lembranças. Nós amamos você! »"
+        },
+        {
+          "question": "Podemos assinar em nome da família?",
+          "answer": "Sim. Adicione “de toda a família” na mensagem que enviar para a equipe."
+        }
+      ]
+    },
+    "cadeau-anniversaire-parents": {
+      "label": "Presente para mamãe ou papai",
+      "title": "Um vídeo de aniversário para a mãe ou o pai",
+      "introduction": "Oferece uma mensagem que eles reconhecerão imediatamente. Tire uma foto de uma lembrança sua, adicione o apelido e deixe a equipe filmar a surpresa.",
+      "sections": [
+        {
+          "title": "Para a mãe",
+          "text": "Pense em um pequeno hábito que te faz sorrir. Uma frase como \"Mãe, hoje vamos dançar para você. Feliz aniversário!\" pode ser suficiente."
+        },
+        {
+          "title": "Para o pai",
+          "text": "Insira uma referência à sua piada favorita, ao seu time ou à sua música favorita. Você pode adicionar música opcional durante a personalização."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Devo escolher uma foto recente?",
+          "answer": "Uma foto antiga também funciona. Escolha uma imagem nítida e brilhante o suficiente para reconhecer a pessoa."
+        },
+        {
+          "question": "O vídeo pode ser um presente de todos nós?",
+          "answer": "Sim. Você pode escrever “dos seus filhos” ou “de toda a família” na mensagem."
+        }
+      ]
+    },
+    "cadeau-anniversaire-derniere-minute": {
+      "label": "Presente de última hora",
+      "title": "Um vídeo de aniversário de última hora",
+      "introduction": "Se a festa estiver se aproximando, prepare uma foto, uma mensagem curta e o endereço de e-mail onde deseja receber o vídeo. Você pode escolher a entrega expressa no formulário.",
+      "sections": [
+        {
+          "title": "Compare os dois prazos",
+          "text": "A entrega padrão leva de 24 a 48 horas. A opção Express permite de 12 a 24 horas. Veja o horário da festa antes de escolher."
+        },
+        {
+          "title": "Mantenha a personalização simples",
+          "text": "Use uma foto que você já tenha, escreva o primeiro nome e uma frase de aniversário, depois deixe a equipe escolher a música caso você não tenha uma em mente."
+        }
+      ],
+      "questions": [
+        {
+          "question": "É possível receber o vídeo dentro de uma hora?",
+          "answer": "O tempo de entrega expressa mostrado é de 12 a 24 horas. Planeje esta janela antes de fazer o pedido."
+        },
+        {
+          "question": "Onde ver o suplemento Express?",
+          "answer": "A página Tarifas mostra a sobretaxa e o formulário atualiza o total quando você seleciona Expresso."
+        }
+      ]
+    },
+    "cadeau-collegue": {
+      "label": "Presente para um colega",
+      "title": "Uma surpresa em vídeo para um colega de trabalho",
+      "introduction": "Para um aniversário ou saída do escritório, reúna as ideias da equipe e assine a mensagem em nome de todos. Uma pessoa pode cuidar do pedido.",
+      "sections": [
+        {
+          "title": "Passe uma lembrança da equipe",
+          "text": "Escolham juntos uma lembrança que seu colega goste de lembrar: um projeto de sucesso, uma expressão que ele repete com frequência ou a pausa para o café que se tornou um ritual."
+        },
+        {
+          "title": "Prepare-se para compartilhar",
+          "text": "Planeje iniciar o vídeo no início do penico ou no final de uma ligação da equipe. Você também pode enviar o link em seu canal de chat."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Cada colega tem que criar uma conta?",
+          "answer": "Apenas uma pessoa preenche o formulário com a foto, a mensagem comum e o endereço de entrega."
+        },
+        {
+          "question": "Podemos oferecê-lo a uma equipe remota?",
+          "answer": "Sim. Compartilhe o link recebido por e-mail ou reproduza o vídeo durante uma reunião por videoconferência."
+        }
+      ]
+    },
+    "cadeau-depart-retraite": {
+      "label": "Presente de aposentadoria",
+      "title": "Um vídeo de presente para a aposentadoria",
+      "introduction": "Diga a ele o que você vai sentir falta e deseje-lhe boa sorte. Uma boa frase de abertura geralmente vem de uma memória específica.",
+      "sections": [
+        {
+          "title": "Um obrigado que se parece com ele",
+          "text": "Para um colega, lembre-se do que ele trouxe para a equipe. Para os pais, diga o que eles esperam desta nova etapa, como uma viagem ou um tempo com seus entes queridos."
+        },
+        {
+          "title": "Para acompanhar a bebida de partida",
+          "text": "Escolha uma foto de grupo onde a pessoa se destaque ou seu retrato favorito. Salve o vídeo para o final das palestras e depois envie o link para ele."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Podemos postar uma mensagem de aposentadoria?",
+          "answer": "Escreva seu texto inicial no campo de mensagem e adicione o primeiro nome da pessoa. Por exemplo: \"Obrigado por tudo, Jean. Feliz aposentadoria de toda a equipe! »"
+        },
+        {
+          "question": "Que música escolher?",
+          "answer": "Escolha uma música relacionada a uma memória compartilhada ou deixe a equipe escolher a música."
+        }
+      ]
+    },
+    "cadeau-anniversaire-mariage": {
+      "label": "Presente de aniversário de casamento",
+      "title": "Um vídeo de presente para o aniversário de casamento",
+      "introduction": "Uma foto do casal e algumas palavras sobre sua história. Você também pode adicionar uma música que os lembre do dia em que disseram sim um ao outro.",
+      "sections": [
+        {
+          "title": "Escolha uma memória juntos",
+          "text": "Uma foto do casamento, da primeira viagem ou do aniversário recente dá o tom. Na mensagem, escreva os dois primeiros nomes e a quantidade de anos que você está comemorando."
+        },
+        {
+          "title": "Ofereça o vídeo durante a refeição",
+          "text": "Para uma comemoração familiar, prepare o vídeo com antecedência e reproduza-o durante o brinde. Para uma noite a dois, acompanhe o link com uma nota pessoal."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Podemos adicionar a música do casamento?",
+          "answer": "Sim. Escolha a música personalizada no formulário e adicione um link ou arquivo de áudio."
+        },
+        {
+          "question": "Que mensagem enviar a um casal?",
+          "answer": "Por exemplo: “Léa e Paul, felizes 25 anos de casamento! Desejamos-lhes muitas mais grandes aventuras. »"
+        }
+      ]
+    },
+    "cadeau-anniversaire-distance": {
+      "label": "Presente de aniversário remoto",
+      "title": "Como comemorar um aniversário à distância com um vídeo",
+      "introduction": "Mesmo quando você não pode ir à festa, você pode compartilhar um momento com a pessoa que é importante para você. Prepare o vídeo e escolha quando enviar a surpresa.",
+      "sections": [
+        {
+          "title": "Pense no seu horário local",
+          "text": "Se você mora em dois fusos horários diferentes, verifique o horário da refeição ou da ligação antes de escolher o horário. Você pode receber o vídeo com antecedência e guardar o link até o momento certo."
+        },
+        {
+          "title": "Escolha como mostrar o presente a ele",
+          "text": "Envie o link para o WhatsApp com uma nota ou salve-o para uma videochamada. Se houver entes queridos, peça-lhes que reproduzam o vídeo durante a festa."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Para qual endereço o vídeo vai?",
+          "answer": "O e-mail de entrega é aquele que você insere ao fazer o pedido. Você pode guardar a surpresa usando seu próprio endereço."
+        },
+        {
+          "question": "Posso compartilhar o link com outros entes queridos?",
+          "answer": "Sim. Você pode compartilhar o link recebido por e-mail com as pessoas com quem deseja assistir ao vídeo."
+        }
+      ]
+    },
+    "exemples": {
+      "label": "Exemplos de vídeo",
+      "title": "Exemplos de vídeos de aniversário personalizados",
+      "introduction": "Veja como a equipe mostra a foto, anuncia a mensagem e faz de cada solicitação um vídeo diferente.",
+      "sections": [
+        {
+          "title": "O que posso tirar desses exemplos?",
+          "text": "Escolha o tom que fala com você. Você pode então enviar sua própria foto, escrever sua mensagem e escolher a música no formulário."
+        }
+      ]
+    },
+    "tarifs": {
+      "label": "Preços e prazos",
+      "title": "Preços e prazos de entrega da AfroBirthday",
+      "introduction": "Compare o preço do vídeo, sobretaxas e prazos de entrega antes de preparar seu pedido.",
+      "sections": [
+        {
+          "title": "O que está incluído",
+          "text": "A equipe filma um vídeo com sua foto e sua mensagem. Música escolhida pela equipe e entrega padrão estão incluídas. Você recebe o vídeo por e-mail."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Quando ver o total?",
+          "answer": "O resumo do formulário é atualizado quando você altera as opções. Você pode verificar o total exibido na fase de pagamento antes de confirmar."
+        },
+        {
+          "question": "Quando começar se a data estiver se aproximando?",
+          "answer": "Leve em consideração as 24 a 48 horas no Standard ou as 12 a 24 horas no Express antes de escolher sua opção."
+        }
+      ]
+    },
+    "idees-messages": {
+      "label": "Ideias para mensagens de aniversário",
+      "title": "Ideias de mensagens curtas para um vídeo de aniversário",
+      "introduction": "Escolha uma mensagem, copie-a e adapte-a com um nome ou uma lembrança. Cada exemplo cabe no limite de 100 caracteres do formulário.",
+      "sections": []
+    }
+  },
+  "ideas": [
+    {
+      "label": "Tocante",
+      "messages": [
+        "Feliz aniversário, Léa! Que este dia lhe devolva um pouco de toda alegria que você nos proporciona.",
+        "Pai, obrigado por todas as nossas memórias. Feliz aniversário, nós amamos você!",
+        "Feliz 60º, mãe! Temos orgulho de você e estamos felizes por comemorar juntos."
+      ]
+    },
+    {
+      "label": "Engraçado",
+      "messages": [
+        "Feliz aniversário, Sam! Conte as fatias de bolo em vez das velas.",
+        "Feliz aniversário, Alex! Deixamos você escolher a música, mas não cortamos a dança."
+      ]
+    },
+    {
+      "label": "Para um colega",
+      "messages": [
+        "Feliz aniversário, Camila! Hoje, intervalo prolongado para café. De toda a equipe.",
+        "Feliz aniversário, Max! Obrigado pelo seu bom humor, mesmo na manhã de segunda-feira."
+      ]
+    },
+    {
+      "label": "À distância",
+      "messages": [
+        "Feliz aniversário, Lina! Mesmo de longe, celebro este dia com você.",
+        "Feliz aniversário, Paulo! Esperamos vocês para a próxima fatia de bolo juntos."
+      ]
+    }
+  ]
+}

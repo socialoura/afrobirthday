@@ -1,0 +1,248 @@
+{
+  "guides": {
+    "cadeau-video-60-ans": {
+      "label": "Gift for 60th birthday",
+      "title": "60th Birthday Video Gift",
+      "introduction": "A photo that brings back a good memory, a few words from the family and a dance filmed for the person celebrating their 60th birthday.",
+      "sections": [
+        {
+          "title": "Choose the photo she wants to see again",
+          "text": "A childhood photo, a recent portrait or a vacation memory can all hit the mark. Choose an image where the person is recognizable, even on a phone screen."
+        },
+        {
+          "title": "Prepare the moment of surprise",
+          "text": "Play the video at cake time or right after the family speech. If someone is far away, send them the link so they can watch too."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What can you write for 60 year olds?",
+          "answer": "For example: “Happy 60th birthday, Mom! Thank you for all our memories. We love you! »"
+        },
+        {
+          "question": "Can we sign on behalf of the family?",
+          "answer": "Yes. Add “from the whole family” in the message you send to the team."
+        }
+      ]
+    },
+    "cadeau-anniversaire-parents": {
+      "label": "Gift for mom or dad",
+      "title": "A Birthday Video for Mom or Dad",
+      "introduction": "Offers a message they will recognize right away. Take a photo of a memory of yours, add their nickname and let the team film the surprise.",
+      "sections": [
+        {
+          "title": "For mom",
+          "text": "Think of a little habit that makes you smile. A sentence like “Mom, today we are dancing for you. Happy birthday ! » may be enough."
+        },
+        {
+          "title": "For dad",
+          "text": "Slip in a reference to their favorite joke, their team or their favorite song. You can add optional music during personalization."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Should I choose a recent photo?",
+          "answer": "An old photo works too. Choose a clear image that is bright enough to recognize the person."
+        },
+        {
+          "question": "Can video be a gift from all of us?",
+          "answer": "Yes. You can write “from your children” or “from the whole family” in the message."
+        }
+      ]
+    },
+    "cadeau-anniversaire-derniere-minute": {
+      "label": "Last minute gift",
+      "title": "A Last-Minute Birthday Video Gift",
+      "introduction": "If the party is approaching, prepare a photo, a short message and the email address where you would like to receive the video. You can choose Express delivery in the form.",
+      "sections": [
+        {
+          "title": "Compare the two deadlines",
+          "text": "Standard delivery takes 24-48 hours. The Express option allows 12 to 24 hours. Look at the time of the party before choosing."
+        },
+        {
+          "title": "Keep customization simple",
+          "text": "Use a photo you already have, write the first name and a birthday phrase, then let the team choose the music if you don't have a song in mind."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Is it possible to receive the video within the hour?",
+          "answer": "Express delivery time shown is 12 to 24 hours. Plan for this window before ordering."
+        },
+        {
+          "question": "Where to see the Express supplement?",
+          "answer": "The Rates page shows the surcharge and the form updates the total when you select Express."
+        }
+      ]
+    },
+    "cadeau-collegue": {
+      "label": "Gift for a colleague",
+      "title": "A Surprise Video Gift for a Coworker",
+      "introduction": "For an office birthday or departure, gather the team's ideas and sign the message on behalf of everyone. One person can take care of the order.",
+      "sections": [
+        {
+          "title": "Pass on a team souvenir",
+          "text": "Choose together a memory that your colleague will like to remember: a successful project, an expression that he repeats often or the coffee break that has become a ritual."
+        },
+        {
+          "title": "Prepare to share",
+          "text": "Plan to start the video at the start of potty or at the end of a team call. You can also send the link in your chat channel."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Does each colleague have to create an account?",
+          "answer": "Only one person completes the form with the photo, the common message and their delivery address."
+        },
+        {
+          "question": "Can we offer it to a remote team?",
+          "answer": "Yes. Share the link received by email or play the video during a video conference meeting."
+        }
+      ]
+    },
+    "cadeau-depart-retraite": {
+      "label": "Retirement gift",
+      "title": "A Retirement Video Gift",
+      "introduction": "Tell him what you're going to miss and wish him well. A good opening sentence often comes from a specific memory.",
+      "sections": [
+        {
+          "title": "A thank you that resembles him",
+          "text": "For a colleague, remember what he brought to the team. For a parent, name what they expect from this new stage, such as a trip or time with loved ones."
+        },
+        {
+          "title": "To accompany the departure drink",
+          "text": "Choose a group photo where the person stands out or their favorite portrait. Save the video for the end of the speeches, then send him the link."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Can we post a retirement message?",
+          "answer": "Write your initial text in the message field and add the person's first name. For example: “Thank you for everything, Jean. Happy retirement from the whole team! »"
+        },
+        {
+          "question": "What music to choose?",
+          "answer": "Choose a song related to a shared memory, or let the team choose the music."
+        }
+      ]
+    },
+    "cadeau-anniversaire-mariage": {
+      "label": "Wedding anniversary gift",
+      "title": "A Video Gift for a Wedding Anniversary",
+      "introduction": "A photo of the couple and a few words about their story. You can also add the song that reminds them of the day they said yes to each other.",
+      "sections": [
+        {
+          "title": "Choose a memory together",
+          "text": "A photo from the wedding, first trip or recent anniversary sets the tone. In the message, write their two first names and the number of years you are celebrating."
+        },
+        {
+          "title": "Offer the video during the meal",
+          "text": "For a family celebration, prepare the video in advance and play it during the toast. For an evening for two, accompany the link with a personal note."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Can we add the wedding song?",
+          "answer": "Yes. Choose the custom music in the form, then add a link or audio file."
+        },
+        {
+          "question": "What message to send to a couple?",
+          "answer": "For example: “Léa and Paul, happy 25 years of marriage! We wish you many more great adventures. »"
+        }
+      ]
+    },
+    "cadeau-anniversaire-distance": {
+      "label": "Remote birthday gift",
+      "title": "How to Celebrate a Birthday Long-Distance",
+      "introduction": "Even when you can't come to the party, you can share a moment with the person who matters to you. Prepare the video, then choose when to send him the surprise.",
+      "sections": [
+        {
+          "title": "Think about your local time",
+          "text": "If you live in two different time zones, check the meal or call time before choosing your time frame. You can receive the video in advance and keep the link until the right time."
+        },
+        {
+          "title": "Choose how to show him the gift",
+          "text": "Send the link to WhatsApp with a note, or save it for a video call. If loved ones are there, ask them to play the video during the party."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What address does the video go to?",
+          "answer": "The delivery email is the one you enter when ordering. You can keep the surprise by using your own address."
+        },
+        {
+          "question": "Can I share the link with other loved ones?",
+          "answer": "Yes. You can share the link received by email with the people you want to watch the video with."
+        }
+      ]
+    },
+    "exemples": {
+      "label": "Video examples",
+      "title": "Personalized Birthday Video Examples",
+      "introduction": "Watch how the team shows the photo, announces the message and makes each request a different video.",
+      "sections": [
+        {
+          "title": "What can I take from these examples?",
+          "text": "Choose the tone that speaks to you. You can then send your own photo, write your message and choose the music in the form."
+        }
+      ]
+    },
+    "tarifs": {
+      "label": "Prices and deadlines",
+      "title": "AfroBirthday Video Prices and Delivery Times",
+      "introduction": "Compare the video price, surcharges and delivery times before preparing your order.",
+      "sections": [
+        {
+          "title": "What is included",
+          "text": "The team films a video with your photo and your message. Music chosen by the team and Standard Delivery are included. You receive the video by email."
+        }
+      ],
+      "questions": [
+        {
+          "question": "When to see the total?",
+          "answer": "The form summary updates when you change the options. You can check the total displayed at the payment stage before confirming."
+        },
+        {
+          "question": "When to start if the date is approaching?",
+          "answer": "Take into account the 24 to 48 hours in Standard or the 12 to 24 hours in Express before choosing your option."
+        }
+      ]
+    },
+    "idees-messages": {
+      "label": "Birthday message ideas",
+      "title": "Short Birthday Message Ideas for Your Video",
+      "introduction": "Choose a message, copy it and adapt it with a first name or a memory. Each example fits within the form's 100 character limit.",
+      "sections": []
+    }
+  },
+  "ideas": [
+    {
+      "label": "Touching",
+      "messages": [
+        "Happy birthday, Lea! May this day give you back a little of all the joy you give us.",
+        "Dad, thank you for all our memories. Happy birthday, we love you!",
+        "Happy 60th birthday, Mom! We are proud of you and happy to celebrate this moment together."
+      ]
+    },
+    {
+      "label": "Funny",
+      "messages": [
+        "Happy birthday, Sam! Count the slices of cake rather than the candles.",
+        "Happy birthday, Alex! We let you choose the music, but don't cut out the dancing."
+      ]
+    },
+    {
+      "label": "For a colleague",
+      "messages": [
+        "Happy birthday, Camille! Today, extended coffee break. From the whole team.",
+        "Happy birthday, Max! Thank you for your good mood, even on Monday morning."
+      ]
+    },
+    {
+      "label": "From a distance",
+      "messages": [
+        "Happy birthday, Lina! Even from afar, I celebrate this day with you.",
+        "Happy birthday, Paul! We’re waiting for you for the next slice of cake together."
+      ]
+    }
+  ]
+}

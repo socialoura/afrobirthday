@@ -1,4 +1,25 @@
 {
+  "GuideUI": {
+    "directory": "Gidsen en prijzen",
+    "breadcrumb": "Kruimelpad",
+    "home": "Welkom",
+    "personalize": "Pas mijn video aan",
+    "order": "Bestel mijn video",
+    "faq": "Veelgestelde vragen",
+    "related": "Misschien ook interessant",
+    "messages": "Berichten om te kopiëren",
+    "copied": "Bericht gekopieerd",
+    "selected": "Geselecteerde tekst",
+    "copy": "Kopiëren",
+    "priceLoading": "De prijs laden…",
+    "priceFallback": "Prijs weergegeven op het bestelformulier",
+    "priceRegion": "Prijzen en opties",
+    "priceDetails": "Een video-opname met uw foto en uw boodschap.",
+    "priceForm": "Prijs in de vorm",
+    "options": "Aanpassingsmogelijkheden",
+    "audio": "Voegt een link of audiobestand toe.",
+    "priceNote": "Het formulier toont het totaal met de gekozen opties vóór betaling."
+  },
   "LanguageSwitcher": {
     "change": "Taal wijzigen",
     "list": "Talen"

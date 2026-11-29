@@ -1,0 +1,248 @@
+{
+  "guides": {
+    "cadeau-video-60-ans": {
+      "label": "Geschenk zum 60. Geburtstag",
+      "title": "Videogeschenk zum 60. Geburtstag",
+      "introduction": "Ein Foto, das eine schöne Erinnerung weckt, ein paar Worte der Familie und ein für die Person, die ihren 60. Geburtstag feiert, gefilmter Tanz.",
+      "sections": [
+        {
+          "title": "Wählen Sie das Foto aus, das sie noch einmal sehen möchte",
+          "text": "Ein Kindheitsfoto, ein aktuelles Porträt oder eine Urlaubserinnerung können ins Schwarze treffen. Wählen Sie ein Bild, auf dem die Person erkennbar ist, auch auf einem Telefonbildschirm."
+        },
+        {
+          "title": "Bereiten Sie den Überraschungsmoment vor",
+          "text": "Spielen Sie das Video zur Kuchenzeit oder direkt nach der Familienrede ab. Wenn jemand weit weg ist, senden Sie ihm den Link, damit er auch zuschauen kann."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Was kann man für 60-Jährige schreiben?",
+          "answer": "Zum Beispiel: „Alles Gute zum 60. Geburtstag, Mama! Danke für all unsere Erinnerungen. Wir lieben dich!“"
+        },
+        {
+          "question": "Können wir im Namen der Familie unterschreiben?",
+          "answer": "Ja. Fügen Sie in der Nachricht, die Sie an das Team senden, „von der ganzen Familie“ hinzu."
+        }
+      ]
+    },
+    "cadeau-anniversaire-parents": {
+      "label": "Geschenk für Mama oder Papa",
+      "title": "Ein Geburtstagsvideo für Mama oder Papa",
+      "introduction": "Bietet eine Botschaft, die sie sofort erkennen werden. Machen Sie ein Foto von einer Ihrer Erinnerungen, fügen Sie den Spitznamen hinzu und lassen Sie das Team die Überraschung filmen.",
+      "sections": [
+        {
+          "title": "Für Mama",
+          "text": "Denken Sie an eine kleine Angewohnheit, die Sie zum Lächeln bringt. Ein Satz wie „Mama, heute tanzen wir für dich. Alles Gute zum Geburtstag!“ kann ausreichen."
+        },
+        {
+          "title": "Für Papa",
+          "text": "Fügen Sie eine Anspielung auf ihren Lieblingswitz, ihr Team oder ihr Lieblingslied ein. Sie können während der Personalisierung optionale Musik hinzufügen."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Soll ich ein aktuelles Foto auswählen?",
+          "answer": "Ein altes Foto funktioniert auch. Wählen Sie ein klares Bild, das hell genug ist, um die Person zu erkennen."
+        },
+        {
+          "question": "Kann Video ein Geschenk von uns allen sein?",
+          "answer": "Ja. Sie können in die Nachricht „von Ihren Kindern“ oder „von der ganzen Familie“ schreiben."
+        }
+      ]
+    },
+    "cadeau-anniversaire-derniere-minute": {
+      "label": "Last-Minute-Geschenk",
+      "title": "Ein Last-Minute-Videogeschenk zum Geburtstag",
+      "introduction": "Wenn die Party bevorsteht, bereiten Sie ein Foto, eine kurze Nachricht und die E-Mail-Adresse vor, an die Sie das Video erhalten möchten. Sie können im Formular Expressversand auswählen.",
+      "sections": [
+        {
+          "title": "Vergleichen Sie die beiden Fristen",
+          "text": "Die Standardlieferung dauert 24–48 Stunden. Die Express-Option ermöglicht 12 bis 24 Stunden. Schauen Sie sich den Zeitpunkt der Party an, bevor Sie sich entscheiden."
+        },
+        {
+          "title": "Halten Sie die Anpassung einfach",
+          "text": "Verwenden Sie ein Foto, das Sie bereits haben, schreiben Sie den Vornamen und einen Geburtstagssatz und lassen Sie das Team dann die Musik auswählen, wenn Sie kein Lied im Sinn haben."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Ist es möglich, das Video innerhalb einer Stunde zu erhalten?",
+          "answer": "Die angegebene Express-Lieferzeit beträgt 12 bis 24 Stunden. Planen Sie dieses Fenster vor der Bestellung ein."
+        },
+        {
+          "question": "Wo kann man den Express-Beitrag sehen?",
+          "answer": "Auf der Seite „Preise“ wird der Zuschlag angezeigt und das Formular aktualisiert den Gesamtbetrag, wenn Sie „Express“ auswählen."
+        }
+      ]
+    },
+    "cadeau-collegue": {
+      "label": "Geschenk für einen Kollegen",
+      "title": "Eine Videoüberraschung für einen Kollegen",
+      "introduction": "Sammeln Sie bei einem Firmengeburtstag oder einer Abreise die Ideen des Teams und unterzeichnen Sie die Nachricht im Namen aller. Eine Person kann sich um die Bestellung kümmern.",
+      "sections": [
+        {
+          "title": "Geben Sie ein Team-Souvenir weiter",
+          "text": "Wählen Sie gemeinsam eine Erinnerung aus, an die sich Ihr Kollege gerne erinnern wird: ein gelungenes Projekt, ein Ausdruck, den er oft wiederholt oder die Kaffeepause, die zum Ritual geworden ist."
+        },
+        {
+          "title": "Bereiten Sie sich auf das Teilen vor",
+          "text": "Planen Sie, das Video zu Beginn des Töpfchengangs oder am Ende eines Teamanrufs zu starten. Sie können den Link auch in Ihrem Chat-Kanal senden."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Muss jeder Kollege ein Konto erstellen?",
+          "answer": "Nur eine Person füllt das Formular mit dem Foto, der gemeinsamen Nachricht und ihrer Lieferadresse aus."
+        },
+        {
+          "question": "Können wir es einem Remote-Team anbieten?",
+          "answer": "Ja. Teilen Sie den per E-Mail erhaltenen Link oder spielen Sie das Video während einer Videokonferenz ab."
+        }
+      ]
+    },
+    "cadeau-depart-retraite": {
+      "label": "Geschenk zum Ruhestand",
+      "title": "Ein Videogeschenk zum Ruhestand",
+      "introduction": "Sag ihm, was du vermissen wirst und wünsche ihm alles Gute. Ein guter Eröffnungssatz entspringt oft einer bestimmten Erinnerung.",
+      "sections": [
+        {
+          "title": "Ein Dankeschön, das ihm ähnelt",
+          "text": "Erinnern Sie sich als Kollege daran, was er zum Team beigetragen hat. Nennen Sie für Eltern, was sie von dieser neuen Etappe erwarten, zum Beispiel einen Ausflug oder Zeit mit Ihren Lieben."
+        },
+        {
+          "title": "Zum Abschiedsgetränk",
+          "text": "Wählen Sie ein Gruppenfoto, auf dem die Person hervorsticht, oder ihr Lieblingsporträt. Speichern Sie das Video für das Ende der Reden und senden Sie ihm dann den Link."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Können wir eine Ruhestandsnachricht posten?",
+          "answer": "Schreiben Sie Ihren Anfangstext in das Nachrichtenfeld und fügen Sie den Vornamen der Person hinzu. Zum Beispiel: „Vielen Dank für alles, Jean. Das gesamte Team wünscht Ihnen einen schönen Ruhestand! »"
+        },
+        {
+          "question": "Welche Musik soll ich wählen?",
+          "answer": "Wählen Sie ein Lied aus, das sich auf eine gemeinsame Erinnerung bezieht, oder lassen Sie das Team die Musik auswählen."
+        }
+      ]
+    },
+    "cadeau-anniversaire-mariage": {
+      "label": "Geschenk zum Hochzeitstag",
+      "title": "Ein Videogeschenk zum Hochzeitstag",
+      "introduction": "Ein Foto des Paares und ein paar Worte zu ihrer Geschichte. Sie können auch das Lied hinzufügen, das sie an den Tag erinnert, an dem sie einander Ja gesagt haben.",
+      "sections": [
+        {
+          "title": "Wählen Sie gemeinsam eine Erinnerung aus",
+          "text": "Ein Foto von der Hochzeit, der ersten Reise oder dem jüngsten Jubiläum gibt den Ton an. Schreiben Sie in die Nachricht ihre beiden Vornamen und die Anzahl der Jahre, die Sie feiern."
+        },
+        {
+          "title": "Bieten Sie das Video während des Essens an",
+          "text": "Bereiten Sie für eine Familienfeier das Video im Voraus vor und spielen Sie es während des Toasts ab. Für einen Abend zu zweit ergänzen Sie den Link mit einer persönlichen Notiz."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Können wir das Hochzeitslied hinzufügen?",
+          "answer": "Ja. Wählen Sie die benutzerdefinierte Musik im Formular aus und fügen Sie dann einen Link oder eine Audiodatei hinzu."
+        },
+        {
+          "question": "Welche Nachricht soll man einem Paar senden?",
+          "answer": "Zum Beispiel: „Léa und Paul, glückliche 25 Ehejahre! Wir wünschen euch noch viele tolle Abenteuer.“"
+        }
+      ]
+    },
+    "cadeau-anniversaire-distance": {
+      "label": "Ferngesteuertes Geburtstagsgeschenk",
+      "title": "Einen Geburtstag aus der Ferne feiern",
+      "introduction": "Auch wenn Sie nicht zur Party kommen können, können Sie einen Moment mit der Person teilen, die Ihnen wichtig ist. Bereiten Sie das Video vor und wählen Sie dann aus, wann Sie ihm die Überraschung schicken möchten.",
+      "sections": [
+        {
+          "title": "Denken Sie an Ihre Ortszeit",
+          "text": "Wenn Sie in zwei verschiedenen Zeitzonen leben, überprüfen Sie die Essens- oder Anrufzeit, bevor Sie Ihren Zeitrahmen auswählen. Sie können das Video im Voraus erhalten und den Link bis zum richtigen Zeitpunkt behalten."
+        },
+        {
+          "title": "Wählen Sie, wie Sie ihm das Geschenk zeigen möchten",
+          "text": "Senden Sie den Link mit einer Notiz an WhatsApp oder speichern Sie ihn für einen Videoanruf. Wenn Ihre Lieben da sind, bitten Sie sie, das Video während der Party abzuspielen."
+        }
+      ],
+      "questions": [
+        {
+          "question": "An welche Adresse geht das Video?",
+          "answer": "Die Liefer-E-Mail-Adresse ist diejenige, die Sie bei der Bestellung eingeben. Sie können die Überraschung behalten, indem Sie Ihre eigene Adresse verwenden."
+        },
+        {
+          "question": "Kann ich den Link mit anderen Lieben teilen?",
+          "answer": "Ja. Sie können den per E-Mail erhaltenen Link mit den Personen teilen, mit denen Sie das Video ansehen möchten."
+        }
+      ]
+    },
+    "exemples": {
+      "label": "Videobeispiele",
+      "title": "Beispiele für personalisierte Geburtstagsvideos",
+      "introduction": "Beobachten Sie, wie das Team das Foto zeigt, die Nachricht ankündigt und jede Anfrage zu einem anderen Video macht.",
+      "sections": [
+        {
+          "title": "Was kann ich diesen Beispielen entnehmen?",
+          "text": "Wählen Sie den Ton, der Sie anspricht. Sie können dann Ihr eigenes Foto senden, Ihre Nachricht schreiben und die Musik im Formular auswählen."
+        }
+      ]
+    },
+    "tarifs": {
+      "label": "Preise und Fristen",
+      "title": "Preise und Lieferzeiten für AfroBirthday-Videos",
+      "introduction": "Vergleichen Sie den Videopreis, die Zuschläge und die Lieferzeiten, bevor Sie Ihre Bestellung vorbereiten.",
+      "sections": [
+        {
+          "title": "Was ist enthalten",
+          "text": "Das Team filmt ein Video mit Ihrem Foto und Ihrer Botschaft. Vom Team ausgewählte Musik und Standardversand sind im Preis inbegriffen. Sie erhalten das Video per E-Mail."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Wann kann man die Gesamtsumme sehen?",
+          "answer": "Die Formularzusammenfassung wird aktualisiert, wenn Sie die Optionen ändern. Sie können den in der Zahlungsphase angezeigten Gesamtbetrag vor der Bestätigung überprüfen."
+        },
+        {
+          "question": "Wann beginnen, wenn das Datum naht?",
+          "answer": "Berücksichtigen Sie die 24 bis 48 Stunden im Standard oder die 12 bis 24 Stunden im Express, bevor Sie Ihre Option wählen."
+        }
+      ]
+    },
+    "idees-messages": {
+      "label": "Ideen für Geburtstagsnachrichten",
+      "title": "Kurze Geburtstagsgrüße für dein Video",
+      "introduction": "Wählen Sie eine Nachricht aus, kopieren Sie sie und passen Sie sie mit einem Vornamen oder einer Erinnerung an. Jedes Beispiel passt in die 100-Zeichen-Grenze des Formulars.",
+      "sections": []
+    }
+  },
+  "ideas": [
+    {
+      "label": "Berührend",
+      "messages": [
+        "Alles Gute, Lea! Heute sollst du genauso viel Freude haben, wie du uns jeden Tag schenkst.",
+        "Papa, danke für all unsere Erinnerungen. Alles Gute zum Geburtstag, wir lieben dich!",
+        "Alles Gute zum 60., Mama! Wir sind stolz auf dich und freuen uns, mit dir zu feiern."
+      ]
+    },
+    {
+      "label": "Lustig",
+      "messages": [
+        "Alles Gute zum Geburtstag, Sam! Zählen Sie die Kuchenstücke und nicht die Kerzen.",
+        "Alles Gute, Alex! Die Musik darfst du aussuchen, aber ums Tanzen kommst du nicht herum."
+      ]
+    },
+    {
+      "label": "Für einen Kollegen",
+      "messages": [
+        "Alles Gute zum Geburtstag, Camille! Heute längere Kaffeepause. Vom gesamten Team.",
+        "Alles Gute zum Geburtstag, Max! Vielen Dank für die gute Laune, auch am Montagmorgen."
+      ]
+    },
+    {
+      "label": "Aus der Ferne",
+      "messages": [
+        "Alles Gute zum Geburtstag, Lina! Auch aus der Ferne feiere ich diesen Tag mit Ihnen.",
+        "Alles Gute zum Geburtstag, Paul! Wir erwarten Sie für das nächste gemeinsame Stück Kuchen."
+      ]
+    }
+  ]
+}

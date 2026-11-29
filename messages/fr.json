@@ -1,4 +1,25 @@
 {
+  "GuideUI": {
+    "directory": "Guides et tarifs",
+    "breadcrumb": "Fil d’Ariane",
+    "home": "Accueil",
+    "personalize": "Personnaliser ma vidéo",
+    "order": "Commander ma vidéo",
+    "faq": "Questions fréquentes",
+    "related": "À découvrir aussi",
+    "messages": "Messages à copier",
+    "copied": "Message copié",
+    "selected": "Texte sélectionné",
+    "copy": "Copier",
+    "priceLoading": "Chargement du tarif…",
+    "priceFallback": "Prix affiché dans le formulaire de commande",
+    "priceRegion": "Prix et options",
+    "priceDetails": "Une vidéo tournée avec ta photo et ton message.",
+    "priceForm": "Tarif dans le formulaire",
+    "options": "Options de personnalisation",
+    "audio": "Ajoute un lien ou un fichier audio.",
+    "priceNote": "Le formulaire affiche le total avec les options choisies avant le paiement."
+  },
   "LanguageSwitcher": {
     "change": "Changer de langue",
     "list": "Langues"

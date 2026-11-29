@@ -1,6 +1,6 @@
 import { locales } from "@/i18n/config";
 import { SITE_URL } from "@/lib/siteUrl";
-import { fusionGuideSlugs } from "@/lib/fusionGuideRoutes";
+import { fusionGuideSlugs, getFusionGuidePath } from "@/lib/fusionGuideRoutes";
 
 /**
  * The URLs the indexation probe inspects — the same set the sitemap declares.
@@ -27,7 +27,9 @@ export const SEO_STATIC_PATHS = [
 export function allIndexableUrls(): string[] {
   return [...SEO_STATIC_PATHS.flatMap((path) =>
     locales.map((locale) => `${SITE_URL}/${locale}${path}`)
-  ), ...frenchGuideUrls];
+  ), ...fusionGuideUrls];
 }
 
-export const frenchGuideUrls = fusionGuideSlugs.map((slug) => `${SITE_URL}/fr/${slug}`);
+export const fusionGuideUrls = fusionGuideSlugs.flatMap((guide) =>
+  locales.map((locale) => `${SITE_URL}/${locale}${getFusionGuidePath(locale, guide)}`)
+);

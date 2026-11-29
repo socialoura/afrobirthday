@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Mail, Instagram, Heart, ArrowUpRight } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import OrderCtaLink from "@/components/OrderCtaLink";
 import CookieSettingsButton from "@/components/CookieSettingsButton";
@@ -42,7 +42,7 @@ export default async function Footer() {
   const tNav = await getTranslations("Header.nav");
   const tHeaderA11y = await getTranslations("Header.a11y");
   const tProduct = await getTranslations("ProductPage");
-  const locale = await getLocale();
+  const tGuides = await getTranslations("GuideUI");
 
   const navLabel = (key: (typeof navHrefs)[number]["key"]) => {
     if (key === "ProductPage.breadcrumb") return tProduct("breadcrumb");
@@ -114,9 +114,11 @@ export default async function Footer() {
                   </Link>
                 </li>
               ))}
-              {locale === "fr" && (
-                <li><a href="/fr#fusion-guides" className="text-white/70 hover:text-white text-xs md:text-sm flex items-center py-2.5 min-h-[44px]">Guides et tarifs</a></li>
-              )}
+              <li>
+                <Link href={{ pathname: "/", hash: "fusion-guides" }} className="text-white/70 hover:text-white text-xs md:text-sm flex items-center py-2.5 min-h-[44px]">
+                  {tGuides("directory")}
+                </Link>
+              </li>
             </ul>
           </div>
 

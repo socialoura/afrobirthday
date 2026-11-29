@@ -1,4 +1,25 @@
 {
+  "GuideUI": {
+    "directory": "Ratgeber und Preise",
+    "breadcrumb": "Brotkrumennavigation",
+    "home": "Willkommen",
+    "personalize": "Passen Sie mein Video an",
+    "order": "Bestellen Sie mein Video",
+    "faq": "Häufig gestellte Fragen",
+    "related": "Das könnte dich auch interessieren",
+    "messages": "Nachrichten zum Kopieren",
+    "copied": "Nachricht kopiert",
+    "selected": "Ausgewählter Text",
+    "copy": "Kopie",
+    "priceLoading": "Preise werden geladen…",
+    "priceFallback": "Die Preise findest du im Bestellformular",
+    "priceRegion": "Preise und Optionen",
+    "priceDetails": "Ein mit Ihrem Foto und Ihrer Nachricht aufgenommenes Video.",
+    "priceForm": "Preis im Bestellformular",
+    "options": "Anpassungsoptionen",
+    "audio": "Fügt einen Link oder eine Audiodatei hinzu.",
+    "priceNote": "Das Formular zeigt den Gesamtbetrag mit den vor der Zahlung gewählten Optionen an."
+  },
   "LanguageSwitcher": {
     "change": "Sprache ändern",
     "list": "Sprachen"

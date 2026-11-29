@@ -1,0 +1,248 @@
+{
+  "guides": {
+    "cadeau-video-60-ans": {
+      "label": "Regalo per il 60esimo compleanno",
+      "title": "Un video regalo per festeggiare i 60 anni",
+      "introduction": "Una foto che riporta alla mente un bel ricordo, qualche parola di famiglia e un ballo filmato per chi festeggia i 60 anni.",
+      "sections": [
+        {
+          "title": "Scegli la foto che vuole rivedere",
+          "text": "Una foto d'infanzia, un ritratto recente o un ricordo di una vacanza possono colpire nel segno. Scegli un'immagine in cui la persona sia riconoscibile, anche sullo schermo del telefono."
+        },
+        {
+          "title": "Prepara il momento della sorpresa",
+          "text": "Riproduci il video al momento della torta o subito dopo il discorso di famiglia. Se qualcuno è lontano, inviagli il link in modo che anche lui possa guardare."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Cosa puoi scrivere per i 60enni?",
+          "answer": "Ad esempio: \"Buon 60esimo compleanno, mamma! Grazie per tutti i nostri ricordi. Ti amiamo! »"
+        },
+        {
+          "question": "Possiamo firmare a nome della famiglia?",
+          "answer": "SÌ. Aggiungi \"da tutta la famiglia\" nel messaggio che invii al team."
+        }
+      ]
+    },
+    "cadeau-anniversaire-parents": {
+      "label": "Regalo per mamma o papà",
+      "title": "Un video di compleanno per mamma o papà",
+      "introduction": "Offre un messaggio che riconosceranno immediatamente. Scatta una foto di un tuo ricordo, aggiungi il suo nickname e lascia che il team filmi la sorpresa.",
+      "sections": [
+        {
+          "title": "Per mamma",
+          "text": "Pensa a una piccola abitudine che ti fa sorridere. Una frase come \"Mamma, oggi balliamo per te. Buon compleanno! » potrebbe bastare."
+        },
+        {
+          "title": "Per papà",
+          "text": "Inserisci un riferimento alla loro battuta preferita, alla loro squadra o alla loro canzone preferita. Puoi aggiungere musica opzionale durante la personalizzazione."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Dovrei scegliere una foto recente?",
+          "answer": "Funziona anche una vecchia foto. Scegli un'immagine chiara e sufficientemente luminosa da riconoscere la persona."
+        },
+        {
+          "question": "Il video può essere un dono da parte di tutti noi?",
+          "answer": "SÌ. Puoi scrivere “dai tuoi figli” o “da tutta la famiglia” nel messaggio."
+        }
+      ]
+    },
+    "cadeau-anniversaire-derniere-minute": {
+      "label": "Regalo dell'ultimo minuto",
+      "title": "Un video regalo di compleanno dell’ultimo minuto",
+      "introduction": "Se la festa è alle porte prepara una foto, un breve messaggio e l'indirizzo email a cui vorresti ricevere il video. Puoi scegliere la consegna espressa nel modulo.",
+      "sections": [
+        {
+          "title": "Confronta le due scadenze",
+          "text": "La consegna standard richiede 24-48 ore. L'opzione Express consente da 12 a 24 ore. Guarda l'orario della festa prima di scegliere."
+        },
+        {
+          "title": "Mantieni la personalizzazione semplice",
+          "text": "Usa una foto che hai già, scrivi il nome e una frase di compleanno, poi lascia che il team scelga la musica se non hai una canzone in mente."
+        }
+      ],
+      "questions": [
+        {
+          "question": "È possibile ricevere il video entro un'ora?",
+          "answer": "Il tempo di consegna espresso indicato è compreso tra 12 e 24 ore. Pianifica questa finestra prima di ordinare."
+        },
+        {
+          "question": "Dove vedere il supplemento Express?",
+          "answer": "La pagina Tariffe mostra il supplemento e il modulo aggiorna il totale quando selezioni Express."
+        }
+      ]
+    },
+    "cadeau-collegue": {
+      "label": "Regalo per un collega",
+      "title": "Un video a sorpresa per un collega",
+      "introduction": "Per un compleanno in ufficio o una partenza, raccogli le idee del team e firma il messaggio a nome di tutti. Una persona può occuparsi dell'ordine.",
+      "sections": [
+        {
+          "title": "Regala un souvenir della squadra",
+          "text": "Scegliete insieme un ricordo che il vostro collega vorrà ricordare: un progetto riuscito, un'espressione che ripete spesso o la pausa caffè che è diventata un rito."
+        },
+        {
+          "title": "Preparati a condividere",
+          "text": "Pianifica di avviare il video all'inizio del vasino o alla fine di una chiamata di squadra. Puoi anche inviare il collegamento nel tuo canale di chat."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Ogni collega deve creare un account?",
+          "answer": "Solo una persona completa il modulo con la foto, il messaggio comune e il proprio indirizzo di consegna."
+        },
+        {
+          "question": "Possiamo offrirlo a un team remoto?",
+          "answer": "SÌ. Condividi il collegamento ricevuto via email o riproduci il video durante una riunione in videoconferenza."
+        }
+      ]
+    },
+    "cadeau-depart-retraite": {
+      "label": "Regalo di pensione",
+      "title": "Un video regalo per il pensionamento",
+      "introduction": "Digli cosa ti perderai e auguragli ogni bene. Una buona frase di apertura spesso nasce da un ricordo specifico.",
+      "sections": [
+        {
+          "title": "Un grazie che gli somiglia",
+          "text": "Per un collega, ricorda cosa ha portato alla squadra. Per un genitore, indica cosa si aspetta da questa nuova fase, come un viaggio o del tempo con i propri cari."
+        },
+        {
+          "title": "Per accompagnare la bevanda di partenza",
+          "text": "Scegli una foto di gruppo in cui la persona risalta o il suo ritratto preferito. Salva il video per la fine dei discorsi, quindi inviagli il collegamento."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Possiamo pubblicare un messaggio di pensionamento?",
+          "answer": "Scrivi il testo iniziale nel campo del messaggio e aggiungi il nome della persona. Ad esempio: \"Grazie di tutto, Jean. Buon pensionamento da tutta la squadra! »"
+        },
+        {
+          "question": "Quale musica scegliere?",
+          "answer": "Scegli una canzone legata ad un ricordo condiviso, oppure lascia che sia il team a scegliere la musica."
+        }
+      ]
+    },
+    "cadeau-anniversaire-mariage": {
+      "label": "Regalo per l'anniversario di matrimonio",
+      "title": "Un video per un anniversario di matrimonio",
+      "introduction": "Una foto della coppia e qualche parola sulla loro storia. Puoi anche aggiungere la canzone che ricorda loro il giorno in cui si sono detti sì.",
+      "sections": [
+        {
+          "title": "Scegliamo insieme un ricordo",
+          "text": "Una foto del matrimonio, del primo viaggio o del recente anniversario dà il tono. Nel messaggio scrivi i loro due nomi e il numero di anni che festeggi."
+        },
+        {
+          "title": "Offrire il video durante il pasto",
+          "text": "Per una festa in famiglia, prepara il video in anticipo e riproducilo durante il brindisi. Per una serata a due accompagnate il link con una nota personale."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Possiamo aggiungere la canzone del matrimonio?",
+          "answer": "SÌ. Scegli la musica personalizzata nel modulo, quindi aggiungi un collegamento o un file audio."
+        },
+        {
+          "question": "Quale messaggio inviare ad una coppia?",
+          "answer": "Ad esempio: \"Léa e Paul, felici 25 anni di matrimonio! Vi auguriamo tante altre grandi avventure. »"
+        }
+      ]
+    },
+    "cadeau-anniversaire-distance": {
+      "label": "Regalo di compleanno a distanza",
+      "title": "Come festeggiare un compleanno a distanza con un video",
+      "introduction": "Anche quando non puoi venire alla festa, puoi condividere un momento con la persona che conta per te. Prepara il video, poi scegli quando inviargli la sorpresa.",
+      "sections": [
+        {
+          "title": "Pensa alla tua ora locale",
+          "text": "Se vivi in ​​due fusi orari diversi, controlla l'orario del pasto o della chiamata prima di scegliere l'orario. Puoi ricevere il video in anticipo e mantenere il collegamento fino al momento giusto."
+        },
+        {
+          "title": "Scegli come mostrargli il regalo",
+          "text": "Invia il collegamento a WhatsApp con una nota o salvalo per una videochiamata. Se sono presenti persone care, chiedi loro di riprodurre il video durante la festa."
+        }
+      ],
+      "questions": [
+        {
+          "question": "A quale indirizzo va il video?",
+          "answer": "L'e-mail di consegna è quella che inserisci al momento dell'ordine. Puoi mantenere la sorpresa utilizzando il tuo indirizzo."
+        },
+        {
+          "question": "Posso condividere il collegamento con altri cari?",
+          "answer": "SÌ. Puoi condividere il collegamento ricevuto via email con le persone con cui desideri guardare il video."
+        }
+      ]
+    },
+    "exemples": {
+      "label": "Esempi video",
+      "title": "Esempi di video di compleanno personalizzati",
+      "introduction": "Guarda come il team mostra la foto, annuncia il messaggio e trasforma ogni richiesta in un video diverso.",
+      "sections": [
+        {
+          "title": "Cosa posso trarre da questi esempi?",
+          "text": "Scegli il tono che ti parla. Potrai quindi inviare la tua foto, scrivere il tuo messaggio e scegliere la musica nel modulo."
+        }
+      ]
+    },
+    "tarifs": {
+      "label": "Prezzi e scadenze",
+      "title": "Prezzi e tempi di consegna dei video AfroBirthday",
+      "introduction": "Confronta il prezzo del video, i supplementi e i tempi di consegna prima di preparare il tuo ordine.",
+      "sections": [
+        {
+          "title": "Cosa è incluso",
+          "text": "Il team filma un video con la tua foto e il tuo messaggio. La musica scelta dal team e la consegna standard sono incluse. Riceverai il video via e-mail."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Quando vedere il totale?",
+          "answer": "Il riepilogo del modulo si aggiorna quando si modificano le opzioni. Puoi controllare il totale visualizzato in fase di pagamento prima di confermare."
+        },
+        {
+          "question": "Quando iniziare se la data si avvicina?",
+          "answer": "Tieni conto delle 24-48 ore in Standard o delle 12-24 ore in Express prima di scegliere la tua opzione."
+        }
+      ]
+    },
+    "idees-messages": {
+      "label": "Idee per i messaggi di compleanno",
+      "title": "Idee per brevi messaggi di compleanno da usare nel video",
+      "introduction": "Scegli un messaggio, copialo e adattalo con un nome o un ricordo. Ogni esempio rientra nel limite di 100 caratteri del modulo.",
+      "sections": []
+    }
+  },
+  "ideas": [
+    {
+      "label": "Toccante",
+      "messages": [
+        "Buon compleanno, Lea! Possa questo giorno restituirti un po' di tutta la gioia che ci dai.",
+        "Papà, grazie per tutti i nostri ricordi. Buon compleanno, ti amiamo!",
+        "Buon 60° compleanno, mamma! Siamo fieri di te e felici di festeggiare insieme."
+      ]
+    },
+    {
+      "label": "Divertente",
+      "messages": [
+        "Buon compleanno, Sam! Contare le fette di torta anziché le candeline.",
+        "Buon compleanno, Alex! Ti lasciamo scegliere la musica, ma non escluderemo le danze."
+      ]
+    },
+    {
+      "label": "Per un collega",
+      "messages": [
+        "Buon compleanno, Camilla! Oggi pausa caffè prolungata. Da tutta la squadra.",
+        "Buon compleanno, Max! Grazie per il tuo buon umore, anche lunedì mattina."
+      ]
+    },
+    {
+      "label": "Da lontano",
+      "messages": [
+        "Buon compleanno, Lina! Anche da lontano, festeggio questo giorno con te.",
+        "Buon compleanno, Paolo! Vi aspettiamo per la prossima fetta di torta insieme."
+      ]
+    }
+  ]
+}

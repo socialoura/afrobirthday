@@ -8,71 +8,88 @@ import FusionGuideDirectory from "@/components/FusionGuideDirectory";
 import FusionGuidePricing from "@/components/FusionGuidePricing";
 import FusionMessageIdeas from "@/components/FusionMessageIdeas";
 import ProductShowcaseSection from "@/components/sections/ProductShowcaseSection";
-import { fusionGuides } from "@/lib/fusionGuides";
-import { fusionGuideSlugs, isFusionGuideSlug } from "@/lib/fusionGuideRoutes";
+import { getFusionGuideCatalog, guideDetails } from "@/lib/fusionGuides";
+import { locales } from "@/i18n/config";
+import { buildAlternates } from "@/lib/seo";
+import { fusionGuideSlugs, getFusionGuideId, getFusionGuidePath, getFusionGuideSlug } from "@/lib/fusionGuideRoutes";
 import { publicVideoExamples } from "@/lib/publicVideoExamples";
 import "../../fusion-guides.css";
 
 type Props = { params: Promise<{ locale: string; guide: string }> };
 
-export function generateStaticParams() {
-  return fusionGuideSlugs.map((guide) => ({ locale: "fr", guide }));
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  const locale = locales.find((language) => language === params.locale);
+  return locale ? fusionGuideSlugs.map((guide) => ({ guide: getFusionGuideSlug(locale, guide) })) : [];
 }
 
 async function getGuide(params: Props["params"]) {
-  const { locale, guide } = await params;
-  if (locale !== "fr" || !isFusionGuideSlug(guide)) notFound();
-  return { locale, slug: guide, content: fusionGuides[guide] };
+  const { locale: segment, guide } = await params;
+  const locale = locales.find((language) => language === segment);
+  if (!locale) notFound();
+  const id = getFusionGuideId(locale, guide);
+  if (!id) notFound();
+  const catalog = await getFusionGuideCatalog(locale);
+  return { locale, id, path: getFusionGuidePath(locale, id), content: catalog.guides[id], ideas: catalog.ideas };
 }
 
+const socialLocales = {
+  en: "en_US", fr: "fr_FR", es: "es_ES", de: "de_DE", it: "it_IT", pt: "pt_BR",
+  nl: "nl_NL", ar: "ar_SA", hi: "hi_IN", zh: "zh_CN", ru: "ru_RU",
+} as const;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug, content } = await getGuide(params);
+  const { locale, id, content } = await getGuide(params);
+  const alternates = buildAlternates(locale, (language) => getFusionGuidePath(language, id));
+  const socialTitle = { title: content.title, description: content.introduction };
   return {
-    title: content.title,
-    description: content.introduction,
-    alternates: { canonical: `/fr/${slug}` },
+    ...socialTitle,
+    alternates,
     openGraph: {
-      title: content.title,
-      description: content.introduction,
-      url: `/fr/${slug}`,
-      locale: "fr_FR",
+      ...socialTitle,
+      url: alternates.canonical,
+      locale: socialLocales[locale],
       images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
     },
+    twitter: { ...socialTitle, card: "summary_large_image", images: ["/og-image.jpg"] },
   };
 }
 
 export default async function FusionGuidePage({ params }: Props) {
-  const { locale, slug, content } = await getGuide(params);
+  const { locale, id, path, content, ideas } = await getGuide(params);
   setRequestLocale(locale);
-  const showcase = await getTranslations({ locale, namespace: "ProductShowcase" });
-  const example = publicVideoExamples.find(({ id }) => id === content.video);
+  const [showcase, t] = await Promise.all([
+    getTranslations({ locale, namespace: "ProductShowcase" }),
+    getTranslations({ locale, namespace: "GuideUI" }),
+  ]);
+  const { video, artwork, related } = guideDetails[id];
+  const example = publicVideoExamples.find((item) => item.id === video);
   return (
     <article className="fusion-home fusion-guide">
-      <StructuredData type="page" locale={locale} pageName={content.label} path={`/${slug}`} />
+      <StructuredData type="page" locale={locale} pageName={content.label} path={path} />
       <header className="section-container fusion-guide-header">
-        <nav aria-label="Fil d’Ariane"><Link href="/fr">Accueil</Link><span aria-hidden="true">/</span><span aria-current="page">{content.label}</span></nav>
-        <div className={`fusion-guide-hero${example || content.artwork ? " fusion-guide-hero-feature" : ""}`}>
+        <nav aria-label={t("breadcrumb")}><Link href={`/${locale}`}>{t("home")}</Link><span aria-hidden="true">/</span><span aria-current="page">{content.label}</span></nav>
+        <div className={`fusion-guide-hero${example || artwork ? " fusion-guide-hero-feature" : ""}`}>
           <div>
             <h1>{content.title}</h1>
             <p>{content.introduction}</p>
-            <Link href="/fr#order" className="btn-primary">Personnaliser ma vidéo</Link>
+            <Link href={`/${locale}#order`} className="btn-primary">{t("personalize")}</Link>
           </div>
           {example ? (
             <figure>
               <video controls playsInline preload="none" src={example.src} poster={example.poster} aria-label={showcase(example.title)} />
               <figcaption>{showcase(example.title)}</figcaption>
             </figure>
-          ) : content.artwork && (
+          ) : artwork && (
             <div className="fusion-guide-artwork" aria-hidden="true">
-              <Image src={`/fusion/occasions/${content.artwork}.svg`} width={240} height={180} alt="" unoptimized />
+              <Image src={`/fusion/occasions/${artwork}.svg`} width={240} height={180} alt="" unoptimized />
             </div>
           )}
         </div>
       </header>
 
-      {slug === "exemples" && <ProductShowcaseSection />}
-      {slug === "tarifs" && <FusionGuidePricing />}
-      {slug === "idees-messages" && <FusionMessageIdeas />}
+      {id === "exemples" && <ProductShowcaseSection />}
+      {id === "tarifs" && <FusionGuidePricing />}
+      {id === "idees-messages" && <FusionMessageIdeas ideas={ideas} />}
 
       {content.sections.length > 0 && (
         <div className="section-container fusion-guide-sections">
@@ -83,14 +100,14 @@ export default async function FusionGuidePage({ params }: Props) {
       )}
       {content.questions && (
         <section className="section-container fusion-guide-faq">
-          <h2>Questions fréquentes</h2>
+          <h2>{t("faq")}</h2>
           {content.questions.map(({ question, answer }) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
         </section>
       )}
 
-      <FusionGuideDirectory guides={content.related} heading="À découvrir aussi" />
+      <FusionGuideDirectory locale={locale} guides={related} related />
       <footer className="section-container fusion-guide-bottom">
-        <Link href="/fr#order" className="btn-primary">Commander ma vidéo</Link>
+        <Link href={`/${locale}#order`} className="btn-primary">{t("order")}</Link>
       </footer>
     </article>
   );

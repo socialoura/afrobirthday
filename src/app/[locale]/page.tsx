@@ -1,3 +1,4 @@
+import type { AppLocale } from "@/i18n/config";
 import HeroSection from "@/components/sections/HeroSection";
 import ReactionReelsSection from "@/components/sections/ReactionReelsSection";
 import FusionOccasionsSection from "@/components/sections/FusionOccasionsSection";
@@ -98,7 +99,7 @@ export default async function Home({
       </section>
       <div className="fusion-reviews"><TestimonialsSection /></div>
       <div id="fusion-faq" className="fusion-faq"><FAQQuickSection /></div>
-      {locale === "fr" && <FusionGuideDirectory />}
+      <FusionGuideDirectory locale={locale as AppLocale} />
       <section className="fusion-final">
         <div className="section-container">
           <h2 className="heading-2">{footer("ctaLine")}</h2>
