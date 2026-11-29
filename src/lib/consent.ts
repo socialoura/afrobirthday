@@ -1,8 +1,8 @@
 /**
  * Cookie consent for advertising and analytics storage.
  *
- * Only visitors from countries with an opt-in regime (EEA, UK, Switzerland)
- * are asked; everyone else is opted in by default. The country comes from the
+ * Visitors from opt-in countries (EEA, UK, Switzerland) must enable storage
+ * through Cookie settings. Other visitors are opted in by default. The country comes from the
  * `ab_geo` cookie, set by middleware.ts from Vercel's geo header, because the
  * storefront pages are static and cannot read request headers themselves.
  */
@@ -35,7 +35,7 @@ export function getGeoCountry(): string | null {
 /** True when this visitor must opt in before ad/analytics storage is used. */
 export function consentRequired(): boolean {
   const country = readCookie(GEO_COOKIE);
-  // Unknown country (cookie blocked, local dev): ask, the safe default.
+  // Unknown country (cookie blocked, local dev): require an explicit choice.
   if (!country) return true;
   return (CONSENT_COUNTRIES as readonly string[]).includes(country.toUpperCase());
 }
@@ -56,7 +56,7 @@ export function hasAdsConsent(): boolean {
 type Gtag = (...args: unknown[]) => void;
 
 export function setConsent(state: ConsentState): void {
-  const maxAge = 60 * 60 * 24 * 180; // 6 months, then ask again
+  const maxAge = 60 * 60 * 24 * 180; // The default applies again after six months.
   document.cookie = `${CONSENT_COOKIE}=${state}; path=/; max-age=${maxAge}; SameSite=Lax`;
   applyConsentToGtag(state);
   window.dispatchEvent(new CustomEvent<ConsentState>(CONSENT_EVENT, { detail: state }));
