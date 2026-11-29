@@ -1,5 +1,4 @@
 import HeroSection from "@/components/sections/HeroSection";
-import ProductShowcaseSection from "@/components/sections/ProductShowcaseSection";
 import ReactionReelsSection from "@/components/sections/ReactionReelsSection";
 import FusionOccasionsSection from "@/components/sections/FusionOccasionsSection";
 import FusionGuideDirectory from "@/components/FusionGuideDirectory";
@@ -73,7 +72,6 @@ export default async function Home({
       <StructuredData type="home" locale={locale} />
       <HeroSection />
       <ReactionReelsSection />
-      <ProductShowcaseSection />
       <LazyOrderFormSection
         introduction={review && (
           <figure className="fusion-order-review">

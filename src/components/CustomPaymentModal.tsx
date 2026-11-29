@@ -98,11 +98,11 @@ const cardElementOptions = {
       color: "#142d45",
       fontFamily: "system-ui, -apple-system, sans-serif",
       "::placeholder": {
-        color: "#637b90",
+        color: "#53697e",
       },
     },
     invalid: {
-      color: "#ef4444",
+      color: "#9d2727",
     },
   },
 };
@@ -330,7 +330,7 @@ function PaymentForm({
       <button
         type="submit"
         disabled={isProcessing || !stripe}
-        className="fusion-payment-submit w-full text-white font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        className="fusion-payment-submit w-full font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:cursor-not-allowed"
       >
         {isProcessing ? (
           <>
@@ -350,7 +350,7 @@ function PaymentForm({
           type="button"
           onClick={handleAlipay}
           disabled={isProcessing || !stripe}
-          className="w-full mt-3 bg-[#1677FF] hover:bg-[#1677FF]/90 text-white font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="fusion-payment-alipay w-full mt-3 font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:cursor-not-allowed"
         >
           {t("payWithAlipay")}
         </button>
@@ -499,7 +499,7 @@ export default function CustomPaymentModal({
                 colorPrimary: "#075dbb",
                 colorBackground: "#ffffff",
                 colorText: "#142d45",
-                colorDanger: "#ef4444",
+                colorDanger: "#9d2727",
                 fontFamily: "system-ui, -apple-system, sans-serif",
                 borderRadius: "12px",
               },

@@ -56,7 +56,7 @@ export default function ScrollToOrderHint() {
         href="#order"
         onClick={() => captureEvent(ANALYTICS_EVENTS.ORDER_CTA_CLICKED, { location: "scroll_hint" })}
         tabIndex={visible ? 0 : -1}
-        className="pointer-events-auto flex flex-col items-center gap-1 text-white/80 hover:text-white transition-colors group bg-dark/50 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full shadow-lg"
+        className="fusion-order-hint pointer-events-auto flex flex-col items-center gap-1 text-white/80 hover:text-white transition-colors group bg-dark/50 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full shadow-lg"
       >
         <span className="text-[11px] font-medium tracking-wide uppercase">
           {t("scrollHint")}

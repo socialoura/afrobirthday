@@ -18,6 +18,9 @@
 .fusion-payment-card { background:#f8fbfe; border:1px solid #e1eaf3; }
 .fusion-payment-dialog .fusion-payment-submit { background:#075dbb; color:#fff; }
 .fusion-payment-dialog .fusion-payment-submit:not(:disabled):hover { background:#064e9b; }
+.fusion-payment-dialog .fusion-payment-alipay { background:#095cc4; color:#fff; }
+.fusion-payment-dialog .fusion-payment-alipay:not(:disabled):hover { background:#084f9f; }
+.fusion-payment-dialog :is(.fusion-payment-submit,.fusion-payment-alipay):disabled { background:#426487; }
 @media(max-width:450px) {
   .fusion-payment-header,.fusion-payment-fields { padding-inline:16px; }
 }

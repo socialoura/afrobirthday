@@ -1478,7 +1478,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                       <p className="sm:hidden text-white font-semibold">{t("photo.chooseGallery")}</p>
                       <p className="hidden sm:block text-white/80 font-medium">{t("photo.dropHere")}</p>
                       <p className="hidden sm:block text-white/70 text-sm mt-1">
-                        {t("photo.or")} <span className="text-primary-400 font-semibold">{t("photo.browse")}</span>
+                        {t("photo.or")} <span className="text-primary font-semibold">{t("photo.browse")}</span>
                       </p>
                       <p className="text-xs text-white/60 mt-3">
                         {t("photo.formats")}
@@ -1686,7 +1686,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                   />
                   <p className="font-medium text-white">{t("delivery.standard.title")}</p>
                   <p className="text-sm text-white/80">{t("delivery.standard.time")}</p>
-                  <p className="text-primary-400 font-semibold mt-1">{t("delivery.standard.price")}</p>
+                  <p className="text-primary font-semibold mt-1">{t("delivery.standard.price")}</p>
                   {deliveryMethod === "standard" && (
                     <Check size={20} className="text-primary mt-2" />
                   )}
@@ -1708,7 +1708,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                   />
                   <p className="font-medium text-white">{t("delivery.express.title")}</p>
                   <p className="text-sm text-white/80">{t("delivery.express.time")}</p>
-                  <p className="text-primary-400 font-semibold mt-1">
+                  <p className="text-primary font-semibold mt-1">
                     +{formatMoney(localComponent("expressDelivery"))}
                   </p>
                   {deliveryMethod === "express" && (
@@ -1757,7 +1757,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                         type="button"
                         onClick={handleApplyPromo}
                         disabled={promoChecking || !promoInput.trim()}
-                        className="px-4 rounded-xl border border-white/20 bg-white/5 text-white font-medium hover:border-primary/50 disabled:opacity-50 shrink-0"
+                        className="px-4 rounded-xl border border-white/20 bg-white/5 text-white font-medium hover:border-primary/50 disabled:cursor-not-allowed disabled:border-dashed shrink-0"
                       >
                         {promoChecking ? t("promo.applying") : t("promo.apply")}
                       </button>
@@ -1988,7 +1988,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                     type="button"
                     onClick={paymentSetupError ? setupCardPayment : openCardPayment}
                     disabled={(!stripeClientSecret && !paymentSetupError) || isPreparingPayment}
-                    className="btn-primary flex-1 py-4 text-base md:text-lg flex items-center justify-center gap-2 min-h-[56px] disabled:opacity-60"
+                    className="btn-primary flex-1 py-4 text-base md:text-lg flex items-center justify-center gap-2 min-h-[56px] disabled:cursor-not-allowed"
                   >
                     {paymentSetupError && !isPreparingPayment ? (
                       <>
