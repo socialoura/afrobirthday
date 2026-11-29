@@ -1,0 +1,244 @@
+/* The light storefront is scoped to Fusion's landing page. */
+.fusion-home, body:has(.fusion-home) {
+  --fusion-ink: #102942;
+  --fusion-muted: #445a70;
+  --fusion-blue: #055ebf;
+  --fusion-blue-hover: #084e9c;
+  --fusion-surface: #f0f6fc;
+  --fusion-line: #d8e4ef;
+  --fusion-peach: #fff0e4;
+  background: #fff;
+  color: var(--fusion-ink);
+}
+
+.fusion-home .section-container,
+body:has(.fusion-home) :is([data-fusion-header], [data-fusion-footer]) .section-container {
+  max-width: 1200px;
+}
+.fusion-home :is([id="order"], [id="showcase"]) { scroll-margin-top: 80px; }
+
+.fusion-hero { text-align: center; padding: 108px 0 24px; }
+.fusion-hero-copy { position: relative; max-width: 940px; margin: 0 auto; }
+.fusion-hero h1 { font-size: clamp(2rem, 5.6vw, 4.9rem); font-weight: 700; line-height: 1.02; letter-spacing: -.055em; text-wrap: balance; }
+.fusion-hero h1 span { display: block; }
+.fusion-hero-copy > p:first-of-type { margin: 14px auto 0; max-width: 540px; color: var(--fusion-muted); font-size: clamp(1rem, 1.9vw, 1.28rem); text-wrap: balance; }
+.fusion-hero-decoration { position: absolute; inset-inline-end: 0; top: 5%; display: grid; place-content: center; width: 64px; height: 64px; background: var(--fusion-peach); color: #a44929; border-radius: 50%; transform: rotate(12deg); line-height: 1; }
+.fusion-hero-decoration b { font-size: 1.4rem; }
+.fusion-actions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; margin-top: 18px; }
+.fusion-hero-facts { display: flex; justify-content: center; align-items: baseline; gap: 7px; flex-wrap: wrap; margin: 10px 0 0; color: var(--fusion-muted); font-size: .875rem; }
+.fusion-hero-media { position: relative; width: min(100%, 610px); margin: 19px auto 0; aspect-ratio: 16 / 9; background: #12263b; overflow: hidden; border-radius: 22px; box-shadow: 0 12px 28px #10294224; }
+.fusion-hero-media video, .fusion-gallery-dialog video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fusion-hero-media:has(.fusion-hero-play)::after { position: absolute; inset: 0; content: ""; background: #10294221; pointer-events: none; }
+.fusion-hero-play { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 68px; height: 68px; padding: 0; color: #fff; background: #10294235; border: 1px solid #ffffffd9; border-radius: 50%; cursor: pointer; }
+.fusion-hero-play:hover { background: #10294270; }
+.fusion-hero-play:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.fusion-hero-play svg { margin-left: 3px; filter: drop-shadow(0 1px 3px #102942a6); }
+
+.fusion-gallery { padding: 28px 0 52px; }
+.fusion-section-heading { text-align: center; margin: 0 auto 24px; }
+.fusion-section-heading .heading-2 { font-size: clamp(1.65rem, 4vw, 2.65rem); line-height: 1.12; }
+.fusion-section-heading p { max-width: 670px; margin: 9px auto 0; color: var(--fusion-muted); }
+.fusion-gallery-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.fusion-gallery-card { overflow: hidden; border: 1px solid var(--fusion-line); border-radius: 16px; text-align: start; background: #fff; color: var(--fusion-ink); min-width: 0; }
+.fusion-gallery-card:hover { border-color: var(--fusion-blue); }
+.fusion-gallery-image { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--fusion-surface); }
+.fusion-gallery-image img { object-fit: cover; }
+.fusion-gallery-play { position: absolute; inset-inline-start: 10px; bottom: 10px; border-radius: 50%; background: #fff; width: 34px; height: 34px; display: grid; place-items: center; color: var(--fusion-blue); }
+.fusion-gallery-description { display: grid; gap: 4px; padding: 11px 12px; min-height: 73px; align-content: start; }
+.fusion-gallery-dialog { width: min(700px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: auto; border-radius: 18px; color: var(--fusion-ink); background: white; }
+.fusion-gallery-dialog::backdrop { background: #102942bb; }
+.fusion-gallery-dialog-inner { padding: 10px 12px 12px; }
+.fusion-gallery-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0 9px; font-weight: 700; }
+.fusion-gallery-dialog-header button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 100%; background: var(--fusion-surface); }
+.fusion-gallery-dialog video { height: auto; max-height: 65vh; border-radius: 12px; background: #102942; }
+
+.fusion-order-review { max-width: 860px; margin: 0 auto 25px; display: flex; gap: 12px; align-items: flex-start; border: 1px solid #ebd9cb; border-radius: 18px; background: var(--fusion-peach); color: var(--fusion-ink); padding: 16px; }
+.fusion-order-review > svg { flex: none; margin-top: 3px; color: #a44929; }
+.fusion-order-review figcaption { color: var(--fusion-muted); font-size: .875rem; margin-top: 5px; }
+.fusion-story { padding: clamp(32px, 7vw, 80px) 0; }
+.fusion-story .section-container { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(20px, 5vw, 60px); }
+.fusion-story-image { position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; }
+.fusion-story-image img { object-fit: cover; }
+.fusion-story p { color: var(--fusion-muted); margin: 13px 0 20px; }
+.fusion-final { background: var(--fusion-surface); text-align: center; padding: clamp(40px, 7vw, 72px) 0; }
+.fusion-final .btn-primary { margin-top: 19px; }
+.fusion-home .fusion-reviews > section { background: var(--fusion-peach); }
+.fusion-home .fusion-how > section, .fusion-home #order { background: var(--fusion-surface); }
+.fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) { padding-block: clamp(36px, 6vw, 78px); }
+.fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) > .absolute { display: none; }
+.fusion-home .fusion-faq > section { background: #fff; }
+.fusion-home .fusion-faq .glass-card { border-inline: 0; border-radius: 0; box-shadow: none; }
+
+body:has(.fusion-home) :is([data-fusion-header], [data-fusion-footer]) { background: #fff; color: var(--fusion-ink); border-color: var(--fusion-line); }
+body:has(.fusion-home) [data-fusion-header] { padding-block: 7px; border-bottom: 1px solid var(--fusion-line); }
+body:has(.fusion-home) [data-fusion-header] [role="listbox"] { background: #fff; border-color: var(--fusion-line); }
+body:has(.fusion-home) [data-fusion-footer] > .absolute { display: none; }
+.fusion-home .fusion-sticky [class~="bg-dark/95"] { background: #fff; border-color: var(--fusion-line); }
+
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer])
+  :is(.text-white, [class~="text-white/90"], [class~="text-white/80"], [class~="hover:text-white"]:hover) { color: var(--fusion-ink); }
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer])
+  :is([class~="text-white/70"], [class~="text-white/60"], [class~="text-white/50"], [class~="text-white/40"], [class~="text-white/30"]) { color: var(--fusion-muted); }
+.fusion-home [class~="text-white/5"] { color: #edf2f8; }
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer]) .glass-card { background: #fff; border-color: var(--fusion-line); box-shadow: 0 2px 10px #10294209; }
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer])
+  :is([class~="border-white/5"], [class~="border-white/10"], [class~="border-white/20"], [class~="border-white/30"]) { border-color: var(--fusion-line); }
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header]) :is([class~="bg-white/5"], [class~="bg-white/10"]) { background-color: #edf4fb; }
+.fusion-home #order :is(input, textarea)::placeholder { color: #5b6c80; }
+.fusion-home .text-primary { color: var(--fusion-blue); }
+.fusion-home #order .bg-primary { background-color: var(--fusion-blue); }
+.fusion-home #order .bg-primary.text-white { color: #fff; }
+.fusion-home #order [class~="bg-primary/10"] { background-color: #e5f0fe; }
+.fusion-home #order .border-primary { border-color: var(--fusion-blue); }
+.fusion-home #order :is(.text-accent, .text-secondary) { color: #28547b; }
+.fusion-order-summary { border: 1px solid #d5e4f1; border-radius: 20px; background: white; overflow: hidden; box-shadow: 0 8px 22px #1029420d; }
+.fusion-summary-image { position: relative; aspect-ratio: 720 / 406; background: var(--fusion-surface); }
+.fusion-summary-image img { object-fit: cover; }
+.fusion-summary-details { padding: clamp(14px, 2vw, 22px); }
+.fusion-summary-details h3 { margin-bottom: 14px; font-weight: 700; font-size: .95rem; color: var(--fusion-muted); }
+.fusion-order-summary dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
+.fusion-order-summary dt { overflow-wrap: anywhere; }
+.fusion-order-summary dd { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fusion-summary-product strong { display: block; font-size: 1.15rem; line-height: 1.2; }
+.fusion-summary-product span, .fusion-summary-delivery dt span { display: block; margin-top: 4px; color: var(--fusion-muted); line-height: 1.35; }
+.fusion-summary-delivery { border-top: 1px solid var(--fusion-line); padding-top: 11px; }
+.fusion-summary-total { border-radius: 11px; background: #eaf4ff; color: #103e69; padding: 8px 12px; font-size: 1rem; font-weight: 700; }
+.fusion-summary-total dd { font-size: clamp(1.2rem, 3vw, 1.55rem); letter-spacing: -.025em; }
+.fusion-home :is(.text-red-400, .text-red-300) { color: #9d2727; }
+.fusion-home .text-success { color: #176c45; }
+
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer])
+  :is(.btn-primary, .btn-secondary) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--fusion-blue); border-radius: 999px; min-height: 44px; padding: 9px 18px; font-weight: 700; box-shadow: none; transform: none; --tw-ring-color: #3374bb; --tw-ring-offset-color: #fff; }
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer]) .btn-primary { background: var(--fusion-blue); color: #fff; }
+:is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer]) .btn-primary:hover { background: var(--fusion-blue-hover); color: #fff; }
+.fusion-home .btn-secondary { background: #fff; color: var(--fusion-blue); }
+.fusion-home .btn-secondary:hover { color: var(--fusion-blue-hover); background: var(--fusion-surface); }
+.fusion-home :is(a, button):focus-visible { outline: 2px solid var(--fusion-blue); outline-offset: 3px; }
+
+@media (max-width: 890px) { .fusion-hero-decoration { display: none; } }
+@media (max-width: 640px) {
+  .fusion-hero { padding-top: 84px; padding-bottom: 18px; }
+  .fusion-hero h1 { font-size: clamp(1.85rem, 8vw, 2.28rem); }
+  .fusion-hero-copy > p:first-of-type { margin-top: 8px; line-height: 1.34; }
+  .fusion-actions { margin-top: 13px; gap: 6px; }
+  .fusion-home .fusion-actions :is(.btn-primary, .btn-secondary) { padding-inline: 12px; font-size: .875rem; }
+  .fusion-hero-facts { margin-top: 7px; }
+  .fusion-hero-media { margin-top: 12px; border-radius: 15px; }
+  .fusion-gallery { padding-top: 18px; padding-bottom: 32px; }
+  .fusion-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .fusion-gallery-description { padding: 8px 9px; }
+  .fusion-story .section-container { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.fusion-home) { scroll-behavior: auto; }
+  .fusion-home *, .fusion-home *::before, .fusion-home *::after { animation-duration: .01ms; transition-duration: .01ms; }
+}
+
+.fusion-hero-media:has(.fusion-hero-play) video { object-fit: cover; }
+body:has(.fusion-home) [data-fusion-footer-cta] { display: none; }
+
+@font-face {
+  font-family: "Fusion Poppins";
+  src: url("/fusion/poppins-800.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fusion Source Sans";
+  src: url("/fusion/source-sans-3.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.fusion-home {
+  --fusion-ink: #0c263e;
+  --fusion-blue: #075dbd;
+  --fusion-surface: #eef5fc;
+  font-family: "Fusion Source Sans", var(--font-body), sans-serif;
+}
+.fusion-home :is(.fusion-hero h1, .fusion-section-heading h2) {
+  font-family: "Fusion Poppins", var(--font-display), sans-serif;
+  font-weight: 800;
+}
+.fusion-home .section-container { max-width: 1110px; }
+.fusion-home :is(#order, #showcase, #fusion-how, #fusion-story, #fusion-faq) { scroll-margin-top: 120px; }
+
+body:has(.fusion-home) [data-fusion-header].fusion-reference-header {
+  position: fixed;
+  z-index: 50;
+  inset: 0 8px auto;
+  padding: 0;
+  font-family: "Fusion Source Sans", var(--font-body), sans-serif;
+}
+body:has(.fusion-home) [data-fusion-header] .fusion-reference-nav {
+  position: relative;
+  display: flex;
+  gap: 21px;
+  align-items: center;
+  min-height: 109px;
+  max-width: 1105px;
+  padding-inline: clamp(16px, 3.9vw, 44px);
+}
+.fusion-reference-nav > :first-child { margin-inline-end: auto; flex: none; }
+.fusion-reference-nav > :first-child img { display: block; width: 95px; height: 72px; object-fit: contain; }
+.fusion-reference-links { display: flex; gap: clamp(12px, 2vw, 24px); align-items: center; font-size: 22.5px; font-weight: 700; }
+.fusion-reference-links a:hover, .fusion-reference-menu a:hover { color: #075dbd; }
+body:has(.fusion-home) [data-fusion-header] .fusion-reference-order { min-height: 63px; padding: 11px 30px; font-size: 22px; }
+.fusion-reference-details, .fusion-reference-menu-toggle, .fusion-reference-menu { display: none; }
+[data-fusion-footer] .fusion-footer-language { display: none; }
+body:has(.fusion-home) [data-fusion-footer] .fusion-footer-language { display: block; }
+
+.fusion-home .fusion-hero { padding: clamp(113px, 15.9vw, 178px) 0 40px; }
+.fusion-home .fusion-hero-copy { max-width: 1015px; }
+.fusion-home .fusion-hero h1 { font-size: clamp(2rem, 5.8vw, 4.08rem); line-height: 1.12; letter-spacing: -.06em; }
+.fusion-home .fusion-hero-copy > p:first-of-type { max-width: 780px; font-size: clamp(1.1rem, 2.3vw, 1.625rem); line-height: 1.42; margin-top: 26px; text-wrap: wrap; }
+.fusion-home .fusion-hero-decoration { inset-inline-end: 4px; top: 15%; width: 100px; height: 100px; gap: 5px; font-size: 19px; }
+.fusion-home .fusion-hero-decoration b { font-size: 31px; }
+.fusion-home .fusion-actions { margin-top: 30px; gap: 13px; }
+.fusion-home .fusion-hero .fusion-actions :is(.btn-primary,.btn-secondary) { min-height: 63px; padding: 10px 30px; font-size: 22px; }
+.fusion-home .fusion-hero-facts { margin-top: 29px; gap: 9px; font-size: clamp(15px, 2vw, 21px); color: var(--fusion-ink); }
+.fusion-hero-facts li { padding: 6px 16px; border-radius: 999px; background: var(--fusion-surface); font-weight: 600; }
+.fusion-home .fusion-hero-media { width: min(100%, 816px); margin-top: 39px; border-radius: 30px; }
+.fusion-home .fusion-gallery { padding-top: 36px; }
+.fusion-home .fusion-section-heading { margin-bottom: 39px; }
+.fusion-home .fusion-section-heading h2 { font-size: clamp(1.65rem, 3.95vw, 2.8rem); letter-spacing: -.042em; }
+.fusion-home .fusion-section-heading p { font-size: clamp(1rem, 2.05vw, 1.48rem); margin-top: 13px; }
+.fusion-home :is(.fusion-hero,.fusion-gallery) .section-container { padding-inline: clamp(16px, 4.3vw, 48px); }
+.fusion-home .fusion-gallery-grid { gap: clamp(9px, 1.6vw, 18px); }
+.fusion-home .fusion-gallery-card { border-radius: 17px; align-self: stretch; }
+.fusion-home .fusion-gallery-play { width: 50px; height: 50px; inset-inline-start: 14px; bottom: 13px; background: rgb(255 255 255 / .83); }
+.fusion-home .fusion-gallery-play svg { width: 22px; height: 22px; }
+.fusion-home .fusion-gallery-description { padding: 13px 16px; font-size: clamp(1rem, 2vw, 1.375rem); }
+.fusion-gallery-detail { margin: 2px 0 12px; color: var(--fusion-muted); }
+
+@media (max-width: 850px) {
+  body:has(.fusion-home) [data-fusion-header] .fusion-reference-nav { min-height: 75px; gap: 10px; }
+  .fusion-reference-nav > :first-child img { width: 68px; height: 53px; }
+  .fusion-reference-links { display: none; }
+  body:has(.fusion-home) [data-fusion-header] .fusion-reference-order { min-height: 44px; padding-inline: 16px; font-size: 16px; }
+  .fusion-reference-details { display: block; }
+  .fusion-reference-menu-toggle::-webkit-details-marker { display: none; }
+  .fusion-reference-menu-toggle { list-style: none; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eef5fc; }
+  .fusion-reference-menu { display: grid; gap: 2px; position: absolute; inset-inline-end: 16px; top: 100%; min-width: 205px; padding: 10px; background: white; border: 1px solid var(--fusion-line); border-radius: 13px; box-shadow: 0 10px 28px #10294220; font-weight: 700; }
+  .fusion-reference-menu > a { padding: 8px; }
+  .fusion-home :is(#order,#showcase,#fusion-how,#fusion-story,#fusion-faq) { scroll-margin-top: 85px; }
+}
+@media (max-width: 640px) {
+  .fusion-home .fusion-hero { padding: 100px 0 25px; }
+  .fusion-home .fusion-hero h1 { font-size: clamp(1.9rem, 7.5vw, 2.35rem); line-height: 1.14; }
+  .fusion-home .fusion-hero-copy > p:first-of-type { margin-top: 13px; }
+  .fusion-home .fusion-hero-decoration { display: none; }
+  .fusion-home .fusion-actions { margin-top: 16px; gap: 7px; }
+  .fusion-home .fusion-hero .fusion-actions :is(.btn-primary,.btn-secondary) { min-height: 45px; padding: 7px 12px; font-size: 1rem; }
+  .fusion-home .fusion-hero-facts { margin-top: 13px; gap: 5px; font-size: 14px; }
+  .fusion-hero-facts li { padding-inline: 9px; }
+  .fusion-home .fusion-hero-media { margin-top: 18px; border-radius: 18px; }
+  .fusion-hero-play { width: 54px; height: 54px; }
+  .fusion-home .fusion-gallery { padding-top: 18px; }
+  .fusion-home .fusion-section-heading { margin-bottom: 22px; }
+  .fusion-home .fusion-section-heading p { margin-top: 7px; }
+  .fusion-home .fusion-gallery-play { width: 36px; height: 36px; inset-inline-start: 8px; bottom: 8px; }
+  .fusion-home .fusion-gallery-description { padding: 8px 9px; min-height: 58px; }
+}

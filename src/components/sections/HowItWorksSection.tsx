@@ -1,9 +1,10 @@
-import { Upload, Film, PartyPopper, ArrowRight } from "lucide-react";
+import { Upload, Film, PartyPopper } from "lucide-react";
 import OrderCtaLink from "@/components/OrderCtaLink";
 import { useTranslations } from "next-intl";
 
 export default function HowItWorksSection() {
   const t = useTranslations("HowItWorks");
+  const faq = useTranslations("FAQQuick");
 
   const steps = [
     {
@@ -24,7 +25,7 @@ export default function HowItWorksSection() {
       icon: PartyPopper,
       number: "03",
       title: t("steps.celebrate.title"),
-      description: t("steps.celebrate.description"),
+      description: faq("items.delivery.a"),
       color: "from-secondary to-secondary/70",
     },
   ];
@@ -76,9 +77,8 @@ export default function HowItWorksSection() {
 
         {/* CTA */}
         <div className="text-center px-4">
-          <OrderCtaLink location="how_it_works" className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-semibold hover:opacity-90 transition group min-h-[48px] w-full sm:w-auto">
+          <OrderCtaLink location="how_it_works" className="btn-primary inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto">
             {t("cta")}
-            <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
           </OrderCtaLink>
           <p className="text-white/70 text-xs md:text-sm mt-4">{t("note")}</p>
         </div>

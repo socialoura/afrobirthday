@@ -1,29 +1,48 @@
-import { getTranslations } from "next-intl/server";
-import ShowcasePlayer from "@/components/sections/showcase/ShowcasePlayer";
+"use client";
 
-/** Server shell; only the player/thumbnails (shared "active video" state) hydrate. */
-export default async function ProductShowcaseSection() {
-  const t = await getTranslations("ProductShowcase");
+import { useState } from "react";
+import Image from "next/image";
+import { Play } from "lucide-react";
+import { useTranslations } from "next-intl";
+import FusionVideoDialog, { type FusionClip } from "@/components/FusionVideoDialog";
+import { publicVideoExamples } from "@/lib/publicVideoExamples";
+
+export default function ProductShowcaseSection() {
+  const t = useTranslations("ProductShowcase");
+  const [clip, setClip] = useState<FusionClip | null>(null);
 
   return (
-    <section id="showcase" className="py-16 md:py-24 bg-dark relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 showcase-glow" />
-      </div>
-
-      <div className="section-container relative">
-        <div className="text-center mb-10 md:mb-16 px-4">
-          <span className="inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
-            {t("badge")}
-          </span>
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4">{t("title")}</h2>
-          <p className="text-white/80 max-w-2xl mx-auto text-sm md:text-base">
-            {t("subtitle")}
-          </p>
+    <section id="showcase" className="fusion-gallery">
+      <div className="section-container">
+        <header className="fusion-section-heading">
+          <h2 className="heading-2">{t("title")}</h2>
+          <p>{t("referenceSubtitle")}</p>
+        </header>
+        <div className="fusion-gallery-grid">
+          {publicVideoExamples.map((video) => (
+            <button
+              key={video.id}
+              type="button"
+              className="fusion-gallery-card"
+              aria-label={t("aria.play", { title: t(video.title) })}
+              onClick={() => setClip({
+                title: t(video.title),
+                poster: video.poster,
+                src: video.src,
+                description: video.id === 2 ? t("personalization") : undefined,
+              })}
+            >
+              <span className="fusion-gallery-image">
+                <Image src={video.poster} alt="" fill sizes="(max-width: 640px) 50vw, 25vw" />
+                <span className="fusion-gallery-play"><Play size={16} aria-hidden="true" /></span>
+              </span>
+              <span className="fusion-gallery-description">
+                <strong>{t(video.title)}</strong>
+              </span>
+            </button>
+          ))}
         </div>
-
-        <ShowcasePlayer />
+        <FusionVideoDialog clip={clip} onClose={() => setClip(null)} />
       </div>
     </section>
   );

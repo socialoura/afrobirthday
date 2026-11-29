@@ -5,13 +5,14 @@ import Image from "next/image";
 import { Menu, X, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import OrderCtaLink from "@/components/OrderCtaLink";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 
 export default function Header() {
   const tNav = useTranslations("Header.nav");
   const tHeader = useTranslations("Header");
+  const home = usePathname() === "/";
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -30,8 +31,45 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  if (home) {
+    const homeLinks = [
+      { href: "#showcase", label: tHeader("homeExamples") },
+      { href: "#fusion-how", label: tNav("howItWorks") },
+      { href: "#fusion-story", label: tNav("ourStory") },
+      { href: "#fusion-faq", label: tNav("faq") },
+    ];
+
+    return (
+      <header data-fusion-header className="fusion-reference-header">
+        <nav className="section-container fusion-reference-nav">
+          <Link href="/" aria-label="AfroBirthday">
+            <Image src="/fusion/wordmark.webp" width={95} height={72} alt="AfroBirthday" priority />
+          </Link>
+          <div className="fusion-reference-links">
+            {homeLinks.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
+          </div>
+          <OrderCtaLink className="btn-primary fusion-reference-order" location="header">{tHeader("homeOrder")}</OrderCtaLink>
+          <details className="fusion-reference-details">
+            <summary className="fusion-reference-menu-toggle" aria-label="Menu" aria-controls="fusion-reference-menu">
+              <Menu size={22} aria-hidden="true" />
+            </summary>
+            <div id="fusion-reference-menu" className="fusion-reference-menu">
+              {homeLinks.map((link) => (
+                <a key={link.href} href={link.href} onClick={(event) => {
+                  event.currentTarget.closest("details")?.removeAttribute("open");
+                }}>{link.label}</a>
+              ))}
+              <LocaleSwitcher />
+            </div>
+          </details>
+        </nav>
+      </header>
+    );
+  }
+
   return (
     <header
+      data-fusion-header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
         scrolled

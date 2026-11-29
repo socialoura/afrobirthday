@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
 import { SITE_URL } from "@/lib/siteUrl";
-import { SEO_STATIC_PATHS } from "@/lib/seoUrls";
+import { frenchGuideUrls, SEO_STATIC_PATHS } from "@/lib/seoUrls";
 
 const SITE = SITE_URL;
 
@@ -12,7 +12,7 @@ const STATIC_PATHS = SEO_STATIC_PATHS;
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  return STATIC_PATHS.flatMap((path) =>
+  return [...STATIC_PATHS.flatMap((path) =>
     locales.map((locale) => {
       const url = `${SITE}/${locale}${path}`;
       const languages = Object.fromEntries(
@@ -31,5 +31,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       };
     })
-  );
+  ), ...frenchGuideUrls.map((url) => ({ url, changeFrequency: "monthly" as const, priority: 0.7 }))];
 }

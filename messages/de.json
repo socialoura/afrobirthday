@@ -10,7 +10,9 @@
       "openMenu": "Menü öffnen",
       "closeMenu": "Menü schließen",
       "home": "AfroBirthday Startseite"
-    }
+    },
+    "homeExamples": "Beispiele",
+    "homeOrder": "Bestellen"
   },
   "Hero": {
     "badge": "Über 500 unvergessliche Geburtstage",
@@ -42,7 +44,11 @@
     "soundOff": "Ton ausschalten",
     "scrollHint": "Scrollen zum Bestellen",
     "tapForSound": "Tippe auf das Video für Ton",
-    "miniVideo": "Beispielvideo ansehen"
+    "miniVideo": "Beispielvideo ansehen",
+    "referenceSubtitle": "Dein Foto, deine Nachricht und echte afrikanische Tänzer. Verschenke ein Überraschungsvideo, das eigens für sie aufgenommen wird.",
+    "expressOption": "Expresslieferung",
+    "paymentOptions": "Karte oder PayPal",
+    "playPreview": "Vorschau ansehen"
   },
   "Footer": {
     "brand": "Wir bringen authentische afrikanische Freude zu Geburtstagen weltweit. Jedes Video wird mit Liebe erstellt.",
@@ -112,7 +118,8 @@
     },
     "aria": {
       "playHero": "Video abspielen",
-      "play": "{title} abspielen"
+      "play": "{title} abspielen",
+      "close": "Video schließen"
     },
     "videos": {
       "0": {
@@ -131,7 +138,9 @@
         "title": "Firmenfeier",
         "views": "723 Tsd. Aufrufe"
       }
-    }
+    },
+    "referenceSubtitle": "Vier Überraschungen vom AfroBirthday-Team.",
+    "personalization": "Der Name und die persönliche Nachricht im Video"
   },
   "Testimonials": {
     "title": "Noch mehr Liebe von unseren Kunden",
@@ -342,7 +351,9 @@
       "total": "Gesamt",
       "chargedUsd": "Abrechnung in USD beim Checkout",
       "estimate": "Preise sind Schätzungen in deiner lokalen Währung.",
-      "discount": "Rabatt ({code})"
+      "discount": "Rabatt ({code})",
+      "personalizedGift": "Dein Foto und deine Nachricht in einem Video zum Verschenken.",
+      "standardDelivery": "Standardlieferung"
     },
     "terms": {
       "prefix": "Ich akzeptiere die",
@@ -1008,5 +1019,36 @@
       "title": "Mach den Geburtstag unvergesslich",
       "text": "Zwei Minuten zum Bestellen, eine Erinnerung fürs Leben."
     }
+  },
+  "FusionReactions": {
+    "intro": "Videos für unsere Kunden",
+    "birthdays": "Geburtstage",
+    "sixty": "60. Geburtstag",
+    "company": "Firmenfeiern",
+    "track": "AfroBirthday-Kundenvideos",
+    "previous": "Vorherige Videos",
+    "next": "Nächste Videos"
+  },
+  "FusionOccasions": {
+    "title": "Persönliche Videos für große Anlässe.",
+    "subtitle": "Wähle einen Anlass und <strong>starte dein Videogeschenk</strong>.",
+    "more": "Weitere Anlässe",
+    "less": "Weniger Anlässe",
+    "start": "Jetzt starten",
+    "birthday": "Geburtstag",
+    "retirement": "Ruhestand",
+    "anniversary": "Hochzeitstag",
+    "wedding": "Hochzeit",
+    "graduation": "Abschluss",
+    "baby": "Babyparty",
+    "teachers": "Danke, Lehrkräfte",
+    "congratulations": "Glückwunsch",
+    "recognition": "Anerkennung",
+    "thankyou": "Danke",
+    "getwell": "Gute Besserung",
+    "memorial": "Gedenken",
+    "mothers": "Muttertag",
+    "fathers": "Vatertag",
+    "farewell": "Abschied im Team"
   }
 }

@@ -10,7 +10,9 @@
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
       "home": "AfroBirthday home"
-    }
+    },
+    "homeExamples": "Examples",
+    "homeOrder": "Order"
   },
   "Hero": {
     "badge": "500+ birthdays made unforgettable",
@@ -42,7 +44,11 @@
     "soundOff": "Mute video",
     "scrollHint": "Scroll to order",
     "tapForSound": "Tap the video for sound",
-    "miniVideo": "Watch an example video"
+    "miniVideo": "Watch an example video",
+    "referenceSubtitle": "Your photo, your message, and real African dancers. Give them a surprise video made just for them.",
+    "expressOption": "Express delivery",
+    "paymentOptions": "Card or PayPal",
+    "playPreview": "Watch a preview"
   },
   "Footer": {
     "brand": "Spreading authentic African joy to birthdays worldwide. Every video is crafted with love.",
@@ -112,7 +118,8 @@
     },
     "aria": {
       "playHero": "Play video",
-      "play": "Play {title}"
+      "play": "Play {title}",
+      "close": "Close video"
     },
     "videos": {
       "0": {
@@ -131,7 +138,9 @@
         "title": "Corporate celebration",
         "views": "723K views"
       }
-    }
+    },
+    "referenceSubtitle": "Four surprises created by the AfroBirthday team.",
+    "personalization": "See their name and message in the video"
   },
   "Testimonials": {
     "title": "More Love From Customers",
@@ -351,7 +360,9 @@
       "discount": "Discount ({code})",
       "total": "Total",
       "chargedUsd": "Charged in USD at checkout",
-      "estimate": "Prices are estimates in your local currency."
+      "estimate": "Prices are estimates in your local currency.",
+      "personalizedGift": "Your photo and message in a video ready to give.",
+      "standardDelivery": "Standard delivery"
     },
     "terms": {
       "prefix": "I agree to the",
@@ -594,7 +605,10 @@
     "retry": "Retry",
     "retryWithCard": "Try another card",
     "globalError": "We couldn't load the payment form. Please try again.",
-    "guarantee": "7-day money-back guarantee: not happy, we remake or refund."
+    "guarantee": "7-day money-back guarantee: not happy, we remake or refund.",
+    "wallets": "Express checkout",
+    "cardPayment": "Pay by card",
+    "preview": "Local payment preview. Card entry is disabled."
   },
   "Chat": {
     "open": "Open chat",
@@ -1008,5 +1022,60 @@
       "title": "Make their birthday unforgettable",
       "text": "Two minutes to order, a lifetime memory for them."
     }
+  },
+  "FusionSupport": {
+    "back": "Back",
+    "support": "Customer support",
+    "greeting": "Hi there!",
+    "help": "How can we help?",
+    "start": "Start a conversation",
+    "replyByEmail": "We’ll get back to you by email",
+    "topics": "Common questions",
+    "order": "Track my order",
+    "change": "Change my order",
+    "delivery": "Delivery and timing",
+    "gift": "Plan a gift",
+    "emailTitle": "What’s your email address?",
+    "emailHelp": "We’ll use it to reply to you.",
+    "emailLabel": "Your email address",
+    "continue": "Continue",
+    "welcomeMessage": "Hi! Tell us how we can help. If you’re asking about an order, include your order reference if you have it.",
+    "sending": "Sending…",
+    "failed": "Your message couldn’t be sent. Please try again.",
+    "message": "Write a message…",
+    "send": "Send",
+    "sent": "Your message was sent. We’ll reply by email.",
+    "previewSent": "Message received in local preview. No email was sent."
+  },
+  "FusionReactions": {
+    "intro": "Videos made for our customers",
+    "birthdays": "Birthdays",
+    "sixty": "60th birthdays",
+    "company": "Company celebrations",
+    "track": "AfroBirthday customer videos",
+    "previous": "Previous videos",
+    "next": "Next videos"
+  },
+  "FusionOccasions": {
+    "title": "Personalized videos for life’s big occasions.",
+    "subtitle": "Choose an occasion to <strong>start your video gift</strong>.",
+    "more": "More occasions",
+    "less": "Fewer occasions",
+    "start": "Get started",
+    "birthday": "Birthday",
+    "retirement": "Retirement",
+    "anniversary": "Wedding anniversary",
+    "wedding": "Wedding",
+    "graduation": "Graduation",
+    "baby": "Baby shower",
+    "teachers": "Teacher appreciation",
+    "congratulations": "Congratulations",
+    "recognition": "Recognition",
+    "thankyou": "Thank you",
+    "getwell": "Get well",
+    "memorial": "Memorial",
+    "mothers": "Mother’s Day",
+    "fathers": "Father’s Day",
+    "farewell": "Coworker farewell"
   }
 }

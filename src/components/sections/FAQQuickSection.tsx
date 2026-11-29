@@ -30,13 +30,10 @@ export default function FAQQuickSection() {
 
         <div className="max-w-2xl mx-auto space-y-4">
           {quickFaqs.map((faq, index) => (
-            <div
-              key={index}
-              className="glass-card p-6 rounded-2xl"
-            >
-              <h3 className="font-semibold text-lg mb-2 text-white">{faq.question}</h3>
-              <p className="text-white/80">{faq.answer}</p>
-            </div>
+            <details key={index} className="glass-card px-5 py-4 rounded-2xl">
+              <summary className="cursor-pointer font-semibold text-lg text-white">{faq.question}</summary>
+              <p className="mt-2 text-white/80">{faq.answer}</p>
+            </details>
           ))}
         </div>
 

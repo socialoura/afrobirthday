@@ -10,8 +10,10 @@ import {
   useStripe,
   useElements,
 } from "@stripe/react-stripe-js";
-import { X, CreditCard, Lock, ShieldCheck, CheckCircle2, Loader2 } from "lucide-react";
+import { X, Lock, ShieldCheck, CheckCircle2, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
+import "../app/fusion-payment.css";
 import { ANALYTICS_EVENTS, captureEvent, type AnalyticsEvent } from "@/lib/analyticsEvents";
 
 const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
@@ -33,6 +35,8 @@ interface CustomPaymentModalProps {
   clientSecret: string;
   amount: string;
   productName: string;
+  photoPreview: string | null;
+  email: string;
   orderId: string | null;
   /** Raw amounts for analytics — `amount` is already formatted for display. */
   value: number;
@@ -91,10 +95,10 @@ const cardElementOptions = {
   style: {
     base: {
       fontSize: "16px",
-      color: "#ffffff",
+      color: "#142d45",
       fontFamily: "system-ui, -apple-system, sans-serif",
       "::placeholder": {
-        color: "rgba(255, 255, 255, 0.4)",
+        color: "#637b90",
       },
     },
     invalid: {
@@ -106,7 +110,6 @@ const cardElementOptions = {
 function PaymentForm({
   clientSecret,
   amount,
-  productName,
   orderId,
   value,
   valueUsd,
@@ -124,7 +127,6 @@ function PaymentForm({
   successPath?: string;
   clientSecret: string;
   amount: string;
-  productName: string;
   orderId: string | null;
   value: number;
   valueUsd: number;
@@ -265,33 +267,21 @@ function PaymentForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col h-full">
-      {/* Header */}
-      <div className="text-center mb-6">
-        <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center">
-          <CreditCard size={32} className="text-white" />
-        </div>
-        <h2 className="text-2xl font-bold text-white mb-2">{t("title")}</h2>
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white/70 text-sm">
-          {productName}
-        </div>
-        <p className="text-3xl font-bold text-primary mt-3">{amount}</p>
-      </div>
-
       {/* Renders nothing on devices without a wallet. */}
-      {walletSlot && <div className="-mt-2 mb-4">{walletSlot}</div>}
+      {walletSlot && <div className="mb-4">{walletSlot}</div>}
 
       {/* Card Form */}
-      <div className="bg-dark/50 rounded-2xl p-5 mb-4 border border-white/10">
-        <div className="flex items-center gap-2 mb-4 text-accent text-sm">
+      <div className="fusion-payment-card rounded-2xl p-4 mb-4">
+        <div className="flex items-center gap-2 mb-4 font-semibold text-sm">
           <Lock size={14} />
-          <span>{t("securePayment")}</span>
+          <span>{t("cardPayment")}</span>
         </div>
 
         {/* Card Number */}
         <div className="mb-4">
-          <label className="block text-white/70 text-sm mb-2">{t("cardNumber")}</label>
+          <label className="block text-slate-600 text-sm mb-2">{t("cardNumber")}</label>
           <div className="relative">
-            <div className="bg-dark/80 border border-white/20 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
+            <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
               <CardNumberElement
                 options={cardElementOptions}
                 onReady={() =>
@@ -315,14 +305,14 @@ function PaymentForm({
         {/* Expiry and CVC */}
         <div className="grid grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="block text-white/70 text-sm mb-2">{t("expiry")}</label>
-            <div className="bg-dark/80 border border-white/20 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
+            <label className="block text-slate-600 text-sm mb-2">{t("expiry")}</label>
+            <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
               <CardExpiryElement options={cardElementOptions} />
             </div>
           </div>
           <div>
-            <label className="block text-white/70 text-sm mb-2">{t("cvc")}</label>
-            <div className="bg-dark/80 border border-white/20 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
+            <label className="block text-slate-600 text-sm mb-2">{t("cvc")}</label>
+            <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
               <CardCvcElement options={cardElementOptions} />
             </div>
           </div>
@@ -340,7 +330,7 @@ function PaymentForm({
       <button
         type="submit"
         disabled={isProcessing || !stripe}
-        className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        className="fusion-payment-submit w-full text-white font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isProcessing ? (
           <>
@@ -368,19 +358,19 @@ function PaymentForm({
 
       {/* The guarantee in words where the decision is made: "Guaranteed
           Service" in the badges below said nothing concrete. */}
-      <p className="mt-4 flex items-start justify-center gap-2 text-sm text-white/80 text-center">
+      <p className="mt-4 flex items-start justify-center gap-2 text-sm text-slate-700 text-center">
         <ShieldCheck size={16} className="text-green-500 shrink-0 mt-0.5" aria-hidden="true" />
         <span>{t("guarantee")}</span>
       </p>
 
       {/* Trust Badges */}
-      <div className="flex items-center justify-center gap-6 mt-4 text-xs text-white/50">
+      <div className="flex items-center justify-center gap-6 mt-4 text-xs text-slate-600">
         <div className="flex items-center gap-1.5">
           <CheckCircle2 size={14} className="text-green-500" />
           <span>{t("badges.secure")}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Lock size={14} className="text-accent" />
+          <Lock size={14} className="text-blue-700" />
           <span>{t("badges.ssl")}</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -398,6 +388,8 @@ export default function CustomPaymentModal({
   clientSecret,
   amount,
   productName,
+  photoPreview,
+  email,
   orderId,
   value,
   valueUsd,
@@ -467,14 +459,11 @@ export default function CustomPaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      className="fusion-payment-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
     >
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-dark/95 backdrop-blur-md" />
-
       {/* Modal */}
       <div
         ref={modalRef}
@@ -482,29 +471,34 @@ export default function CustomPaymentModal({
         aria-modal="true"
         aria-label={t("title")}
         tabIndex={-1}
-        className="relative w-full max-w-md bg-gradient-to-b from-dark via-dark to-dark/95 rounded-3xl p-6 border border-white/10 shadow-2xl shadow-primary/10 animate-in fade-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto outline-none"
+        className="fusion-payment-dialog outline-none"
       >
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={requestClose}
-          disabled={processing}
-          className="disabled:opacity-30 absolute right-4 top-4 w-8 h-8 rounded-full bg-white/10 hover:bg-red-500/80 flex items-center justify-center transition-colors group z-10"
-          aria-label={t("close")}
-        >
-          <X size={18} className="text-white/70 group-hover:text-white" />
-        </button>
+        <header className="fusion-payment-header">
+          <div>
+            <p><Lock size={14} aria-hidden="true" />{t("securePayment")}</p>
+            <h2>{t("title")}</h2>
+          </div>
+          <button type="button" onClick={requestClose} disabled={processing} aria-label={t("close")}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+        <div className="fusion-payment-recap">
+          <Image src={photoPreview || "/fusion/hero-team.webp"} width={55} height={55} alt="" unoptimized />
+          <div><strong>{productName}</strong><span>{email}</span></div>
+          <b>{amount}</b>
+        </div>
 
+        <div className="fusion-payment-fields">
         <Elements
           stripe={stripePromise}
           options={{
             clientSecret,
             appearance: {
-              theme: "night",
+              theme: "stripe",
               variables: {
-                colorPrimary: "#f97316",
-                colorBackground: "#0a0a0a",
-                colorText: "#ffffff",
+                colorPrimary: "#075dbb",
+                colorBackground: "#ffffff",
+                colorText: "#142d45",
                 colorDanger: "#ef4444",
                 fontFamily: "system-ui, -apple-system, sans-serif",
                 borderRadius: "12px",
@@ -515,7 +509,6 @@ export default function CustomPaymentModal({
           <PaymentForm
             clientSecret={clientSecret}
             amount={amount}
-            productName={productName}
             orderId={orderId}
             value={value}
             valueUsd={valueUsd}
@@ -528,6 +521,7 @@ export default function CustomPaymentModal({
             walletSlot={walletSlot}
           />
         </Elements>
+        </div>
       </div>
     </div>
   );
