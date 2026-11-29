@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { loadStripe } from "@stripe/stripe-js";
+import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import {
   Elements,
   CardNumberElement,
@@ -38,6 +38,7 @@ type PaymentLock = {
 };
 
 interface CustomPaymentModalProps {
+  isOpen: boolean;
   onClose: () => void;
   clientSecret: string | null;
   amount: string;
@@ -112,18 +113,21 @@ const cardElementOptions = {
 };
 
 type PaymentFormProps = Pick<CustomPaymentModalProps,
-  "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit" | "alipayAvailable"
-> & PaymentLock & { clientSecret: string; formId: string; processing: boolean };
+  "isOpen" | "clientSecret" | "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit" | "alipayAvailable"
+> & PaymentLock & { formId: string; processing: boolean; onCardReady: () => void; onCardLoadError: () => void };
 
 function PaymentForm({
-  clientSecret, orderId, value, valueUsd, currency, onSuccess, successPath,
-  formId, processing, beginPayment, finishPayment, onStripeSubmit, alipayAvailable,
+  isOpen, clientSecret, orderId, value, valueUsd, currency, onSuccess, successPath,
+  formId, processing, beginPayment, finishPayment, onStripeSubmit, alipayAvailable, onCardReady, onCardLoadError,
 }: PaymentFormProps) {
   const t = useTranslations("PaymentModal");
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState<string | null>(null);
   const [mountedAt] = useState(() => performance.now());
+  const [cardReadyAt, setCardReadyAt] = useState<number | null>(null);
+  const reportedMount = useRef(false);
+  const reportedReady = useRef(false);
 
   const track = useCallback(
     (event: AnalyticsEvent, fields: Record<string, unknown> = {}) => captureEvent(event, {
@@ -133,11 +137,19 @@ function PaymentForm({
   );
 
   useEffect(() => {
-    track(ANALYTICS_EVENTS.PAYMENT_FORM_MOUNTED);
-  }, [track]);
+    if (!isOpen || !clientSecret) return;
+    if (!reportedMount.current) {
+      reportedMount.current = true;
+      track(ANALYTICS_EVENTS.PAYMENT_FORM_MOUNTED);
+    }
+    if (cardReadyAt !== null && !reportedReady.current) {
+      reportedReady.current = true;
+      track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, { ms_to_ready: Math.round(cardReadyAt - mountedAt) });
+    }
+  }, [cardReadyAt, clientSecret, isOpen, mountedAt, track]);
 
   async function confirm(method: StripeMethod) {
-    if (!stripe || !elements || !beginPayment()) return;
+    if (!isOpen || !clientSecret || !stripe || !elements || !beginPayment()) return;
     setError(null);
     onStripeSubmit(method);
     let finished = false;
@@ -216,11 +228,11 @@ function PaymentForm({
             <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
               <CardNumberElement
                 options={cardElementOptions}
-                onReady={() =>
-                  track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
-                    ms_to_ready: Math.round(performance.now() - mountedAt),
-                  })
-                }
+                onReady={() => {
+                  setCardReadyAt(performance.now());
+                  onCardReady();
+                }}
+                onLoadError={onCardLoadError}
               />
             </div>
           </div>
@@ -241,7 +253,7 @@ function PaymentForm({
             </div>
           </div>
       </div>
-      {alipayAvailable && (
+      {alipayAvailable && clientSecret && (
         <button className="fusion-checkout-alipay" type="button" disabled={processing} onClick={() => void confirm("alipay")}>
           {t("payWithAlipay")}
         </button>
@@ -253,7 +265,7 @@ function PaymentForm({
 
 export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   const {
-    onClose, clientSecret, amount, productName, photoPreview, email,
+    isOpen, onClose, clientSecret, amount, productName, photoPreview, email,
     onPayPal, setupError, onRetry, paypalError,
     cardFallbackNotice, walletSlot,
   } = props;
@@ -263,11 +275,14 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   const panel = useRef<HTMLDivElement>(null);
   const processingRef = useRef(false);
   const [processing, setProcessing] = useState(false);
-  const [stripeReady, setStripeReady] = useState(false);
+  const [stripe, setStripe] = useState<Stripe | null>(null);
+  const [cardReady, setCardReady] = useState(false);
+  const [cardLoadFailed, setCardLoadFailed] = useState(false);
   const [paypalProcessing, setPayPalProcessing] = useState(false);
   const [paypalCallError, setPaypalCallError] = useState(false);
-  const stripeFormReady = !cardFallbackNotice && stripeReady && clientSecret !== null;
-  const retryStripe = !cardFallbackNotice && !clientSecret && Boolean(setupError);
+  const cardUnavailable = cardFallbackNotice || cardLoadFailed;
+  const stripeFormReady = !cardUnavailable && cardReady && clientSecret !== null;
+  const retryStripe = !cardUnavailable && !clientSecret && Boolean(setupError);
   const unavailable = !stripeFormReady && !retryStripe;
   const paypalDescriptionId = `${formId}-paypal-description`;
 
@@ -290,7 +305,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   useEffect(() => {
     let active = true;
     stripePromise?.then((stripe) => {
-      if (active) setStripeReady(Boolean(stripe));
+      if (active) setStripe(stripe);
     }).catch(() => {
       // PayPal remains available if Stripe.js cannot load.
     });
@@ -298,6 +313,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   }, []);
 
   useEffect(() => {
+    if (!isOpen) return;
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -330,7 +346,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
       else document.getElementById("resume-payment")?.focus({ preventScroll: true });
     };
-  }, [requestClose]);
+  }, [isOpen, requestClose]);
 
   async function startPayPal() {
     if (!beginPayment()) return;
@@ -349,18 +365,21 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
     }
   }
 
-  const stripeFields = stripeFormReady && stripePromise && clientSecret ? (
-    <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret }}>
-      <PaymentForm {...props} clientSecret={clientSecret} formId={formId} processing={processing}
+  // Split card fields can mount before we have an intent. Keep the same
+  // Elements instance so the final intent never clears typed card details.
+  const stripeFields = stripe && !cardUnavailable ? (
+    <Elements stripe={stripe}>
+      <PaymentForm {...props} formId={formId} processing={processing} onCardReady={() => setCardReady(true)}
+        onCardLoadError={() => setCardLoadFailed(true)}
         beginPayment={beginPayment} finishPayment={finishPayment} />
     </Elements>
   ) : null;
 
   return (
-    <div className="fusion-payment-overlay" onClick={(event) => {
+    <div className="fusion-payment-overlay" data-warming={!isOpen || undefined} aria-hidden={!isOpen || undefined} onClick={(event) => {
       if (event.target === event.currentTarget) requestClose();
     }}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-label={t("title")} tabIndex={-1} className="fusion-payment-dialog outline-none">
+      <div ref={panel} role={isOpen ? "dialog" : undefined} aria-modal={isOpen || undefined} aria-label={t("title")} tabIndex={-1} className="fusion-payment-dialog outline-none">
         <header className="fusion-payment-header">
           <div>
             <p><Lock size={14} aria-hidden="true" />{t("securePayment")}</p>
@@ -386,15 +405,16 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
               <p className="sr-only" id={paypalDescriptionId}>{t("paypalRedirect")}</p>
               {(paypalError || paypalCallError) && <p className="fusion-checkout-error" role="alert">{paypalError || t("errors.generic")}</p>}
             </div>
-            {stripeFormReady && walletSlot?.({ beginPayment, finishPayment })}
+            {isOpen && stripe && clientSecret && walletSlot?.({ beginPayment, finishPayment })}
             <section className="fusion-checkout-methods" aria-labelledby={`${formId}-card`}>
               <h3 className="fusion-checkout-card-heading" id={`${formId}-card`}>
                 <CreditCard size={19} aria-hidden="true" />{order("payment.card.title")}
               </h3>
               <div className="fusion-checkout-method-body">
-                {stripeFields ?? (
+                {stripeFields}
+                {(!stripeFields || setupError) && (
                   <p className={setupError ? "fusion-checkout-error" : "fusion-checkout-status"} role={setupError ? "alert" : "status"}>
-                    {cardFallbackNotice ? order("payment.cardUnavailable") : setupError || order("payment.preparing")}
+                    {cardUnavailable ? order("payment.cardUnavailable") : setupError || order("payment.preparing")}
                   </p>
                 )}
               </div>
@@ -402,7 +422,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
           </div>
         </div>
         <footer className="fusion-checkout-footer">
-          {!cardFallbackNotice && (
+          {!cardUnavailable && (
             <button className="fusion-payment-submit" type={stripeFormReady ? "submit" : "button"}
               form={stripeFormReady ? formId : undefined} onClick={retryStripe ? onRetry : undefined}
               disabled={processing || unavailable}>

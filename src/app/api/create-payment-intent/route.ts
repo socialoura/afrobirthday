@@ -58,10 +58,10 @@ export async function POST(request: NextRequest) {
       musicOption: resolvedMusicOption,
     } = input.value;
 
-    // These four are independent; running them in series added a full round
-    // trip each to the wait before the payment form can even start rendering.
-    const [, livePricing, rates, overrides, priceTest] = await Promise.all([
-      ensureOrdersTable(),
+    // Read the previous intent as soon as the orders table is ready, in
+    // parallel with pricing and exchange rates.
+    const [previousOrder, livePricing, rates, overrides, priceTest] = await Promise.all([
+      ensureOrdersTable().then(() => getOrderById(orderId)),
       getPricingSettings(),
       getServerExchangeRates(),
       getPricingOverrides(),
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     ]);
     // Each visit to the payment step creates a new intent; remember the one
     // this order pointed at so it can be canceled once replaced.
-    const previousIntentId = (await getOrderById(orderId))?.stripe_payment_intent_id ?? null;
+    const previousIntentId = previousOrder?.stripe_payment_intent_id ?? null;
 
     const resolvedDeliveryMethod = deliveryMethod ?? (isExpress ? "express" : "standard");
     // The extended-dance add-on was retired in Oct 2026; a stale tab must not
