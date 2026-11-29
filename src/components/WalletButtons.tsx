@@ -36,7 +36,7 @@ function WalletButtonsInner({ isOpen, amount, getPreparedPayment, orderId, local
   const payment = useTranslations("PaymentModal");
   const stripe = useStripe();
   const elements = useElements();
-  const [methods, setMethods] = useState<StripeExpressCheckoutElementReadyEvent["availablePaymentMethods"]>(null);
+  const [methods, setMethods] = useState<StripeExpressCheckoutElementReadyEvent["availablePaymentMethods"]>();
   const available = Boolean(methods?.applePay || methods?.googlePay);
   const reportedReady = useRef(false);
   const openedAmount = useRef(amount);

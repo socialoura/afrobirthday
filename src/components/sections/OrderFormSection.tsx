@@ -1593,7 +1593,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                             clearErrors(["musicLink"]);
                             setMusicFile(file);
                             musicFileUrlRef.current = null;
-                            setStripeClientSecret(null);
                             beginMusicUpload(file);
                           }
                         }}
