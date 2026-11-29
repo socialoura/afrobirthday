@@ -1819,8 +1819,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         </div>
       </div>
 
-      {isPaymentOpen && (
+      {(currentStep === 2 || isPaymentOpen) && (
         <CustomPaymentModal
+          isOpen={isPaymentOpen}
           onClose={closePayment}
           clientSecret={stripeClientSecret}
           amount={formatMoney(finalTotal)}
