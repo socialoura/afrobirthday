@@ -183,7 +183,7 @@ export default function ChatWidget() {
               <h3>{c("emailTitle")}</h3>
               <p>{c("emailHelp")}</p>
               <label htmlFor="fusion-support-email">{c("emailLabel")}</label>
-              <input id="fusion-support-email" ref={emailInput} type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="vous@exemple.fr" />
+              <input id="fusion-support-email" ref={emailInput} type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} />
               <button className="fusion-support-primary" type="submit">{c("continue")}</button>
             </form>
           )}
