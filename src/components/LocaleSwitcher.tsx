@@ -1,24 +1,24 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Globe, Check, ChevronDown } from "lucide-react";
-import { useLocale } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LOCALE_LABELS, locales, type AppLocale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { isFusionGuideSlug } from "@/lib/fusionGuideRoutes";
 
 export default function LocaleSwitcher({ className }: { className?: string }) {
   const locale = useLocale() as AppLocale;
-  const router = useRouter();
+  const t = useTranslations("LanguageSwitcher");
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPending, startTransition] = useTransition();
+  const [location, setLocation] = useState<{ query: Record<string, string[]>; hash: string }>({ query: {}, hash: "" });
   const listId = useId();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const optionRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const selectedIndex = locales.indexOf(locale);
 
   useEffect(() => {
@@ -35,6 +35,9 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
   }, [isOpen, activeIndex]);
 
   const open = () => {
+    const params = new URLSearchParams(window.location.search);
+    const query = Object.fromEntries([...new Set(params.keys())].map((key) => [key, params.getAll(key)]));
+    setLocation({ query, hash: window.location.hash });
     setActiveIndex(selectedIndex);
     setIsOpen(true);
   };
@@ -58,6 +61,9 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
       case "End":
         setActiveIndex(locales.length - 1);
         break;
+      case " ":
+        if (event.target instanceof HTMLAnchorElement) event.target.click();
+        break;
       case "Escape":
         event.stopPropagation();
         closeFromList();
@@ -68,13 +74,14 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
     event.preventDefault();
   };
 
-  const change = (next: AppLocale) => {
-    closeFromList();
-    if (next === locale) return;
-    startTransition(() => {
-      router.replace(isFusionGuideSlug(pathname.slice(1)) ? "/" : pathname, { locale: next });
-    });
-  };
+  const guide = pathname.slice(1);
+  const target = isFusionGuideSlug(guide)
+    ? guide === "tarifs"
+      ? { pathname: "/", hash: "order" }
+      : guide === "exemples"
+        ? { pathname: "/", hash: "showcase" }
+        : { pathname: "/personalized-birthday-video" }
+    : { pathname, ...location };
 
   const current = LOCALE_LABELS[locale];
 
@@ -96,8 +103,7 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={isOpen ? listId : undefined}
-        aria-label="Change language"
-        disabled={isPending}
+        aria-label={t("change")}
         className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
       >
         <Globe size={16} />
@@ -111,7 +117,7 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
         <ul
           id={listId}
           role="listbox"
-          aria-label="Languages"
+          aria-label={t("list")}
           onKeyDown={handleListKey}
           className="absolute end-0 mt-2 min-w-[12rem] max-h-[60vh] overflow-y-auto rounded-2xl bg-dark/95 backdrop-blur-xl border border-white/10 shadow-2xl py-1 z-50"
         >
@@ -120,13 +126,19 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
             const selected = code === locale;
             return (
               <li key={code} role="presentation">
-                <button
+                <Link
                   ref={(element) => { optionRefs.current[index] = element; }}
-                  type="button"
+                  href={target}
+                  locale={code}
+                  replace
+                  prefetch={false}
                   role="option"
                   aria-selected={selected}
                   tabIndex={activeIndex === index ? 0 : -1}
-                  onClick={() => change(code)}
+                  onClick={(event) => {
+                    if (selected) event.preventDefault();
+                    closeFromList();
+                  }}
                   className={cn(
                     "w-full flex items-center justify-between gap-3 px-4 py-2.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2",
                     selected
@@ -138,10 +150,10 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
                     <span className="text-xs text-white/40 w-6">
                       {label.flag}
                     </span>
-                    {label.native}
+                    <span lang={code} dir="auto">{label.native}</span>
                   </span>
                   {selected && <Check size={14} />}
-                </button>
+                </Link>
               </li>
             );
           })}

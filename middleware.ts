@@ -1,17 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { defaultLocale, locales } from "./src/i18n/config";
-import { isFusionGuideSlug } from "./src/lib/fusionGuideRoutes";
 
 const routing = {
   locales,
   defaultLocale,
   localePrefix: "always",
   localeDetection: true,
+  alternateLinks: false, // Each indexable page declares its real translations in metadata.
 } as const;
 
 const intlMiddleware = createMiddleware(routing);
-const guideMiddleware = createMiddleware({ ...routing, alternateLinks: false });
 
 export default function middleware(request: NextRequest) {
   // skipTrailingSlashRedirect (next.config.mjs, kept for the PostHog /ingest
@@ -25,9 +24,11 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(target, 308);
   }
 
-  const segments = pathname.split("/").slice(1);
-  const isGuide = segments.length === 2 && segments[0] === "fr" && isFusionGuideSlug(segments[1]);
-  const response = (isGuide ? guideMiddleware : intlMiddleware)(request);
+  const response = intlMiddleware(request);
+  if (pathname === "/" && response.headers.has("location")) {
+    response.headers.append("Vary", "Accept-Language, Cookie");
+    response.headers.set("Cache-Control", "private, no-store");
+  }
 
   // Storefront pages are static, so the browser learns the visitor's country
   // from this cookie to decide whether to show the cookie banner

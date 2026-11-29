@@ -1,4 +1,32 @@
 {
+  "LanguageSwitcher": {
+    "change": "Cambia lingua",
+    "list": "Lingue"
+  },
+  "FusionSupport": {
+    "back": "Indietro",
+    "support": "Assistenza clienti",
+    "greeting": "Ciao!",
+    "help": "Come possiamo aiutarti?",
+    "start": "Inizia una conversazione",
+    "replyByEmail": "Ti risponderemo via email",
+    "topics": "Domande frequenti",
+    "order": "Segui il mio ordine",
+    "change": "Modifica il mio ordine",
+    "delivery": "Consegna e tempi",
+    "gift": "Organizza un regalo",
+    "emailTitle": "Qual è il tuo indirizzo email?",
+    "emailHelp": "Lo useremo per risponderti.",
+    "emailLabel": "Il tuo indirizzo email",
+    "continue": "Continua",
+    "welcomeMessage": "Ciao! Dicci come possiamo aiutarti. Se la domanda riguarda un ordine, indica il riferimento, se lo hai.",
+    "sending": "Invio in corso…",
+    "failed": "Impossibile inviare il messaggio. Riprova.",
+    "message": "Scrivi un messaggio…",
+    "send": "Invia",
+    "sent": "Il messaggio è stato inviato. Ti risponderemo via email.",
+    "previewSent": "Messaggio ricevuto nell’anteprima locale. Non è stata inviata alcuna email."
+  },
   "Header": {
     "nav": {
       "howItWorks": "Come funziona",
@@ -561,6 +589,9 @@
     }
   },
   "PaymentModal": {
+    "wallets": "Pagamento rapido",
+    "cardPayment": "Paga con carta",
+    "preview": "Anteprima locale del pagamento. L’inserimento dei dati della carta è disattivato.",
     "paypalRedirect": "Verrai reindirizzato a PayPal per confermare il pagamento.",
     "title": "Completa il pagamento",
     "close": "Chiudi",

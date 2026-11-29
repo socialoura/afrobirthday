@@ -1,4 +1,8 @@
 {
+  "LanguageSwitcher": {
+    "change": "Change language",
+    "list": "Languages"
+  },
   "Header": {
     "nav": {
       "howItWorks": "How It Works",

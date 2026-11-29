@@ -44,6 +44,8 @@ function breadcrumbSchema(
 
 export default async function StructuredData({ type, locale, pageName, path }: StructuredDataProps) {
   const url = `${SITE}/${locale}`;
+  const header = await getTranslations({ locale, namespace: "Header" });
+  const home = { name: header("a11y.home"), url };
 
   const organization = {
     "@context": "https://schema.org",
@@ -79,9 +81,10 @@ export default async function StructuredData({ type, locale, pageName, path }: S
     // The advertised price has to match the charged one, or Google flags the
     // offer. It reads the settings the checkout charges from, so a price
     // change cannot leave the structured data behind.
-    const [livePricing, priceTest] = await Promise.all([
+    const [livePricing, priceTest, productCopy] = await Promise.all([
       getCachedPricingSettings(),
       getCachedPriceTest(),
+      getTranslations({ locale, namespace: "ProductPage" }),
     ]);
     const advertisedBase = livePricing?.base ?? PRICES.base;
     // validFrom is the day the advertised price took effect: the test's start
@@ -91,9 +94,8 @@ export default async function StructuredData({ type, locale, pageName, path }: S
     const product = {
       "@context": "https://schema.org",
       "@type": "Product",
-      name: "AfroBirthday personalized birthday video",
-      description:
-        "Personalized birthday video filmed by real African dancers, delivered by email within 24-48h.",
+      name: productCopy("h1"),
+      description: productCopy("meta.description"),
       image: [`${SITE}/og-image.jpg`, `${SITE}/showcase_1.jpg`],
       brand: { "@type": "Brand", name: "AfroBirthday" },
       offers: {
@@ -132,7 +134,7 @@ export default async function StructuredData({ type, locale, pageName, path }: S
       // treats as self-serving markup. Add it back from a real review source.
     };
 
-    const breadcrumb = breadcrumbSchema([{ name: "Home", url }]);
+    const breadcrumb = breadcrumbSchema([home]);
 
     return (
       <>
@@ -169,8 +171,8 @@ export default async function StructuredData({ type, locale, pageName, path }: S
       })),
     };
     const breadcrumb = breadcrumbSchema([
-      { name: "Home", url },
-      { name: "FAQ", url: `${url}/faq` },
+      home,
+      { name: t("title"), url: `${url}/faq` },
     ]);
     return (
       <>
@@ -192,7 +194,7 @@ export default async function StructuredData({ type, locale, pageName, path }: S
 
   if (type === "page" && pageName && path) {
     const breadcrumb = breadcrumbSchema([
-      { name: "Home", url },
+      home,
       { name: pageName, url: `${url}${path}` },
     ]);
     return (

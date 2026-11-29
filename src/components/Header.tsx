@@ -48,9 +48,10 @@ export default function Header() {
           <div className="fusion-reference-links">
             {homeLinks.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
           </div>
+          <div className="fusion-reference-locale"><LocaleSwitcher /></div>
           <OrderCtaLink className="btn-primary fusion-reference-order" location="header">{tHeader("homeOrder")}</OrderCtaLink>
           <details className="fusion-reference-details">
-            <summary className="fusion-reference-menu-toggle" aria-label="Menu" aria-controls="fusion-reference-menu">
+            <summary className="fusion-reference-menu-toggle" aria-label={tHeader("a11y.openMenu")} aria-controls="fusion-reference-menu">
               <Menu size={22} aria-hidden="true" />
             </summary>
             <div id="fusion-reference-menu" className="fusion-reference-menu">

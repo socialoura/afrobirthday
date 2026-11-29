@@ -8,6 +8,7 @@ import ChatWidgetWrapper from "@/components/ChatWidgetWrapper";
 import ConsentBanner from "@/components/ConsentBanner";
 import RootDocument, { rootMetadata } from "@/components/RootDocument";
 import { locales } from "@/i18n/config";
+import "../fusion-home.css";
 
 export const metadata = rootMetadata;
 
@@ -40,7 +41,7 @@ export default async function LocaleLayout({
     <RootDocument locale={locale}>
       <NextIntlClientProvider locale={locale} messages={messages}>
         <Header />
-        <main className="min-h-screen">{children}</main>
+        <main className="storefront-content min-h-screen">{children}</main>
         <Footer />
         <ChatWidgetWrapper />
         <ConsentBanner />

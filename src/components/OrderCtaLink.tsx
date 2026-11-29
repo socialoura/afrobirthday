@@ -45,7 +45,7 @@ export default function OrderCtaLink({
   }
 
   return (
-    <Link id={id} href="/#order" className={className} onClick={handleClick}>
+    <Link id={id} href={{ pathname: "/", hash: "order" }} className={className} onClick={handleClick}>
       {children}
     </Link>
   );

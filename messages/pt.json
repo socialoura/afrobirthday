@@ -1,4 +1,32 @@
 {
+  "LanguageSwitcher": {
+    "change": "Alterar idioma",
+    "list": "Idiomas"
+  },
+  "FusionSupport": {
+    "back": "Voltar",
+    "support": "Atendimento ao cliente",
+    "greeting": "Olá!",
+    "help": "Como podemos ajudar?",
+    "start": "Iniciar uma conversa",
+    "replyByEmail": "Responderemos por e-mail",
+    "topics": "Perguntas frequentes",
+    "order": "Acompanhar meu pedido",
+    "change": "Alterar meu pedido",
+    "delivery": "Entrega e prazos",
+    "gift": "Planejar um presente",
+    "emailTitle": "Qual é o seu e-mail?",
+    "emailHelp": "Usaremos seu e-mail para responder.",
+    "emailLabel": "Seu endereço de e-mail",
+    "continue": "Continuar",
+    "welcomeMessage": "Olá! Conte como podemos ajudar. Se a sua pergunta for sobre um pedido, inclua a referência, caso tenha.",
+    "sending": "Enviando…",
+    "failed": "Não foi possível enviar sua mensagem. Tente novamente.",
+    "message": "Escreva uma mensagem…",
+    "send": "Enviar",
+    "sent": "Sua mensagem foi enviada. Responderemos por e-mail.",
+    "previewSent": "Mensagem recebida na prévia local. Nenhum e-mail foi enviado."
+  },
   "Header": {
     "nav": {
       "howItWorks": "Como funciona",
@@ -561,6 +589,9 @@
     }
   },
   "PaymentModal": {
+    "wallets": "Pagamento rápido",
+    "cardPayment": "Pagar com cartão",
+    "preview": "Prévia local do pagamento. A opção de inserir dados do cartão está desativada.",
     "paypalRedirect": "Você será redirecionado ao PayPal para confirmar o pagamento.",
     "title": "Finalize seu pagamento",
     "close": "Fechar",

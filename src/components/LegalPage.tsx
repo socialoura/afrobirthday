@@ -67,7 +67,7 @@ export default async function LegalPage({
   });
 
   return (
-    <main className="pt-32 md:pt-40 pb-20">
+    <div className="pt-32 md:pt-40 pb-20">
       <StructuredData type="page" locale={locale} pageName={title} path={`/${page}`} />
       <div className="section-container max-w-3xl">
         <header className="text-center mb-12 md:mb-16">
@@ -129,12 +129,12 @@ export default async function LegalPage({
 
         {content.cta && (
           <div className="text-center pt-8">
-            <Link href="/#order" className="btn-primary inline-block">
+            <Link href={{ pathname: "/", hash: "order" }} className="btn-primary inline-block">
               {content.cta}
             </Link>
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

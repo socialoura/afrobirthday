@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import StructuredData from "@/components/StructuredData";
 import FusionGuideDirectory from "@/components/FusionGuideDirectory";
 import FusionGuidePricing from "@/components/FusionGuidePricing";
 import FusionMessageIdeas from "@/components/FusionMessageIdeas";
@@ -10,7 +11,6 @@ import ProductShowcaseSection from "@/components/sections/ProductShowcaseSection
 import { fusionGuides } from "@/lib/fusionGuides";
 import { fusionGuideSlugs, isFusionGuideSlug } from "@/lib/fusionGuideRoutes";
 import { publicVideoExamples } from "@/lib/publicVideoExamples";
-import "../../fusion-home.css";
 import "../../fusion-guides.css";
 
 type Props = { params: Promise<{ locale: string; guide: string }> };
@@ -42,6 +42,7 @@ export default async function FusionGuidePage({ params }: Props) {
   const example = publicVideoExamples.find(({ id }) => id === content.video);
   return (
     <article className="fusion-home fusion-guide">
+      <StructuredData type="page" locale={locale} pageName={content.label} path={`/${slug}`} />
       <header className="section-container fusion-guide-header">
         <nav aria-label="Fil d’Ariane"><Link href="/fr">Accueil</Link><span aria-hidden="true">/</span><span aria-current="page">{content.label}</span></nav>
         <div className={`fusion-guide-hero${example || content.artwork ? " fusion-guide-hero-feature" : ""}`}>
