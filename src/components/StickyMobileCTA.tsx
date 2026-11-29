@@ -56,7 +56,7 @@ export default function StickyMobileCTA() {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-hidden={!visible}
     >
-      <div className="mx-3 mb-3 rounded-2xl bg-dark/95 backdrop-blur-xl border border-white/10 shadow-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <div className="mx-3 mb-3 rounded-2xl bg-dark/95 backdrop-blur-xl border border-white/10 shadow-2xl px-3 py-3 flex items-center justify-between gap-2">
         <span className="min-w-0 break-words text-white/80 text-xs font-medium leading-tight">{t("ordersThisYear")}</span>
         <a
           href="#order"
