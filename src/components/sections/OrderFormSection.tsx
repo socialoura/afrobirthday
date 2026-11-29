@@ -1508,7 +1508,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                     questions visitors left the form to read (session replays,
                     Oct 2026): photo safety, "what if I don't like it",
                     delivery time. Shown on phones too, unlike the badge above. */}
-                <ul className="mt-4 space-y-1.5 text-sm text-white/75">
+                <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/80">
                   <li className="flex items-start gap-2">
                     <ShieldCheck size={16} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
                     {t("photo.trustPrivacy")}
