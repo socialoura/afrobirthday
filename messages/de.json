@@ -337,7 +337,7 @@
       "setupError": "Zahlung konnte nicht vorbereitet werden. Bitte erneut versuchen.",
       "retry": "Erneut versuchen",
       "orCard": "oder mit Karte zahlen",
-      "cardUnavailable": "Die Kartenzahlung konnte auf diesem Gerät nicht geladen werden, deshalb haben wir PayPal ausgewählt. Über PayPal kannst du auch mit Karte zahlen.",
+      "cardUnavailable": "Die Kartenzahlung konnte nicht geladen werden. Du kannst mit PayPal fortfahren.",
       "usePaypal": "Stattdessen mit PayPal zahlen"
     },
     "summary": {

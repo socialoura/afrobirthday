@@ -337,7 +337,7 @@
       "setupError": "无法准备支付，请重试。",
       "retry": "重试",
       "orCard": "或使用银行卡支付",
-      "cardUnavailable": "此设备无法加载银行卡支付，因此我们已为您切换到 PayPal。您也可以通过 PayPal 使用银行卡付款。",
+      "cardUnavailable": "无法加载银行卡支付。你可以继续使用 PayPal。",
       "usePaypal": "改用 PayPal 付款"
     },
     "summary": {
