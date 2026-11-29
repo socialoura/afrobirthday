@@ -14,15 +14,14 @@
 .fusion-payment-recap b { font-size:19px; padding-right:4px; white-space:nowrap; }
 .fusion-payment-fields { padding:16px 24px 20px; }
 .fusion-checkout-methods { display:grid; min-inline-size:0; border:1px solid #dce7f1; border-radius:13px; overflow:hidden; }
-.fusion-checkout-option { display:flex; align-items:center; gap:10px; min-height:49px; padding:10px 13px; color:#142d45; font-size:15px; font-weight:700; cursor:pointer; }
-.fusion-checkout-option:not(:first-of-type) { border-top:1px solid #dce7f1; }
-.fusion-checkout-option:has(input:checked) { background:#eef5ff; }
-.fusion-checkout-option:focus-within { outline:2px solid #075dbb; outline-offset:-2px; }
-.fusion-checkout-option input { width:17px; height:17px; accent-color:#075dbb; flex:none; }
-.fusion-checkout-paypal { font-weight:800; color:#003087; }
+.fusion-checkout-card-heading { display:flex; align-items:center; gap:10px; padding:11px 13px; color:#142d45; background:#eef5ff; font-size:15px; font-weight:700; }
+.fusion-checkout-express { display:grid; gap:7px; margin-bottom:14px; }
+.fusion-checkout-paypal { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:9px 12px; border:1px solid #b9cde5; border-radius:11px; background:#fff; color:#003087; font-weight:750; cursor:pointer; }
+.fusion-checkout-paypal:hover:not(:disabled) { background:#f2f7fc; }
+.fusion-checkout-paypal:disabled,.fusion-checkout-alipay:disabled { cursor:default; }
+.fusion-checkout-alipay { color:#075dbb; font-size:14px; text-decoration:underline; cursor:pointer; }
 .fusion-checkout-method-body { min-width:0; padding:13px; }
 .fusion-checkout-status { color:#445a70; font-size:14px; }
-.fusion-checkout-status p + p { margin-top:7px; }
 .fusion-checkout-error { color:#9d2727; font-size:14px; }
 @media(max-width:450px) {
   .fusion-payment-recap { margin-inline:16px; gap:9px; }

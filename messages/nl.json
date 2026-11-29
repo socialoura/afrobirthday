@@ -337,7 +337,7 @@
       "setupError": "Betaling kon niet worden voorbereid. Probeer het opnieuw.",
       "retry": "Opnieuw proberen",
       "orCard": "of betaal met kaart",
-      "cardUnavailable": "Betalen met kaart kon op dit apparaat niet laden, daarom hebben we PayPal gekozen. Via PayPal kun je ook met je kaart betalen.",
+      "cardUnavailable": "Betalen met kaart kon niet worden geladen. Je kunt doorgaan met PayPal.",
       "usePaypal": "Liever met PayPal betalen"
     },
     "summary": {

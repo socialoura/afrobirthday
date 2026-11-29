@@ -31,7 +31,6 @@ export function preloadStripe() {
 }
 
 type StripeMethod = "card" | "alipay";
-type PaymentMethod = StripeMethod | "paypal";
 
 type PaymentLock = {
   beginPayment: () => boolean;
@@ -52,11 +51,8 @@ interface CustomPaymentModalProps {
   onSuccess: () => void;
   alipayAvailable: boolean;
   successPath: string;
-  paymentMethod: "card" | "paypal";
-  onMethodChange: (method: "card" | "paypal") => void;
   onPayPal: () => Promise<boolean>;
   onStripeSubmit: (method: StripeMethod) => void;
-  preparing: boolean;
   setupError: string | null;
   onRetry: () => void;
   paypalError: string | null;
@@ -116,12 +112,12 @@ const cardElementOptions = {
 };
 
 type PaymentFormProps = Pick<CustomPaymentModalProps,
-  "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit"
-> & PaymentLock & { clientSecret: string; formId: string; method: StripeMethod };
+  "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit" | "alipayAvailable"
+> & PaymentLock & { clientSecret: string; formId: string; processing: boolean };
 
 function PaymentForm({
   clientSecret, orderId, value, valueUsd, currency, onSuccess, successPath,
-  formId, method, beginPayment, finishPayment, onStripeSubmit,
+  formId, processing, beginPayment, finishPayment, onStripeSubmit, alipayAvailable,
 }: PaymentFormProps) {
   const t = useTranslations("PaymentModal");
   const stripe = useStripe();
@@ -131,29 +127,28 @@ function PaymentForm({
 
   const track = useCallback(
     (event: AnalyticsEvent, fields: Record<string, unknown> = {}) => captureEvent(event, {
-      order_id: orderId, value, value_usd: valueUsd, currency, payment_method_type: method, ...fields,
+      order_id: orderId, value, value_usd: valueUsd, currency, payment_method_type: "card", ...fields,
     }),
-    [orderId, value, valueUsd, currency, method],
+    [orderId, value, valueUsd, currency],
   );
 
   useEffect(() => {
     track(ANALYTICS_EVENTS.PAYMENT_FORM_MOUNTED);
   }, [track]);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function confirm(method: StripeMethod) {
     if (!stripe || !elements || !beginPayment()) return;
     setError(null);
     onStripeSubmit(method);
     let finished = false;
     try {
       if (method === "alipay") {
-        track(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED);
+        track(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED, { payment_method_type: "alipay" });
         const redirect = await stripe.confirmAlipayPayment(clientSecret, {
           return_url: new URL(successPath, window.location.origin).href,
         });
         if (redirect.error) {
-          track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "confirm", error_code: redirect.error.code });
+          track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "confirm", payment_method_type: "alipay", error_code: redirect.error.code });
           setError(redirect.error.message || t("errors.generic"));
         } else {
           finished = true;
@@ -198,7 +193,7 @@ function PaymentForm({
       }
       onSuccess();
     } catch {
-      track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "confirm", error_code: "unexpected_error" });
+      track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "confirm", payment_method_type: method, error_code: "unexpected_error" });
       setError(t("errors.generic"));
     } finally {
       if (!finished) finishPayment();
@@ -206,9 +201,8 @@ function PaymentForm({
   }
 
   return (
-    <form id={formId} onSubmit={handleSubmit}>
-      {method === "card" && (
-        <div className="fusion-payment-card">
+    <form id={formId} onSubmit={(event) => { event.preventDefault(); void confirm("card"); }}>
+      <div className="fusion-payment-card">
           {/* Card Number */}
           <div className="mb-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -246,7 +240,11 @@ function PaymentForm({
               </div>
             </div>
           </div>
-        </div>
+      </div>
+      {alipayAvailable && (
+        <button className="fusion-checkout-alipay" type="button" disabled={processing} onClick={() => void confirm("alipay")}>
+          {t("payWithAlipay")}
+        </button>
       )}
       {error && <p className="fusion-checkout-error" role="alert">{error}</p>}
     </form>
@@ -255,8 +253,8 @@ function PaymentForm({
 
 export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   const {
-    onClose, clientSecret, amount, productName, photoPreview, email, alipayAvailable,
-    paymentMethod, onMethodChange, onPayPal, preparing, setupError, onRetry, paypalError,
+    onClose, clientSecret, amount, productName, photoPreview, email,
+    onPayPal, setupError, onRetry, paypalError,
     cardFallbackNotice, walletSlot,
   } = props;
   const t = useTranslations("PaymentModal");
@@ -266,13 +264,12 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   const processingRef = useRef(false);
   const [processing, setProcessing] = useState(false);
   const [stripeReady, setStripeReady] = useState(false);
-  const [alipaySelected, setAlipaySelected] = useState(false);
+  const [paypalProcessing, setPayPalProcessing] = useState(false);
   const [paypalCallError, setPaypalCallError] = useState(false);
-  const method: PaymentMethod = paymentMethod === "paypal" ? "paypal" : alipayAvailable && alipaySelected ? "alipay" : "card";
-  const usingStripe = method !== "paypal";
-  const stripeFormReady = usingStripe && stripeReady && clientSecret !== null;
-  const retryStripe = usingStripe && !clientSecret && Boolean(setupError);
-  const unavailable = usingStripe ? !stripeFormReady && !retryStripe : preparing;
+  const stripeFormReady = !cardFallbackNotice && stripeReady && clientSecret !== null;
+  const retryStripe = !cardFallbackNotice && !clientSecret && Boolean(setupError);
+  const unavailable = !stripeFormReady && !retryStripe;
+  const paypalDescriptionId = `${formId}-paypal-description`;
 
   const beginPayment = useCallback(() => {
     if (processingRef.current) return false;
@@ -295,7 +292,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
     stripePromise?.then((stripe) => {
       if (active) setStripeReady(Boolean(stripe));
     }).catch(() => {
-      // The checkout switches to PayPal when Stripe.js cannot load.
+      // PayPal remains available if Stripe.js cannot load.
     });
     return () => { active = false; };
   }, []);
@@ -336,7 +333,8 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   }, [requestClose]);
 
   async function startPayPal() {
-    if (preparing || !beginPayment()) return;
+    if (!beginPayment()) return;
+    setPayPalProcessing(true);
     setPaypalCallError(false);
     let redirected = false;
     try {
@@ -344,20 +342,16 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
     } catch {
       setPaypalCallError(true);
     } finally {
-      if (!redirected) finishPayment();
+      if (!redirected) {
+        setPayPalProcessing(false);
+        finishPayment();
+      }
     }
-  }
-
-  function select(next: PaymentMethod) {
-    if (processingRef.current) return;
-    setAlipaySelected(next === "alipay");
-    setPaypalCallError(false);
-    onMethodChange(next === "paypal" ? "paypal" : "card");
   }
 
   const stripeFields = stripeFormReady && stripePromise && clientSecret ? (
     <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret }}>
-      <PaymentForm {...props} clientSecret={clientSecret} formId={formId} method={method}
+      <PaymentForm {...props} clientSecret={clientSecret} formId={formId} processing={processing}
         beginPayment={beginPayment} finishPayment={finishPayment} />
     </Elements>
   ) : null;
@@ -383,58 +377,41 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
             <b>{amount}</b>
           </div>
           <div className="fusion-payment-fields">
-            {method === "card" && stripeFormReady && walletSlot?.({ beginPayment, finishPayment })}
-            <fieldset className="fusion-checkout-methods" disabled={processing}>
-              <legend className="sr-only">{order("payment.label")}</legend>
-              <label className="fusion-checkout-option">
-                <input type="radio" name={formId} checked={method === "card"} onChange={() => select("card")} />
-                <CreditCard size={19} aria-hidden="true" /><span>{order("payment.card.title")}</span>
-              </label>
-              {method === "card" && (
-                <div className="fusion-checkout-method-body">
-                  {stripeFields ?? (
-                    <p className={setupError ? "fusion-checkout-error" : "fusion-checkout-status"} role={setupError ? "alert" : "status"}>
-                      {setupError || order("payment.preparing")}
-                    </p>
-                  )}
-                </div>
-              )}
-              <label className="fusion-checkout-option">
-                <input type="radio" name={formId} checked={method === "paypal"} onChange={() => select("paypal")} />
-                <span className="fusion-checkout-paypal">PayPal</span>
-              </label>
-              {method === "paypal" && (
-                <div className="fusion-checkout-method-body fusion-checkout-status">
-                  <p>{t("paypalRedirect")}</p>
-                  {cardFallbackNotice && <p role="status">{order("payment.cardUnavailable")}</p>}
-                  {(paypalError || paypalCallError) && <p className="fusion-checkout-error" role="alert">{paypalError || t("errors.generic")}</p>}
-                </div>
-              )}
-              {alipayAvailable && clientSecret && (
-                <label className="fusion-checkout-option">
-                  <input type="radio" name={formId} checked={method === "alipay"} onChange={() => select("alipay")} />
-                  <span>Alipay</span>
-                </label>
-              )}
-              {method === "alipay" && stripeFields && (
-                <div className="fusion-checkout-method-body">{stripeFields}</div>
-              )}
-            </fieldset>
+            <div className="fusion-checkout-express">
+              <button className="fusion-checkout-paypal" type="button" aria-describedby={paypalDescriptionId}
+                disabled={processing} onClick={() => void startPayPal()}>
+                {paypalProcessing ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <ExternalLink size={17} aria-hidden="true" />}
+                {paypalProcessing ? t("processing") : order("submit.paypal")}
+              </button>
+              <p className="sr-only" id={paypalDescriptionId}>{t("paypalRedirect")}</p>
+              {(paypalError || paypalCallError) && <p className="fusion-checkout-error" role="alert">{paypalError || t("errors.generic")}</p>}
+            </div>
+            {stripeFormReady && walletSlot?.({ beginPayment, finishPayment })}
+            <section className="fusion-checkout-methods" aria-labelledby={`${formId}-card`}>
+              <h3 className="fusion-checkout-card-heading" id={`${formId}-card`}>
+                <CreditCard size={19} aria-hidden="true" />{order("payment.card.title")}
+              </h3>
+              <div className="fusion-checkout-method-body">
+                {stripeFields ?? (
+                  <p className={setupError ? "fusion-checkout-error" : "fusion-checkout-status"} role={setupError ? "alert" : "status"}>
+                    {cardFallbackNotice ? order("payment.cardUnavailable") : setupError || order("payment.preparing")}
+                  </p>
+                )}
+              </div>
+            </section>
           </div>
         </div>
         <footer className="fusion-checkout-footer">
-          <button
-            className="fusion-payment-submit"
-            type={stripeFormReady ? "submit" : "button"}
-            form={stripeFormReady ? formId : undefined}
-            onClick={!usingStripe ? startPayPal : retryStripe ? onRetry : undefined}
-            disabled={processing || unavailable}
-          >
-            {processing || unavailable ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> :
-              method === "card" ? <Lock size={17} aria-hidden="true" /> : <ExternalLink size={17} aria-hidden="true" />}
-            {processing ? t("processing") : unavailable ? order("payment.preparing") : retryStripe ? order("payment.retry")
-              : method === "paypal" ? order("submit.paypal") : method === "alipay" ? t("payWithAlipay") : t("payButton", { amount })}
-          </button>
+          {!cardFallbackNotice && (
+            <button className="fusion-payment-submit" type={stripeFormReady ? "submit" : "button"}
+              form={stripeFormReady ? formId : undefined} onClick={retryStripe ? onRetry : undefined}
+              disabled={processing || unavailable}>
+              {(processing && !paypalProcessing) || unavailable ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> :
+                <Lock size={17} aria-hidden="true" />}
+              {processing && !paypalProcessing ? t("processing") : unavailable ? order("payment.preparing")
+                : retryStripe ? order("payment.retry") : t("payButton", { amount })}
+            </button>
+          )}
           <p className="fusion-checkout-terms">
             {order("terms.implicitPrefix")}{" "}
             <Link href="/terms">{order("terms.terms")}</Link>{" "}

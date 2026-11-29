@@ -337,7 +337,7 @@
       "setupError": "We couldn't set up payment. Please try again.",
       "retry": "Try again",
       "orCard": "or pay by card",
-      "cardUnavailable": "Card payment couldn't load on this device, so we switched you to PayPal. You can also pay by card through PayPal.",
+      "cardUnavailable": "Card payment could not load. You can continue with PayPal.",
       "usePaypal": "Pay with PayPal instead"
     },
     "promo": {

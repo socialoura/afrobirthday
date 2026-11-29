@@ -337,7 +337,7 @@
       "setupError": "Impossible de préparer le paiement. Réessayez.",
       "retry": "Réessayer",
       "orCard": "ou payer par carte",
-      "cardUnavailable": "Le paiement par carte n'a pas pu se charger sur cet appareil, nous avons donc sélectionné PayPal. Vous pouvez aussi payer par carte via PayPal.",
+      "cardUnavailable": "Le paiement par carte ne peut pas se charger. Vous pouvez continuer avec PayPal.",
       "usePaypal": "Payer plutôt avec PayPal"
     },
     "promo": {

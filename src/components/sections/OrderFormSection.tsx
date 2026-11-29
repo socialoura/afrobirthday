@@ -60,7 +60,6 @@ const createOrderSchema = (t: ReturnType<typeof useTranslations>) =>
       .string()
       .min(3, t("errors.messageMin"))
       .max(100, t("errors.messageMax")),
-    paymentMethod: z.enum(["card", "paypal"]),
     musicOption: z.enum(["default", "custom"]),
     musicLink: z.string().url().optional().or(z.literal("")),
     deliveryMethod: z.enum(["standard", "express"]),
@@ -383,7 +382,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   } = useForm<OrderFormData>({
     resolver: zodResolver(orderSchema),
     defaultValues: {
-      paymentMethod: "card",
       musicOption: "default",
       deliveryMethod: "standard",
       danceExtended: false,
@@ -395,7 +393,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   // defaultValue) even though the user hasn't interacted with it yet or
   // tried to submit. Clear that premature error each time step 3 mounts —
   // a real submit attempt without checking it will correctly re-flag it.
-  const paymentMethod = watch("paymentMethod");
   const musicOption = watch("musicOption");
   const musicLinkValue = watch("musicLink");
   const musicEmbed = useMemo(() => getMusicEmbed(musicLinkValue ?? ""), [musicLinkValue]);
@@ -460,7 +457,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   const orderIdRef = useRef<string | null>(null);
   const sessionOrderId = () => (orderIdRef.current ??= crypto.randomUUID());
 
-  const paymentSetupInFlightRef = useRef(false);
+  const paymentSetupInFlightRef = useRef<Promise<void> | null>(null);
+  const paypalSetupRef = useRef(false);
 
   const isFirstMusicOptionRender = useRef(true);
   useEffect(() => {
@@ -936,7 +934,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     // that role: on the card path it only fires once the PaymentIntent exists,
     // so everyone lost during the upload + round trip is invisible to it.
     captureEvent(ANALYTICS_EVENTS.PAYMENT_STEP_VIEWED, {
-      payment_method: paymentMethod,
+      payment_method: cardFallbackNotice ? "paypal" : "card",
       checkout_variant: checkoutVariantFor(sessionOrderId()),
       music_option: musicOption,
       delivery_method: deliveryMethod,
@@ -974,11 +972,10 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       setIsPaymentOpen(false);
       return false;
     }
-    if (data.paymentMethod !== "paypal") return false;
     setPaypalError(null);
 
     captureEvent(ANALYTICS_EVENTS.CHECKOUT_INITIATED, {
-      payment_method: data.paymentMethod,
+      payment_method: "paypal",
       music_option: musicOption,
       delivery_method: deliveryMethod,
       total_price: totalPrice,
@@ -1000,6 +997,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         body: JSON.stringify({
           orderId,
           ...data,
+          paymentMethod: "paypal",
           photoUrl,
           musicFileUrl,
           totalPrice,
@@ -1050,90 +1048,98 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   };
 
   const submitPayPal = async () => {
+    paypalSetupRef.current = true;
     let redirected = false;
-    await handleSubmit(async (data) => {
-      redirected = await redirectToPayPal(data);
-    }, () => {
-      setHasAttemptedSubmit(true);
-      setPaypalError(t("alerts.genericError"));
-    })();
-    return redirected;
+    try {
+      // Each provider updates the same order. Wait for any Stripe setup to finish.
+      await paymentSetupInFlightRef.current;
+      await handleSubmit(async (data) => {
+        redirected = await redirectToPayPal(data);
+      }, () => {
+        setHasAttemptedSubmit(true);
+        setPaypalError(t("alerts.genericError"));
+      })();
+      return redirected;
+    } finally {
+      if (!redirected) paypalSetupRef.current = false;
+    }
   };
 
-  const setupCardPayment = useCallback(async () => {
-    if (!photo || paymentSetupInFlightRef.current) return;
-    paymentSetupInFlightRef.current = true;
+  const setupCardPayment = useCallback(() => {
+    if (!photo || paymentSetupInFlightRef.current || paypalSetupRef.current) return;
     setIsPreparingPayment(true);
     setPaymentSetupError(null);
 
-    try {
-      const { photoUrl, musicFileUrl } = await resolveUploadedFiles();
-      // Read at call time, not watched: a watch here re-rendered the whole
-      // form on every keystroke of the message.
-      const email = getValues("email") ?? "";
-      const message = getValues("message") ?? "";
+    paymentSetupInFlightRef.current = (async () => {
+      try {
+        const { photoUrl, musicFileUrl } = await resolveUploadedFiles();
+        // Read at call time, not watched: a watch here re-rendered the whole
+        // form on every keystroke of the message.
+        const email = getValues("email") ?? "";
+        const message = getValues("message") ?? "";
 
-      const orderId = sessionOrderId();
-      const response = await fetch("/api/create-payment-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId,
-          email,
-          message,
-          musicOption,
-          musicLink: musicLinkValue,
-          deliveryMethod,
-          danceExtended,
-          photoUrl,
-          musicFileUrl,
-          totalPrice,
+        const orderId = sessionOrderId();
+        const response = await fetch("/api/create-payment-intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            email,
+            message,
+            musicOption,
+            musicLink: musicLinkValue,
+            deliveryMethod,
+            danceExtended,
+            photoUrl,
+            musicFileUrl,
+            totalPrice,
+            currency: localCurrency,
+            hasCustomSong: musicOption === "custom",
+            isExpress: deliveryMethod === "express",
+            promoCode: appliedPromo?.code,
+            attribution: getAttributionPayload(),
+            locale: activeLocale,
+            adsConsent: hasAdsConsent(),
+            checkoutVariant: checkoutVariantFor(orderId),
+          }),
+        });
+
+        if (!response.ok) {
+          const err = (await response.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(err?.error ?? "Payment failed");
+        }
+
+        const payload = (await response.json()) as { clientSecret?: string; paymentMethodTypes?: string[] };
+        if (!payload.clientSecret) throw new Error("Missing payment client secret");
+
+        // checkout_initiated deliberately does NOT fire here. This setup runs on
+        // its own the moment step 3 is reached, so firing it here would count
+        // people who never chose to pay — which is exactly what made the
+        // conversion rate look like it collapsed when the payment step changed.
+        // It fires on the pay click instead.
+        withPostHog((ph) => ph.identify(email, { email }));
+
+        setCurrentOrderId(orderId);
+        setStripeClientSecret(payload.clientSecret);
+        setAlipayAvailable(payload.paymentMethodTypes?.includes("alipay") ?? false);
+      } catch (err) {
+        console.error("Payment setup error:", err);
+        // A customer who never gets a payment form can't fail at paying, so this
+        // has to be told apart from an abandonment.
+        captureEvent(ANALYTICS_EVENTS.PAYMENT_SETUP_FAILED, {
+          payment_method: "card",
+          reason: err instanceof Error ? err.message : String(err),
+          total_price: totalPrice,
+          total_price_local: toCents(finalTotal),
+          total_price_usd: toCents(finalTotalUsd),
           currency: localCurrency,
-          hasCustomSong: musicOption === "custom",
-          isExpress: deliveryMethod === "express",
-          promoCode: appliedPromo?.code,
-          attribution: getAttributionPayload(),
-          locale: activeLocale,
-          adsConsent: hasAdsConsent(),
-          checkoutVariant: checkoutVariantFor(orderId),
-        }),
-      });
-
-      if (!response.ok) {
-        const err = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(err?.error ?? "Payment failed");
+        });
+        setPaymentSetupError(t("payment.setupError"));
+      } finally {
+        setIsPreparingPayment(false);
+        paymentSetupInFlightRef.current = null;
       }
-
-      const payload = (await response.json()) as { clientSecret?: string; paymentMethodTypes?: string[] };
-      if (!payload.clientSecret) throw new Error("Missing payment client secret");
-
-      // checkout_initiated deliberately does NOT fire here. This setup runs on
-      // its own the moment step 3 is reached, so firing it here would count
-      // people who never chose to pay — which is exactly what made the
-      // conversion rate look like it collapsed when the payment step changed.
-      // It fires on the pay click instead, in openCardPayment.
-      withPostHog((ph) => ph.identify(email, { email }));
-
-      setCurrentOrderId(orderId);
-      setStripeClientSecret(payload.clientSecret);
-      setAlipayAvailable(payload.paymentMethodTypes?.includes("alipay") ?? false);
-    } catch (err) {
-      console.error("Payment setup error:", err);
-      // A customer who never gets a payment form can't fail at paying, so this
-      // has to be told apart from an abandonment.
-      captureEvent(ANALYTICS_EVENTS.PAYMENT_SETUP_FAILED, {
-        payment_method: "card",
-        reason: err instanceof Error ? err.message : String(err),
-        total_price: totalPrice,
-        total_price_local: toCents(finalTotal),
-        total_price_usd: toCents(finalTotalUsd),
-        currency: localCurrency,
-      });
-      setPaymentSetupError(t("payment.setupError"));
-    } finally {
-      setIsPreparingPayment(false);
-      paymentSetupInFlightRef.current = false;
-    }
+    })();
   }, [
     resolveUploadedFiles,
     photo,
@@ -1150,52 +1156,30 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     t,
   ]);
 
-  // Stripe.js blocked or unreachable (ad blockers, Samsung Internet's
-  // tracker blocking, flaky networks): card payment can never work, so switch
-  // to PayPal instead of leaving the customer on a button that cannot work.
-  // A customer lost exactly this way on 16 Nov 2026 ("Failed to load
-  // Stripe.js", four setup failures, no order).
-  const switchToPaypal = useCallback(
-    (reason: string) => {
-      if (getValues("paymentMethod") !== "card") return;
-      setValue("paymentMethod", "paypal");
+  useEffect(() => {
+    if (currentStep !== 3 || cardFallbackNotice) return;
+    let cancelled = false;
+    const reportUnavailable = (reason: string) => {
+      if (cancelled) return;
       setCardFallbackNotice(true);
       captureEvent(ANALYTICS_EVENTS.STRIPE_UNAVAILABLE, { reason, fallback: "paypal" });
-    },
-    [getValues, setValue]
-  );
-
-  useEffect(() => {
-    if (currentStep !== 3 || paymentMethod !== "card") return;
-    let cancelled = false;
+    };
     import("@/components/CustomPaymentModal")
       .then((mod) => mod.preloadStripe())
       .then((stripe) => {
-        if (!cancelled && !stripe) switchToPaypal("stripe_js_unavailable");
+        if (!stripe) reportUnavailable("stripe_js_unavailable");
       })
-      .catch((err) => {
-        if (!cancelled) switchToPaypal(err instanceof Error ? err.message : "stripe_js_failed");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [currentStep, paymentMethod, switchToPaypal]);
+      .catch((err) => reportUnavailable(err instanceof Error ? err.message : "stripe_js_failed"));
+    return () => { cancelled = true; };
+  }, [currentStep, cardFallbackNotice]);
 
   useEffect(() => {
-    if (currentStep !== 3) return;
-    if (paymentMethod !== "card") return;
-    if (!photo) return;
+    if (currentStep !== 3 || cardFallbackNotice || !photo) return;
     if (stripeClientSecret || paymentSetupError || paymentSetupInFlightRef.current) return;
     setupCardPayment();
-  }, [currentStep, paymentMethod, photo, stripeClientSecret, paymentSetupError, setupCardPayment]);
+  }, [currentStep, cardFallbackNotice, photo, stripeClientSecret, paymentSetupError, paypalError, setupCardPayment]);
 
   const closePayment = useCallback(() => setIsPaymentOpen(false), []);
-
-  const selectPaymentMethod = (method: "card" | "paypal") => {
-    setValue("paymentMethod", method);
-    setCardFallbackNotice(false);
-    setPaypalError(null);
-  };
 
   const trackStripeCheckout = (method: "card" | "alipay") => {
     captureEvent(ANALYTICS_EVENTS.PAYMENT_CTA_CLICKED, {
@@ -1266,7 +1250,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
             className="grid gap-8 lg:grid-cols-12"
           >
             <div className="lg:col-span-7 space-y-6">
-              <input type="hidden" {...register("paymentMethod")} />
               {/* At step 1 and at payment: the two moments replays showed
                   visitors scrolling away to rewatch the examples. */}
               {currentStep !== 2 && <FormExampleVideo />}
@@ -1851,11 +1834,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           onSuccess={handlePaymentSuccess}
           alipayAvailable={alipayAvailable}
           successPath={successPath}
-          paymentMethod={paymentMethod}
-          onMethodChange={selectPaymentMethod}
           onPayPal={submitPayPal}
           onStripeSubmit={trackStripeCheckout}
-          preparing={isPreparingPayment}
           setupError={paymentSetupError}
           onRetry={setupCardPayment}
           paypalError={paypalError}
