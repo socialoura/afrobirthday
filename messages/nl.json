@@ -560,6 +560,7 @@
     }
   },
   "PaymentModal": {
+    "paypalRedirect": "Je wordt doorgestuurd naar PayPal om je betaling te bevestigen.",
     "title": "Voltooi je betaling",
     "close": "Sluiten",
     "securePayment": "Veilige betaling",

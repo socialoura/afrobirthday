@@ -4,12 +4,11 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Upload, X, Check, Loader2, Lock, ShieldCheck, Clock, RotateCcw, Sparkles, CreditCard, Wallet, ArrowLeft, ArrowRight, AlertTriangle } from "lucide-react";
+import { Upload, X, Check, Loader2, Lock, ShieldCheck, Clock, RotateCcw, Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
 import { withPostHog } from "@/lib/posthogClient";
 import { cn, visitorCurrency, type CurrencyCode, PRICES, ORDER_DRAFT_STORAGE_KEY } from "@/lib/utils";
 import { useExchangeRates } from "@/lib/useExchangeRates";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import dynamic from "next/dynamic";
 import NextImage from "next/image";
 import type { ReactNode } from "react";
@@ -179,70 +178,6 @@ async function compressImageIfPossible(file: File): Promise<File | null> {
   }
 }
 
-function VisaLogo() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-auto" style={{ color: "#1434CB" }}>
-      <title>Visa</title>
-      <path
-        fill="currentColor"
-        d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"
-      />
-    </svg>
-  );
-}
-
-function MastercardLogo() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-auto">
-      <title>Mastercard</title>
-      <circle cx="9" cy="12" r="7" fill="#EB001B" />
-      <circle cx="15" cy="12" r="7" fill="#F79E1B" />
-      <path fill="#FF5F00" d="M12 17.5a7 7 0 010-11 7 7 0 000 11z" />
-    </svg>
-  );
-}
-
-function AmexLogo() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-auto" style={{ color: "#2E77BC" }}>
-      <title>American Express</title>
-      <rect width="24" height="24" rx="2" fill="currentColor" />
-      <text x="12" y="14" textAnchor="middle" fill="white" fontSize="6" fontWeight="bold">
-        AMEX
-      </text>
-    </svg>
-  );
-}
-
-function PayPalLogo() {
-  return (
-    <svg
-      role="img"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-label="PayPal"
-      className="h-5 w-auto"
-      style={{ color: "#003087" }}
-    >
-      <title>PayPal</title>
-      <path
-        fill="currentColor"
-        d="M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z"
-      />
-    </svg>
-  );
-}
-
-function CardLogos() {
-  return (
-    <div className="flex items-center gap-2">
-      <VisaLogo />
-      <MastercardLogo />
-      <AmexLogo />
-    </div>
-  );
-}
-
 function StepIndicator({
   currentStep,
   labels,
@@ -323,6 +258,7 @@ function toCents(value: number): number {
 export default function OrderFormSection({ introduction }: { introduction?: ReactNode }) {
   const t = useTranslations("OrderForm");
   const tHero = useTranslations("Hero");
+  const tPayment = useTranslations("PaymentModal");
   const activeLocale = useLocale();
   const orderSchema = useMemo(() => createOrderSchema(t), [t]);
 
@@ -347,9 +283,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   // the user ever tried to submit. Only surface validation errors after a
   // genuine submit attempt so nothing looks broken on arrival at step 3.
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [stripeClientSecret, setStripeClientSecret] = useState<string | null>(null);
-  const [isStripeModalOpen, setIsStripeModalOpen] = useState(false);
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [currentOrderId, setCurrentOrderId] = useState<string | null>(null);
   const [isPreparingPayment, setIsPreparingPayment] = useState(false);
   const [paymentSetupError, setPaymentSetupError] = useState<string | null>(null);
@@ -1011,6 +946,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       currency: localCurrency,
     });
     setCurrentStep(3);
+    setIsPaymentOpen(true);
     scrollToOrderTop();
   };
 
@@ -1031,16 +967,14 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     scrollToOrderTop();
   };
 
-  // PayPal only — its checkout is an external redirect, not a Stripe Element,
-  // so it stays behind the generic form submit rather than the eager,
-  // inline setup used for card (see setupCardPayment below).
-  const onSubmit = async (data: OrderFormData) => {
+  const redirectToPayPal = async (data: OrderFormData): Promise<boolean> => {
     if (!photo) {
       setPhotoError(t("alerts.photoMissing"));
       setCurrentStep(1);
-      return;
+      setIsPaymentOpen(false);
+      return false;
     }
-    if (data.paymentMethod !== "paypal") return;
+    if (data.paymentMethod !== "paypal") return false;
     setPaypalError(null);
 
     captureEvent(ANALYTICS_EVENTS.CHECKOUT_INITIATED, {
@@ -1054,8 +988,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       ...(appliedPromo ? { promo_code: appliedPromo.code } : {}),
     });
     withPostHog((ph) => ph.identify(data.email, { email: data.email }));
-
-    setIsSubmitting(true);
 
     try {
       const orderId = sessionOrderId();
@@ -1090,20 +1022,18 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       }
 
       const payload = (await response.json()) as { url?: string };
-      if (payload.url) {
-        // Last event we can record on our own domain — everything after this
-        // happens on PayPal's.
-        captureEvent(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED, {
-          payment_method: "paypal",
-          provider: "paypal",
-          order_id: orderId,
-          total_price: totalPrice,
-          total_price_local: toCents(finalTotal),
-          total_price_usd: toCents(finalTotalUsd),
-          currency: localCurrency,
-        });
-        window.location.href = payload.url;
-      }
+      if (!payload.url) throw new Error("PayPal approval URL missing");
+      captureEvent(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED, {
+        payment_method: "paypal",
+        provider: "paypal",
+        order_id: orderId,
+        total_price: totalPrice,
+        total_price_local: toCents(finalTotal),
+        total_price_usd: toCents(finalTotalUsd),
+        currency: localCurrency,
+      });
+      window.location.href = payload.url;
+      return true;
     } catch (error) {
       console.error("Checkout error:", error);
       captureEvent(ANALYTICS_EVENTS.PAYMENT_SETUP_FAILED, {
@@ -1115,15 +1045,21 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         currency: localCurrency,
       });
       setPaypalError(t("alerts.genericError"));
-    } finally {
-      setIsSubmitting(false);
+      return false;
     }
   };
 
-  // Card path: as soon as the customer reaches step 3 with "Card" selected,
-  // upload the photo/music and create the order + Stripe PaymentIntent so the
-  // payment form can render inline right there — no separate click-to-reveal
-  // step, no popup.
+  const submitPayPal = async () => {
+    let redirected = false;
+    await handleSubmit(async (data) => {
+      redirected = await redirectToPayPal(data);
+    }, () => {
+      setHasAttemptedSubmit(true);
+      setPaypalError(t("alerts.genericError"));
+    })();
+    return redirected;
+  };
+
   const setupCardPayment = useCallback(async () => {
     if (!photo || paymentSetupInFlightRef.current) return;
     paymentSetupInFlightRef.current = true;
@@ -1253,29 +1189,22 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     setupCardPayment();
   }, [currentStep, paymentMethod, photo, stripeClientSecret, paymentSetupError, setupCardPayment]);
 
-  // Card pays through the modal. The click is the moment the customer commits,
-  // so it's where checkout_initiated belongs.
-  const openCardPayment = () => {
-    // Recorded before any guard. Both early returns below used to be silent,
-    // which made a click the terms checkbox swallowed look exactly like never
-    // having clicked — five customers reached this step and left with nothing
-    // recorded either way.
+  const closePayment = useCallback(() => setIsPaymentOpen(false), []);
+
+  const selectPaymentMethod = (method: "card" | "paypal") => {
+    setValue("paymentMethod", method);
+    setCardFallbackNotice(false);
+    setPaypalError(null);
+  };
+
+  const trackStripeCheckout = (method: "card" | "alipay") => {
     captureEvent(ANALYTICS_EVENTS.PAYMENT_CTA_CLICKED, {
-      payment_method: "card",
+      payment_method: method,
       total_price_usd: toCents(finalTotalUsd),
       currency: localCurrency,
     });
-
-    if (!stripeClientSecret) {
-      captureEvent(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, {
-        payment_method: "card",
-        preparing: isPreparingPayment,
-      });
-      return;
-    }
-
     captureEvent(ANALYTICS_EVENTS.CHECKOUT_INITIATED, {
-      payment_method: "card",
+      payment_method: method,
       checkout_variant: checkoutVariantFor(currentOrderId),
       music_option: musicOption,
       delivery_method: deliveryMethod,
@@ -1285,7 +1214,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       currency: localCurrency,
       ...(appliedPromo ? { promo_code: appliedPromo.code } : {}),
     });
-    setIsStripeModalOpen(true);
   };
 
   // Also the return URL of redirect methods (Alipay): Stripe appends
@@ -1334,10 +1262,11 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
 
         <div className="max-w-6xl mx-auto">
           <form
-            onSubmit={handleSubmit(onSubmit, () => setHasAttemptedSubmit(true))}
+            onSubmit={(event) => event.preventDefault()}
             className="grid gap-8 lg:grid-cols-12"
           >
             <div className="lg:col-span-7 space-y-6">
+              <input type="hidden" {...register("paymentMethod")} />
               {/* At step 1 and at payment: the two moments replays showed
                   visitors scrolling away to rewatch the examples. */}
               {currentStep !== 2 && <FormExampleVideo />}
@@ -1769,161 +1698,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
               </>
               )}
 
-              {currentStep === 3 && (
-              <>
-              {/* Payment Method */}
-              <div className="glass-card p-6">
-                <div className="flex items-center gap-2">
-                  <CreditCard size={18} className="text-primary" />
-                  <label className="font-semibold text-white">{t("payment.label")}</label>
-                </div>
-                <p className="text-white/60 text-xs mt-1 mb-4">{t("payment.help")}</p>
-
-                <div className="space-y-3">
-                  {/* Credit card */}
-                  <label
-                    className={cn(
-                      "relative flex items-center gap-4 p-4 border rounded-2xl cursor-pointer transition-all",
-                      paymentMethod === "card"
-                        ? "border-primary bg-primary/10 ring-2 ring-primary/40 shadow-lg shadow-primary/10"
-                        : "border-white/15 hover:border-primary/40 hover:bg-white/[0.07] bg-white/5"
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      {...register("paymentMethod")}
-                      value="card"
-                      className="sr-only"
-                    />
-                    <span
-                      className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all",
-                        paymentMethod === "card" ? "border-primary bg-primary" : "border-white/30"
-                      )}
-                    >
-                      {paymentMethod === "card" && (
-                        <Check size={12} strokeWidth={3} className="text-white" />
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                        paymentMethod === "card" ? "bg-primary/20" : "bg-white/10"
-                      )}
-                    >
-                      <CreditCard
-                        size={20}
-                        className={paymentMethod === "card" ? "text-primary" : "text-white/60"}
-                      />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-white">{t("payment.card.title")}</p>
-                      <p className="text-xs text-white/60">{t("payment.card.subtitle")}</p>
-                    </div>
-                    <div className="hidden sm:flex items-center gap-1.5 bg-white rounded-lg px-2.5 py-2 shrink-0">
-                      <CardLogos />
-                    </div>
-                  </label>
-
-                  {/* PayPal */}
-                  <label
-                    className={cn(
-                      "relative flex items-center gap-4 p-4 border rounded-2xl cursor-pointer transition-all",
-                      paymentMethod === "paypal"
-                        ? "border-primary bg-primary/10 ring-2 ring-primary/40 shadow-lg shadow-primary/10"
-                        : "border-white/15 hover:border-primary/40 hover:bg-white/[0.07] bg-white/5"
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      {...register("paymentMethod")}
-                      value="paypal"
-                      className="sr-only"
-                    />
-                    <span
-                      className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all",
-                        paymentMethod === "paypal" ? "border-primary bg-primary" : "border-white/30"
-                      )}
-                    >
-                      {paymentMethod === "paypal" && (
-                        <Check size={12} strokeWidth={3} className="text-white" />
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-                        paymentMethod === "paypal" ? "bg-primary/20" : "bg-white/10"
-                      )}
-                    >
-                      <Wallet
-                        size={20}
-                        className={paymentMethod === "paypal" ? "text-primary" : "text-white/60"}
-                      />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-white">PayPal</p>
-                      <p className="text-xs text-white/60">{t("payment.paypal.subtitle")}</p>
-                    </div>
-                    <div className="hidden sm:flex items-center bg-white rounded-lg px-2.5 py-2 shrink-0">
-                      <PayPalLogo />
-                    </div>
-                  </label>
-                </div>
-
-                {/* The card form itself lives in the payment modal, opened by
-                    the pay button below. Only the setup state shows here: the
-                    order + PaymentIntent are still prepared as soon as step 3
-                    is reached, so the modal opens with nothing left to wait
-                    for. */}
-                {paymentMethod === "card" &&
-                  stripeClientSecret &&
-                  checkoutVariantFor(currentOrderId) === "wallets" && (
-                    <WalletButtons
-                      clientSecret={stripeClientSecret}
-                      orderId={currentOrderId}
-                      locale={activeLocale}
-                      value={finalTotal}
-                      valueUsd={finalTotalUsd}
-                      currency={localCurrency}
-                      onSuccess={handlePaymentSuccess}
-                    />
-                  )}
-
-                {paymentMethod === "card" && paymentSetupError && (
-                  <div className="mt-5 pt-5 border-t border-white/10 text-center flex flex-col items-center gap-3">
-                    <AlertTriangle size={22} className="text-primary" aria-hidden="true" />
-                    <p className="text-sm text-white/80">{paymentSetupError}</p>
-                    <div className="flex flex-wrap justify-center gap-2">
-                      <button
-                        type="button"
-                        onClick={setupCardPayment}
-                        className="btn-secondary py-2.5 px-5 text-sm"
-                      >
-                        {t("payment.retry")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => switchToPaypal("setup_failed_manual")}
-                        className="btn-secondary py-2.5 px-5 text-sm inline-flex items-center gap-2"
-                      >
-                        <Wallet size={16} aria-hidden="true" />
-                        {t("payment.usePaypal")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {paymentMethod === "paypal" && cardFallbackNotice && (
-                  <p className="mt-4 text-sm text-white/80 bg-white/5 border border-white/10 rounded-xl p-3" role="status">
-                    {t("payment.cardUnavailable")}
-                  </p>
-                )}
-              </div>
-
-              </>
-              )}
-
               {/* On phones the summary card renders below the buttons, so the
                   amount is restated right above the pay button. */}
               {currentStep === 3 && (
@@ -1933,10 +1707,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                 </div>
               )}
 
-              {paypalError && currentStep === 3 && paymentMethod === "paypal" && (
-                <p className="text-red-400 text-sm text-center" role="alert">{paypalError}</p>
-              )}
-
               {/* Step navigation. data-cta-avoid keeps the chat bubble from
                   parking on top of these buttons — see ChatWidget. */}
               <div className="flex gap-3 pt-2" data-cta-avoid>
@@ -1944,6 +1714,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                   <button
                     type="button"
                     onClick={goBack}
+                    disabled={currentStep === 3 && isPreparingPayment}
                     className="btn-secondary py-4 px-6 flex items-center justify-center gap-2 shrink-0"
                   >
                     <ArrowLeft size={18} />
@@ -1961,51 +1732,15 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                     {t("nav.next")}
                     <ArrowRight size={18} />
                   </button>
-                ) : paymentMethod === "paypal" ? (
-                  // PayPal is an external redirect, so it goes through the
-                  // form's own submit.
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="btn-primary flex-1 py-4 text-base md:text-lg flex items-center justify-center gap-2 min-h-[56px]"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 size={20} className="animate-spin" />
-                        {t("submit.processing")}
-                      </>
-                    ) : (
-                      <>
-                        <Wallet size={18} />
-                        {t("submit.paypal")}
-                      </>
-                    )}
-                  </button>
                 ) : (
-                  // Card opens the payment modal. Disabled only while the
-                  // PaymentIntent is still being prepared in the background.
                   <button
+                    id="resume-payment"
                     type="button"
-                    onClick={paymentSetupError ? setupCardPayment : openCardPayment}
-                    disabled={(!stripeClientSecret && !paymentSetupError) || isPreparingPayment}
-                    className="btn-primary flex-1 py-4 text-base md:text-lg flex items-center justify-center gap-2 min-h-[56px] disabled:cursor-not-allowed"
+                    onClick={() => setIsPaymentOpen(true)}
+                    className="btn-primary flex-1 py-4 text-base flex items-center justify-center gap-2 min-h-[56px]"
                   >
-                    {paymentSetupError && !isPreparingPayment ? (
-                      <>
-                        <Lock size={18} />
-                        {t("payment.retry")}
-                      </>
-                    ) : !stripeClientSecret ? (
-                      <>
-                        <Loader2 size={20} className="animate-spin" />
-                        {t("payment.preparing")}
-                      </>
-                    ) : (
-                      <>
-                        <Lock size={18} />
-                        {t("submit.pay", { amount: formatMoney(finalTotal) })}
-                      </>
-                    )}
+                    <Lock size={18} aria-hidden="true" />
+                    {tPayment("title")}
                   </button>
                 )}
               </div>
@@ -2032,16 +1767,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                     {t("reassurance", {
                       time: t(deliveryMethod === "express" ? "delivery.express.time" : "delivery.standard.time"),
                     })}
-                  </p>
-                  <p className="text-xs text-white/50">
-                    {t("terms.implicitPrefix")}{" "}
-                    <Link href="/terms" className="underline hover:text-white/80">
-                      {t("terms.terms")}
-                    </Link>{" "}
-                    {t("terms.and")}{" "}
-                    <Link href="/refund" className="underline hover:text-white/80">
-                      {t("terms.refund")}
-                    </Link>
                   </p>
                 </div>
               )}
@@ -2111,10 +1836,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         </div>
       </div>
 
-      {stripeClientSecret && (
+      {isPaymentOpen && (
         <CustomPaymentModal
-          isOpen={isStripeModalOpen}
-          onClose={() => setIsStripeModalOpen(false)}
+          onClose={closePayment}
           clientSecret={stripeClientSecret}
           amount={formatMoney(finalTotal)}
           productName={t("productName")}
@@ -2127,7 +1851,16 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           onSuccess={handlePaymentSuccess}
           alipayAvailable={alipayAvailable}
           successPath={successPath}
-          walletSlot={
+          paymentMethod={paymentMethod}
+          onMethodChange={selectPaymentMethod}
+          onPayPal={submitPayPal}
+          onStripeSubmit={trackStripeCheckout}
+          preparing={isPreparingPayment}
+          setupError={paymentSetupError}
+          onRetry={setupCardPayment}
+          paypalError={paypalError}
+          cardFallbackNotice={cardFallbackNotice}
+          walletSlot={stripeClientSecret ? (lock) => (
             <WalletButtons
               clientSecret={stripeClientSecret}
               orderId={currentOrderId}
@@ -2136,8 +1869,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
               valueUsd={finalTotalUsd}
               currency={localCurrency}
               onSuccess={handlePaymentSuccess}
+              {...lock}
             />
-          }
+          ) : undefined}
         />
       )}
     </section>

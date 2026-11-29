@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -10,9 +10,10 @@ import {
   useStripe,
   useElements,
 } from "@stripe/react-stripe-js";
-import { X, Lock, ShieldCheck, CheckCircle2, Loader2 } from "lucide-react";
+import { X, CreditCard, Lock, Loader2, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 import "../app/fusion-payment.css";
 import { ANALYTICS_EVENTS, captureEvent, type AnalyticsEvent } from "@/lib/analyticsEvents";
 
@@ -29,31 +30,38 @@ export function preloadStripe() {
   return stripePromise;
 }
 
+type StripeMethod = "card" | "alipay";
+type PaymentMethod = StripeMethod | "paypal";
+
+type PaymentLock = {
+  beginPayment: () => boolean;
+  finishPayment: () => void;
+};
+
 interface CustomPaymentModalProps {
-  isOpen: boolean;
   onClose: () => void;
-  clientSecret: string;
+  clientSecret: string | null;
   amount: string;
   productName: string;
   photoPreview: string | null;
   email: string;
   orderId: string | null;
-  /** Raw amounts for analytics — `amount` is already formatted for display. */
   value: number;
   valueUsd: number;
   currency: string;
   onSuccess: () => void;
-  /** Stripe listed alipay on this intent (the account must be approved for it). */
-  alipayAvailable?: boolean;
-  /** Where a redirect method (Alipay) brings the customer back. */
-  successPath?: string;
-  /**
-   * Apple Pay / Google Pay buttons, rendered above the card fields. Passed in
-   * rather than imported: WalletButtons imports preloadStripe from here.
-   * Replays (Nov 2026) showed customers opening this modal, facing card
-   * fields only, and closing it.
-   */
-  walletSlot?: ReactNode;
+  alipayAvailable: boolean;
+  successPath: string;
+  paymentMethod: "card" | "paypal";
+  onMethodChange: (method: "card" | "paypal") => void;
+  onPayPal: () => Promise<boolean>;
+  onStripeSubmit: (method: StripeMethod) => void;
+  preparing: boolean;
+  setupError: string | null;
+  onRetry: () => void;
+  paypalError: string | null;
+  cardFallbackNotice: boolean;
+  walletSlot?: (lock: PaymentLock) => ReactNode;
 }
 
 function VisaLogo() {
@@ -107,372 +115,258 @@ const cardElementOptions = {
   },
 };
 
+type PaymentFormProps = Pick<CustomPaymentModalProps,
+  "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit"
+> & PaymentLock & { clientSecret: string; formId: string; method: StripeMethod };
+
 function PaymentForm({
-  clientSecret,
-  amount,
-  orderId,
-  value,
-  valueUsd,
-  currency,
-  onSuccess,
-  onClose,
-  onProcessingChange,
-  alipayAvailable = false,
-  successPath,
-  walletSlot,
-}: {
-  walletSlot?: ReactNode;
-  onProcessingChange: (processing: boolean) => void;
-  alipayAvailable?: boolean;
-  successPath?: string;
-  clientSecret: string;
-  amount: string;
-  orderId: string | null;
-  value: number;
-  valueUsd: number;
-  currency: string;
-  onSuccess: () => void;
-  onClose: () => void;
-}) {
+  clientSecret, orderId, value, valueUsd, currency, onSuccess, successPath,
+  formId, method, beginPayment, finishPayment, onStripeSubmit,
+}: PaymentFormProps) {
   const t = useTranslations("PaymentModal");
   const stripe = useStripe();
   const elements = useElements();
-  const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // The parent must not close the modal mid-payment: the customer could then
-  // reopen it and pay a second time while the first confirmation is running.
-  useEffect(() => {
-    onProcessingChange(isProcessing);
-  }, [isProcessing, onProcessingChange]);
-  const mountedAtRef = useRef<number>(0);
-  if (mountedAtRef.current === 0 && typeof performance !== "undefined") {
-    mountedAtRef.current = performance.now();
-  }
+  const [mountedAt] = useState(() => performance.now());
 
   const track = useCallback(
-    (event: AnalyticsEvent, props: Record<string, unknown> = {}) => {
-      captureEvent(event, {
-        order_id: orderId,
-        value,
-        value_usd: valueUsd,
-        currency,
-        payment_method_type: "card",
-        ...props,
-      });
-    },
-    [orderId, value, valueUsd, currency]
+    (event: AnalyticsEvent, fields: Record<string, unknown> = {}) => captureEvent(event, {
+      order_id: orderId, value, value_usd: valueUsd, currency, payment_method_type: method, ...fields,
+    }),
+    [orderId, value, valueUsd, currency, method],
   );
 
   useEffect(() => {
     track(ANALYTICS_EVENTS.PAYMENT_FORM_MOUNTED);
   }, [track]);
 
-  // Alipay leaves the site and comes back to successPath, where
-  // ConfirmRedirectPayment confirms the intent (and the webhook does too).
-  const handleAlipay = async () => {
-    if (!stripe || !successPath) return;
-    setIsProcessing(true);
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!stripe || !elements || !beginPayment()) return;
     setError(null);
-    track(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED, { payment_method_type: "alipay" });
-    const { error: stripeError } = await stripe.confirmAlipayPayment(clientSecret, {
-      return_url: new URL(successPath, window.location.origin).toString(),
-    });
-    // Only reached when the redirect could not start.
-    if (stripeError) {
-      track(ANALYTICS_EVENTS.PAYMENT_FAILED, {
-        stage: "confirm",
-        payment_method_type: "alipay",
-        error_code: stripeError.code ?? null,
-        error_type: stripeError.type ?? null,
-      });
-      setError(stripeError.message || t("errors.generic"));
-    }
-    setIsProcessing(false);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!stripe || !elements) {
-      return;
-    }
-
-    setIsProcessing(true);
-    setError(null);
-
-    track(ANALYTICS_EVENTS.PAYMENT_SUBMITTED);
-
-    const cardNumber = elements.getElement(CardNumberElement);
-    if (!cardNumber) {
-      track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "validation", error_code: "card_element_missing" });
-      setError(t("errors.cardMissing"));
-      setIsProcessing(false);
-      return;
-    }
-
-    const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(
-      clientSecret,
-      {
-        payment_method: {
-          card: cardNumber,
-        },
-      }
-    );
-
-    if (stripeError) {
-      track(ANALYTICS_EVENTS.PAYMENT_FAILED, {
-        stage: "confirm",
-        error_code: stripeError.code ?? null,
-        decline_code: stripeError.decline_code ?? null,
-        error_type: stripeError.type ?? null,
-      });
-      setError(stripeError.message || t("errors.generic"));
-      setIsProcessing(false);
-      return;
-    }
-
-    if (paymentIntent?.status === "succeeded") {
-      // Recorded here rather than only on /success, so a customer who closes
-      // the tab on the way there still counts as a sale.
-      track(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, { payment_intent_id: paymentIntent.id });
-      // Confirm payment server-side (send email, Discord, mark as paid)
-      if (orderId && paymentIntent.id) {
-        try {
-          await fetch("/api/confirm-payment", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              paymentIntentId: paymentIntent.id,
-              orderId,
-            }),
-          });
-        } catch (confirmErr) {
-          console.error("Failed to confirm payment:", confirmErr);
+    onStripeSubmit(method);
+    let finished = false;
+    try {
+      if (method === "alipay") {
+        track(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED);
+        const redirect = await stripe.confirmAlipayPayment(clientSecret, {
+          return_url: new URL(successPath, window.location.origin).href,
+        });
+        if (redirect.error) {
+          track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "confirm", error_code: redirect.error.code });
+          setError(redirect.error.message || t("errors.generic"));
+        } else {
+          finished = true;
         }
+        return;
+      }
+
+      track(ANALYTICS_EVENTS.PAYMENT_SUBMITTED);
+      const card = elements.getElement(CardNumberElement);
+      if (!card) {
+        track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "validation", error_code: "card_element_missing" });
+        setError(t("errors.cardMissing"));
+        return;
+      }
+
+      const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: { card },
+      });
+      if (stripeError) {
+        track(ANALYTICS_EVENTS.PAYMENT_FAILED, {
+          stage: "confirm", error_code: stripeError.code ?? null,
+          decline_code: stripeError.decline_code ?? null, error_type: stripeError.type ?? null,
+        });
+        setError(stripeError.message || t("errors.generic"));
+        return;
+      }
+
+      if (paymentIntent?.status !== "succeeded") {
+        track(ANALYTICS_EVENTS.PAYMENT_INCOMPLETE, { payment_intent_status: paymentIntent?.status ?? null });
+        setError(t("errors.generic"));
+        return;
+      }
+
+      finished = true;
+      track(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, { payment_intent_id: paymentIntent.id });
+      if (orderId) {
+        await fetch("/api/confirm-payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paymentIntentId: paymentIntent.id, orderId }),
+        }).catch((err) => console.error("Failed to confirm payment:", err));
       }
       onSuccess();
-      return;
+    } catch {
+      track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "confirm", error_code: "unexpected_error" });
+      setError(t("errors.generic"));
+    } finally {
+      if (!finished) finishPayment();
     }
-
-    // Neither an error nor a completed payment. Without this branch
-    // isProcessing stayed true forever and the customer was left staring at a
-    // spinner with no way back.
-    track(ANALYTICS_EVENTS.PAYMENT_INCOMPLETE, {
-      payment_intent_status: paymentIntent?.status ?? null,
-    });
-    setError(t("errors.generic"));
-    setIsProcessing(false);
-  };
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col h-full">
-      {/* Renders nothing on devices without a wallet. */}
-      {walletSlot && <div className="mb-4">{walletSlot}</div>}
-
-      {/* Card Form */}
-      <div className="fusion-payment-card rounded-2xl p-4 mb-4">
-        <div className="flex items-center gap-2 mb-4 font-semibold text-sm">
-          <Lock size={14} />
-          <span>{t("cardPayment")}</span>
-        </div>
-
-        {/* Card Number */}
-        <div className="mb-4">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label className="text-slate-600 text-sm">{t("cardNumber")}</label>
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <VisaLogo />
-              <MastercardLogo />
-              <AmexLogo />
+    <form id={formId} onSubmit={handleSubmit}>
+      {method === "card" && (
+        <div className="fusion-payment-card">
+          {/* Card Number */}
+          <div className="mb-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label className="text-slate-600 text-sm">{t("cardNumber")}</label>
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <VisaLogo />
+                <MastercardLogo />
+                <AmexLogo />
+              </div>
             </div>
-          </div>
-          <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
-            <CardNumberElement
-              options={cardElementOptions}
-              onReady={() =>
-                track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
-                  ms_to_ready:
-                    mountedAtRef.current > 0
-                      ? Math.round(performance.now() - mountedAtRef.current)
-                      : null,
-                })
-              }
-            />
-          </div>
-        </div>
-
-        {/* Expiry and CVC */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-slate-600 text-sm mb-2">{t("expiry")}</label>
             <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
-              <CardExpiryElement options={cardElementOptions} />
+              <CardNumberElement
+                options={cardElementOptions}
+                onReady={() =>
+                  track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
+                    ms_to_ready: Math.round(performance.now() - mountedAt),
+                  })
+                }
+              />
             </div>
           </div>
-          <div>
-            <label className="block text-slate-600 text-sm mb-2">{t("cvc")}</label>
-            <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
-              <CardCvcElement options={cardElementOptions} />
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Error Message */}
-      {error && (
-        <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 mb-4 text-red-400 text-sm">
-          {error}
+          {/* Expiry and CVC */}
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label className="block text-slate-600 text-sm mb-2">{t("expiry")}</label>
+              <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
+                <CardExpiryElement options={cardElementOptions} />
+              </div>
+            </div>
+            <div>
+              <label className="block text-slate-600 text-sm mb-2">{t("cvc")}</label>
+              <div className="bg-white border border-slate-300 rounded-xl px-4 py-3.5 focus-within:border-primary transition-colors">
+                <CardCvcElement options={cardElementOptions} />
+              </div>
+            </div>
+          </div>
         </div>
       )}
-
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={isProcessing || !stripe}
-        className="fusion-payment-submit w-full font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:cursor-not-allowed"
-      >
-        {isProcessing ? (
-          <>
-            <Loader2 size={20} className="animate-spin" />
-            {t("processing")}
-          </>
-        ) : (
-          <>
-            <Lock size={18} />
-            {t("payButton", { amount })}
-          </>
-        )}
-      </button>
-
-      {alipayAvailable && successPath && (
-        <button
-          type="button"
-          onClick={handleAlipay}
-          disabled={isProcessing || !stripe}
-          className="fusion-payment-alipay w-full mt-3 font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all disabled:cursor-not-allowed"
-        >
-          {t("payWithAlipay")}
-        </button>
-      )}
-
-      {/* The guarantee in words where the decision is made: "Guaranteed
-          Service" in the badges below said nothing concrete. */}
-      <p className="mt-4 flex items-start justify-center gap-2 text-sm text-slate-700 text-center">
-        <ShieldCheck size={16} className="text-green-500 shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{t("guarantee")}</span>
-      </p>
-
-      {/* Trust Badges */}
-      <div className="flex items-center justify-center gap-6 mt-4 text-xs text-slate-600">
-        <div className="flex items-center gap-1.5">
-          <CheckCircle2 size={14} className="text-green-500" />
-          <span>{t("badges.secure")}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Lock size={14} className="text-blue-700" />
-          <span>{t("badges.ssl")}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck size={14} className="text-green-500" />
-          <span>{t("badges.guaranteed")}</span>
-        </div>
-      </div>
+      {error && <p className="fusion-checkout-error" role="alert">{error}</p>}
     </form>
   );
 }
 
-export default function CustomPaymentModal({
-  isOpen,
-  onClose,
-  clientSecret,
-  amount,
-  productName,
-  photoPreview,
-  email,
-  orderId,
-  value,
-  valueUsd,
-  currency,
-  onSuccess,
-  alipayAvailable,
-  successPath,
-  walletSlot,
-}: CustomPaymentModalProps) {
+export default function CustomPaymentModal(props: CustomPaymentModalProps) {
+  const {
+    onClose, clientSecret, amount, productName, photoPreview, email, alipayAvailable,
+    paymentMethod, onMethodChange, onPayPal, preparing, setupError, onRetry, paypalError,
+    cardFallbackNotice, walletSlot,
+  } = props;
   const t = useTranslations("PaymentModal");
-  const modalRef = useRef<HTMLDivElement>(null);
+  const order = useTranslations("OrderForm");
+  const formId = useId();
+  const panel = useRef<HTMLDivElement>(null);
   const processingRef = useRef(false);
   const [processing, setProcessing] = useState(false);
-  const handleProcessingChange = useCallback((value: boolean) => {
-    processingRef.current = value;
-    setProcessing(value);
+  const [stripeReady, setStripeReady] = useState(false);
+  const [alipaySelected, setAlipaySelected] = useState(false);
+  const [paypalCallError, setPaypalCallError] = useState(false);
+  const method: PaymentMethod = paymentMethod === "paypal" ? "paypal" : alipayAvailable && alipaySelected ? "alipay" : "card";
+  const usingStripe = method !== "paypal";
+  const stripeFormReady = usingStripe && stripeReady && clientSecret !== null;
+  const retryStripe = usingStripe && !clientSecret && Boolean(setupError);
+  const unavailable = usingStripe ? !stripeFormReady && !retryStripe : preparing;
+
+  const beginPayment = useCallback(() => {
+    if (processingRef.current) return false;
+    processingRef.current = true;
+    setProcessing(true);
+    return true;
   }, []);
+
+  const finishPayment = useCallback(() => {
+    processingRef.current = false;
+    setProcessing(false);
+  }, []);
+
   const requestClose = useCallback(() => {
     if (!processingRef.current) onClose();
   }, [onClose]);
 
-  // Missing publishable key: the modal renders nothing at all, which would
-  // otherwise look to the customer like a dead button.
   useEffect(() => {
-    if (isOpen && !stripePromise) {
-      captureEvent(ANALYTICS_EVENTS.STRIPE_UNAVAILABLE, { order_id: orderId, value, value_usd: valueUsd, currency });
-    }
-  }, [isOpen, orderId, value, valueUsd, currency]);
+    let active = true;
+    stripePromise?.then((stripe) => {
+      if (active) setStripeReady(Boolean(stripe));
+    }).catch(() => {
+      // The checkout switches to PayPal when Stripe.js cannot load.
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel.current?.focus();
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    modalRef.current?.focus();
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
         requestClose();
         return;
       }
-      if (e.key !== "Tab" || !modalRef.current) return;
-
-      const focusable = modalRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
+      if (event.key !== "Tab" || !panel.current) return;
+      const items = Array.from(panel.current.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), [href], input:not(:disabled), iframe',
+      )).filter((item) => item.tabIndex >= 0 && item.getClientRects().length > 0);
+      const first = items[0];
+      const last = items.at(-1);
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
       }
-    };
+    }
 
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      previouslyFocused?.focus();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      else document.getElementById("resume-payment")?.focus({ preventScroll: true });
     };
-  }, [isOpen, requestClose]);
+  }, [requestClose]);
 
-  if (!isOpen || !stripePromise) return null;
+  async function startPayPal() {
+    if (preparing || !beginPayment()) return;
+    setPaypalCallError(false);
+    let redirected = false;
+    try {
+      redirected = await onPayPal();
+    } catch {
+      setPaypalCallError(true);
+    } finally {
+      if (!redirected) finishPayment();
+    }
+  }
+
+  function select(next: PaymentMethod) {
+    if (processingRef.current) return;
+    setAlipaySelected(next === "alipay");
+    setPaypalCallError(false);
+    onMethodChange(next === "paypal" ? "paypal" : "card");
+  }
+
+  const stripeFields = stripeFormReady && stripePromise && clientSecret ? (
+    <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret }}>
+      <PaymentForm {...props} clientSecret={clientSecret} formId={formId} method={method}
+        beginPayment={beginPayment} finishPayment={finishPayment} />
+    </Elements>
+  ) : null;
 
   return (
-    <div
-      className="fusion-payment-overlay"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) requestClose();
-      }}
-    >
-      {/* Modal */}
-      <div
-        ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("title")}
-        tabIndex={-1}
-        className="fusion-payment-dialog outline-none"
-      >
+    <div className="fusion-payment-overlay" onClick={(event) => {
+      if (event.target === event.currentTarget) requestClose();
+    }}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={t("title")} tabIndex={-1} className="fusion-payment-dialog outline-none">
         <header className="fusion-payment-header">
           <div>
             <p><Lock size={14} aria-hidden="true" />{t("securePayment")}</p>
@@ -482,46 +376,72 @@ export default function CustomPaymentModal({
             <X size={20} aria-hidden="true" />
           </button>
         </header>
-        <div className="fusion-payment-recap">
-          <Image src={photoPreview || "/fusion/hero-team.webp"} width={55} height={55} alt="" unoptimized />
-          <div><strong>{productName}</strong><span>{email}</span></div>
-          <b>{amount}</b>
+        <div className="fusion-checkout-body">
+          <div className="fusion-payment-recap">
+            <Image src={photoPreview || "/fusion/hero-team.webp"} width={55} height={55} alt="" unoptimized />
+            <div><strong>{productName}</strong><span>{email}</span></div>
+            <b>{amount}</b>
+          </div>
+          <div className="fusion-payment-fields">
+            {method === "card" && stripeFormReady && walletSlot?.({ beginPayment, finishPayment })}
+            <fieldset className="fusion-checkout-methods" disabled={processing}>
+              <legend className="sr-only">{order("payment.label")}</legend>
+              <label className="fusion-checkout-option">
+                <input type="radio" name={formId} checked={method === "card"} onChange={() => select("card")} />
+                <CreditCard size={19} aria-hidden="true" /><span>{order("payment.card.title")}</span>
+              </label>
+              {method === "card" && (
+                <div className="fusion-checkout-method-body">
+                  {stripeFields ?? (
+                    <p className={setupError ? "fusion-checkout-error" : "fusion-checkout-status"} role={setupError ? "alert" : "status"}>
+                      {setupError || order("payment.preparing")}
+                    </p>
+                  )}
+                </div>
+              )}
+              <label className="fusion-checkout-option">
+                <input type="radio" name={formId} checked={method === "paypal"} onChange={() => select("paypal")} />
+                <span className="fusion-checkout-paypal">PayPal</span>
+              </label>
+              {method === "paypal" && (
+                <div className="fusion-checkout-method-body fusion-checkout-status">
+                  <p>{t("paypalRedirect")}</p>
+                  {cardFallbackNotice && <p role="status">{order("payment.cardUnavailable")}</p>}
+                  {(paypalError || paypalCallError) && <p className="fusion-checkout-error" role="alert">{paypalError || t("errors.generic")}</p>}
+                </div>
+              )}
+              {alipayAvailable && clientSecret && (
+                <label className="fusion-checkout-option">
+                  <input type="radio" name={formId} checked={method === "alipay"} onChange={() => select("alipay")} />
+                  <span>Alipay</span>
+                </label>
+              )}
+              {method === "alipay" && stripeFields && (
+                <div className="fusion-checkout-method-body">{stripeFields}</div>
+              )}
+            </fieldset>
+          </div>
         </div>
-
-        <div className="fusion-payment-fields">
-        <Elements
-          stripe={stripePromise}
-          options={{
-            clientSecret,
-            appearance: {
-              theme: "stripe",
-              variables: {
-                colorPrimary: "#075dbb",
-                colorBackground: "#ffffff",
-                colorText: "#142d45",
-                colorDanger: "#9d2727",
-                fontFamily: "system-ui, -apple-system, sans-serif",
-                borderRadius: "12px",
-              },
-            },
-          }}
-        >
-          <PaymentForm
-            clientSecret={clientSecret}
-            amount={amount}
-            orderId={orderId}
-            value={value}
-            valueUsd={valueUsd}
-            currency={currency}
-            onSuccess={onSuccess}
-            onClose={onClose}
-            onProcessingChange={handleProcessingChange}
-            alipayAvailable={alipayAvailable}
-            successPath={successPath}
-            walletSlot={walletSlot}
-          />
-        </Elements>
-        </div>
+        <footer className="fusion-checkout-footer">
+          <button
+            className="fusion-payment-submit"
+            type={stripeFormReady ? "submit" : "button"}
+            form={stripeFormReady ? formId : undefined}
+            onClick={!usingStripe ? startPayPal : retryStripe ? onRetry : undefined}
+            disabled={processing || unavailable}
+          >
+            {processing || unavailable ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> :
+              method === "card" ? <Lock size={17} aria-hidden="true" /> : <ExternalLink size={17} aria-hidden="true" />}
+            {processing ? t("processing") : unavailable ? order("payment.preparing") : retryStripe ? order("payment.retry")
+              : method === "paypal" ? order("submit.paypal") : method === "alipay" ? t("payWithAlipay") : t("payButton", { amount })}
+          </button>
+          <p className="fusion-checkout-terms">
+            {order("terms.implicitPrefix")}{" "}
+            <Link href="/terms">{order("terms.terms")}</Link>{" "}
+            {order("terms.and")}{" "}
+            <Link href="/refund">{order("terms.refund")}</Link>
+          </p>
+        </footer>
       </div>
     </div>
   );

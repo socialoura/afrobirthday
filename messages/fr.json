@@ -560,6 +560,7 @@
     }
   },
   "PaymentModal": {
+    "paypalRedirect": "Vous serez redirigé vers PayPal pour confirmer votre paiement.",
     "title": "Finalisez votre paiement",
     "close": "Fermer",
     "securePayment": "Paiement sécurisé",

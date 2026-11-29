@@ -549,6 +549,7 @@
     }
   },
   "PaymentModal": {
+    "paypalRedirect": "Вы перейдёте в PayPal, чтобы подтвердить оплату.",
     "title": "Завершите оплату",
     "close": "Закрыть",
     "securePayment": "Безопасная оплата",
