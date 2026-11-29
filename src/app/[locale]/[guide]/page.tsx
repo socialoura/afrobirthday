@@ -15,8 +15,8 @@ import "../../fusion-guides.css";
 
 type Props = { params: Promise<{ locale: string; guide: string }> };
 
-export function generateStaticParams({ params }: { params: { locale: string } }) {
-  return params.locale === "fr" ? fusionGuideSlugs.map((guide) => ({ guide })) : [];
+export function generateStaticParams() {
+  return fusionGuideSlugs.map((guide) => ({ locale: "fr", guide }));
 }
 
 async function getGuide(params: Props["params"]) {
