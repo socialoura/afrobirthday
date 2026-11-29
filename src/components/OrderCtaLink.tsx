@@ -21,12 +21,14 @@ export default function OrderCtaLink({
   children,
   onNavigate,
   location,
+  id,
 }: {
   className: string;
   children: ReactNode;
   onNavigate?: () => void;
   /** Where the button sits, for the order_cta_clicked event. */
   location: string;
+  id?: string;
 }) {
   const pathname = usePathname();
   const handleClick = () => {
@@ -36,14 +38,14 @@ export default function OrderCtaLink({
 
   if (pathname === "/") {
     return (
-      <a href="#order" className={className} onClick={handleClick}>
+      <a id={id} href="#order" className={className} onClick={handleClick}>
         {children}
       </a>
     );
   }
 
   return (
-    <Link href="/#order" className={className} onClick={handleClick}>
+    <Link id={id} href="/#order" className={className} onClick={handleClick}>
       {children}
     </Link>
   );

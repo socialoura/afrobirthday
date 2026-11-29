@@ -10,7 +10,9 @@
       "openMenu": "Menu openen",
       "closeMenu": "Menu sluiten",
       "home": "AfroBirthday home"
-    }
+    },
+    "homeExamples": "Voorbeelden",
+    "homeOrder": "Bestellen"
   },
   "Hero": {
     "badge": "Vertrouwd door 500+ tevreden klanten",
@@ -42,7 +44,11 @@
     "soundOff": "Geluid uitzetten",
     "scrollHint": "Scroll om te bestellen",
     "tapForSound": "Tik op de video voor geluid",
-    "miniVideo": "Bekijk een voorbeeldvideo"
+    "miniVideo": "Bekijk een voorbeeldvideo",
+    "referenceSubtitle": "Jouw foto, jouw boodschap en echte Afrikaanse dansers. Geef een verrassingsvideo die speciaal voor hen wordt gemaakt.",
+    "expressOption": "Spoedlevering",
+    "paymentOptions": "Kaart of PayPal",
+    "playPreview": "Bekijk een fragment"
   },
   "Footer": {
     "brand": "We brengen authentieke Afrikaanse vreugde naar verjaardagen wereldwijd. Elke video is met liefde gemaakt.",
@@ -112,7 +118,8 @@
     },
     "aria": {
       "playHero": "Video afspelen",
-      "play": "{title} afspelen"
+      "play": "{title} afspelen",
+      "close": "Video sluiten"
     },
     "videos": {
       "0": {
@@ -131,7 +138,9 @@
         "title": "Bedrijfsfeest",
         "views": "723k weergaven"
       }
-    }
+    },
+    "referenceSubtitle": "Vier verrassingen van het AfroBirthday-team.",
+    "personalization": "Hun naam en boodschap in de video"
   },
   "Testimonials": {
     "title": "Nog meer liefde van onze klanten",
@@ -342,7 +351,9 @@
       "total": "Totaal",
       "chargedUsd": "Afgerond in USD bij betaling",
       "estimate": "Prijzen zijn schattingen in je lokale valuta.",
-      "discount": "Korting ({code})"
+      "discount": "Korting ({code})",
+      "personalizedGift": "Jouw foto en boodschap in een video om cadeau te geven.",
+      "standardDelivery": "Standaardlevering"
     },
     "terms": {
       "prefix": "Ik ga akkoord met de",
@@ -1008,5 +1019,36 @@
       "title": "Maak de verjaardag onvergetelijk",
       "text": "Twee minuten om te bestellen, een herinnering voor het leven."
     }
+  },
+  "FusionReactions": {
+    "intro": "Video’s gemaakt voor onze klanten",
+    "birthdays": "Verjaardagen",
+    "sixty": "60 jaar",
+    "company": "Bedrijfsfeesten",
+    "track": "AfroBirthday-klantvideo’s",
+    "previous": "Vorige video’s",
+    "next": "Volgende video’s"
+  },
+  "FusionOccasions": {
+    "title": "Persoonlijke video’s voor bijzondere momenten.",
+    "subtitle": "Kies een gelegenheid om <strong>je videocadeau te maken</strong>.",
+    "more": "Meer gelegenheden",
+    "less": "Minder gelegenheden",
+    "start": "Begin nu",
+    "birthday": "Verjaardag",
+    "retirement": "Pensioen",
+    "anniversary": "Huwelijksverjaardag",
+    "wedding": "Bruiloft",
+    "graduation": "Afstuderen",
+    "baby": "Babyshower",
+    "teachers": "Bedankt, leraren",
+    "congratulations": "Gefeliciteerd",
+    "recognition": "Waardering",
+    "thankyou": "Dank je",
+    "getwell": "Beterschap",
+    "memorial": "Herdenking",
+    "mothers": "Moederdag",
+    "fathers": "Vaderdag",
+    "farewell": "Afscheid collega"
   }
 }

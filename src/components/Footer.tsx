@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { Mail, Instagram, Heart, ArrowUpRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import OrderCtaLink from "@/components/OrderCtaLink";
 import CookieSettingsButton from "@/components/CookieSettingsButton";
+import LocaleSwitcher from "@/components/LocaleSwitcher";
 
 const navHrefs = [
   { href: "/personalized-birthday-video", key: "ProductPage.breadcrumb" },
@@ -41,6 +42,7 @@ export default async function Footer() {
   const tNav = await getTranslations("Header.nav");
   const tHeaderA11y = await getTranslations("Header.a11y");
   const tProduct = await getTranslations("ProductPage");
+  const locale = await getLocale();
 
   const navLabel = (key: (typeof navHrefs)[number]["key"]) => {
     if (key === "ProductPage.breadcrumb") return tProduct("breadcrumb");
@@ -57,7 +59,7 @@ export default async function Footer() {
   };
 
   return (
-    <footer className="relative bg-dark border-t border-white/5">
+    <footer data-fusion-footer className="relative bg-dark border-t border-white/5">
       <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent pointer-events-none" />
 
       <div className="section-container relative py-10 md:py-16 px-4">
@@ -112,6 +114,9 @@ export default async function Footer() {
                   </Link>
                 </li>
               ))}
+              {locale === "fr" && (
+                <li><a href="/fr#fusion-guides" className="text-white/70 hover:text-white text-xs md:text-sm flex items-center py-2.5 min-h-[44px]">Guides et tarifs</a></li>
+              )}
             </ul>
           </div>
 
@@ -151,7 +156,8 @@ export default async function Footer() {
               support@afrobirthday.com
             </a>
 
-            <div className="glass-card p-4 mt-3 md:mt-4">
+            <div className="fusion-footer-language mt-3"><LocaleSwitcher /></div>
+            <div data-fusion-footer-cta className="glass-card p-4 mt-3 md:mt-4">
               <p className="text-white/80 text-xs md:text-sm mb-3">
                 {tFooter("ctaLine")}
               </p>

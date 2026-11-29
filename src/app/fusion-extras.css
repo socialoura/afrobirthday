@@ -1,0 +1,89 @@
+.fusion-reactions {
+  padding: 22px 0 clamp(26px, 4vw, 62px);
+  --reel-width: clamp(174px, 17vw, 248px);
+  --reel-gap: clamp(15px, 1.45vw, 36px);
+}
+.fusion-reactions-intro { text-align: center; padding-inline: 16px; }
+.fusion-reactions-intro h2 { margin-bottom: 11px; color: var(--fusion-muted); font-size: 16px; }
+.fusion-reaction-shortcuts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.fusion-reaction-shortcuts button { min-height: 36px; border-radius: 999px; padding: 5px 14px; background: #dfe6ef; color: var(--fusion-ink); }
+.fusion-reaction-shortcuts button:hover { background: #d1dfef; }
+.fusion-reaction-art {
+  position: relative;
+  height: clamp(76px, 7.3vw, 180px);
+  margin-top: clamp(12px, 2.1vw, 35px);
+  pointer-events: none;
+}
+.fusion-reaction-art img { position: absolute; bottom: 4px; width: auto; object-fit: contain; }
+.fusion-reaction-art .fusion-reaction-arrow { inset-inline-start: clamp(24px, 18vw, 450px); height: clamp(52px, 4.15vw, 101px); bottom: 15%; }
+.fusion-reaction-art .fusion-reaction-confetti { inset-inline-start: 50%; transform: translateX(-50%); width: clamp(270px, 27vw, 684px); height: 80%; }
+[dir="rtl"] .fusion-reaction-art .fusion-reaction-confetti { transform: translateX(50%); }
+.fusion-reaction-strip { position: relative; }
+.fusion-reaction-track {
+  display: flex;
+  justify-content: safe center;
+  gap: var(--reel-gap);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 4px 4px 6px;
+}
+.fusion-reaction-track::-webkit-scrollbar { display: none; }
+.fusion-reaction-card { position: relative; flex: 0 0 var(--reel-width); aspect-ratio: 9 / 16; border-radius: clamp(16px, 1vw, 25px); overflow: hidden; scroll-snap-align: start; background: #102942; text-align: start; }
+.fusion-reaction-card img { object-fit: cover; }
+.fusion-reaction-play {
+  position: absolute;
+  z-index: 1;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(53px, 3.5vw, 88px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 4px 16px #10294225;
+}
+.fusion-reaction-play::before { content: ""; width: 40%; height: 50%; margin-inline-start: 10%; background: #0064c8; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.fusion-reaction-scroll { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); border-radius: 50%; background: white; box-shadow: 0 2px 12px #10294233; color: var(--fusion-blue); width: 44px; height: 44px; display: grid; place-items: center; opacity: 0; }
+.fusion-reaction-strip:hover .fusion-reaction-scroll, .fusion-reaction-strip:focus-within .fusion-reaction-scroll { opacity: 1; }
+.fusion-reaction-prev { inset-inline-start: 11px; }
+.fusion-reaction-next { inset-inline-end: 11px; }
+[dir="rtl"] .fusion-reaction-scroll svg { transform: scaleX(-1); }
+@media (min-width: 761px) { .fusion-reaction-scroll { display: none; } }
+
+.fusion-home .fusion-occasions { width: min(100%, 1312px); margin-inline: auto; padding: clamp(35px, 5vw, 70px) clamp(17px, 3.5vw, 46px); }
+.fusion-occasions-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: center; margin-bottom: clamp(24px, 3.2vw, 48px); }
+.fusion-occasions-header h2 { grid-column: 1 / -1; font-family: "Fusion Poppins", var(--font-display), sans-serif; font-size: clamp(1.85rem, 4.05vw, 3.45rem); font-weight: 800; line-height: 1.17; letter-spacing: -.043em; max-width: 25ch; }
+.fusion-occasions-header p { font-size: clamp(16px, 1.55vw, 22px); color: var(--fusion-muted); }
+.fusion-home .fusion-occasions-header .btn-secondary { white-space: nowrap; border-color: #b4d5ff; }
+.fusion-occasion-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.26vw, 20px); }
+.fusion-occasion-grid + .fusion-occasion-grid:not([hidden]) { margin-top: clamp(12px, 1.26vw, 20px); }
+.fusion-occasion-grid[hidden] { display: none; }
+.fusion-occasion-card { display: grid; grid-template-rows: minmax(67px, 1fr) auto auto; justify-items: center; align-items: end; min-width: 0; min-height: 194px; gap: 8px; text-align: center; border-radius: 16px; border: 1px solid #8ebeff; padding: 12px 9px 15px; }
+.fusion-occasion-card img { align-self: center; width: min(100%, 122px); height: min(100%, 88px); object-fit: contain; }
+.fusion-occasion-card h3 { display: grid; align-content: end; min-height: 2.36em; font-family: "Fusion Poppins", var(--font-display), sans-serif; font-size: clamp(.92rem, 1.25vw, 1.15rem); font-weight: 800; line-height: 1.18; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.fusion-home .fusion-occasions .fusion-occasion-card .btn-primary { padding: 6px 10px; min-height: 33px; font-size: clamp(.74rem, 1.02vw, .875rem); line-height: 1.08; white-space: nowrap; }
+
+
+@media (max-width: 1040px) { .fusion-occasion-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .fusion-occasion-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fusion-occasions-header { grid-template-columns: 1fr; }
+  .fusion-occasions-header button { justify-self: start; }
+  .fusion-reaction-art .fusion-reaction-arrow { inset-inline-start: 22px; }
+  .fusion-reaction-art .fusion-reaction-confetti { inset-inline-start: 67%; width: min(34vw, 220px); }
+}
+@media (max-width: 510px) {
+  .fusion-occasion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fusion-occasion-card { min-height: 172px; padding-block: 9px 12px; }
+  .fusion-reaction-track { padding-inline: 14px; }
+  .fusion-reaction-art .fusion-reaction-confetti { display: none; }
+  .fusion-reaction-scroll { display: none; }
+}
+@media (max-width: 350px) {
+  .fusion-home .fusion-occasions .fusion-occasion-card .btn-primary { max-width: 100%; padding: 4px 5px; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .fusion-reaction-track { scroll-behavior: auto; } }

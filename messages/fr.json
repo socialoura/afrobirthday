@@ -10,12 +10,14 @@
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu",
       "home": "Accueil AfroBirthday"
-    }
+    },
+    "homeExamples": "Exemples",
+    "homeOrder": "Commander"
   },
   "Hero": {
     "badge": "Plus de 500 anniversaires inoubliables",
-    "title1": "Le cadeau d'anniversaire",
-    "title2": "qu'on n'oublie jamais",
+    "title1": "Le cadeau d’anniversaire",
+    "title2": "qu’on n’oublie jamais",
     "subtitle1": "Des messages vidéo personnalisés par de vrais danseurs africains.",
     "subtitle2": "Énergie authentique, joie pure — livré en 24–48 h (12–24 h en Express).",
     "localCurrencyNote": "Affiché et facturé dans votre devise locale",
@@ -25,7 +27,7 @@
     "liveTag": "Vraie vidéo",
     "videoCaption": "Réaction client · 1,2M vues",
     "trust": {
-      "delivery": "Livraison 24-48h",
+      "delivery": "Livraison 24–48 h",
       "guarantee": "Satisfait ou remboursé",
       "rating": "4,9/5",
       "payment": "Paiement sécurisé"
@@ -42,7 +44,11 @@
     "soundOff": "Couper le son",
     "scrollHint": "Défiler pour commander",
     "tapForSound": "Touchez la vidéo pour le son",
-    "miniVideo": "Voir une vidéo d'exemple"
+    "miniVideo": "Voir une vidéo d'exemple",
+    "referenceSubtitle": "Votre photo, votre message et de vrais danseurs africains. Offrez une vidéo surprise faite spécialement pour eux.",
+    "expressOption": "Option Express",
+    "paymentOptions": "Carte ou PayPal",
+    "playPreview": "Regarder un extrait"
   },
   "Footer": {
     "brand": "Nous répandons la joie africaine authentique pour des anniversaires partout dans le monde. Chaque vidéo est faite avec amour.",
@@ -77,7 +83,7 @@
       },
       "celebrate": {
         "title": "Célébrez",
-        "description": "Recevez votre vidéo sous 24 à 48 h. Partagez-la et regardez son visage s'illuminer de joie !"
+        "description": "Recevez votre vidéo sous 24–48 h. Partagez-la et regardez son visage s'illuminer de joie !"
       }
     },
     "cta": "Commencer maintenant",
@@ -112,7 +118,8 @@
     },
     "aria": {
       "playHero": "Lire la vidéo",
-      "play": "Lire {title}"
+      "play": "Lire {title}",
+      "close": "Fermer la vidéo"
     },
     "videos": {
       "0": {
@@ -131,7 +138,9 @@
         "title": "Célébration d'entreprise",
         "views": "723 k vues"
       }
-    }
+    },
+    "referenceSubtitle": "Quatre surprises réalisées par l’équipe AfroBirthday.",
+    "personalization": "Leur prénom et leur message dans la vidéo"
   },
   "Testimonials": {
     "title": "Encore plus d'amour de nos clients",
@@ -351,7 +360,9 @@
       "discount": "Réduction ({code})",
       "total": "Total",
       "chargedUsd": "Facturé en USD au paiement",
-      "estimate": "Les prix sont des estimations dans votre devise locale."
+      "estimate": "Les prix sont des estimations dans votre devise locale.",
+      "personalizedGift": "Votre photo et votre message, dans une vidéo prête à offrir.",
+      "standardDelivery": "Livraison standard"
     },
     "terms": {
       "prefix": "J'accepte les",
@@ -594,7 +605,10 @@
     "retry": "Réessayer",
     "retryWithCard": "Réessayer avec une autre carte",
     "globalError": "Impossible de charger le formulaire de paiement. Réessaie.",
-    "guarantee": "Satisfait ou remboursé 7 jours : pas content, on refait la vidéo ou on rembourse."
+    "guarantee": "Satisfait ou remboursé 7 jours : pas content, on refait la vidéo ou on rembourse.",
+    "wallets": "Paiement express",
+    "cardPayment": "Payer par carte",
+    "preview": "Aperçu local du paiement. Le formulaire bancaire est désactivé."
   },
   "Chat": {
     "open": "Ouvrir le chat",
@@ -1008,5 +1022,60 @@
       "title": "Rendez son anniversaire inoubliable",
       "text": "Deux minutes pour commander, un souvenir pour la vie."
     }
+  },
+  "FusionSupport": {
+    "back": "Retour",
+    "support": "Service client",
+    "greeting": "Bonjour !",
+    "help": "Comment pouvons-nous vous aider ?",
+    "start": "Démarrer une conversation",
+    "replyByEmail": "Nous vous répondrons par e-mail",
+    "topics": "Questions fréquentes",
+    "order": "Suivre ma commande",
+    "change": "Modifier ma commande",
+    "delivery": "Livraison et délais",
+    "gift": "Préparer un cadeau",
+    "emailTitle": "Quelle est votre adresse e-mail ?",
+    "emailHelp": "Nous l’utiliserons pour vous répondre.",
+    "emailLabel": "Votre adresse e-mail",
+    "continue": "Continuer",
+    "welcomeMessage": "Bonjour ! Dites-nous comment nous pouvons vous aider. Si votre question concerne une commande, indiquez sa référence si vous l’avez.",
+    "sending": "Envoi en cours…",
+    "failed": "Le message n’a pas pu être envoyé. Vous pouvez réessayer.",
+    "message": "Écrivez votre message…",
+    "send": "Envoyer",
+    "sent": "Votre message a bien été transmis. Nous vous répondrons par e-mail.",
+    "previewSent": "Message enregistré dans l’aperçu local. Aucun e-mail n’a été envoyé."
+  },
+  "FusionReactions": {
+    "intro": "Des vidéos réalisées pour nos clients",
+    "birthdays": "Anniversaires",
+    "sixty": "60 ans",
+    "company": "Fête d’entreprise",
+    "track": "Vidéos de clients AfroBirthday",
+    "previous": "Vidéos précédentes",
+    "next": "Vidéos suivantes"
+  },
+  "FusionOccasions": {
+    "title": "Votre vidéo personnalisée pour les grandes occasions.",
+    "subtitle": "Choisissez une occasion pour <strong>commencer votre cadeau vidéo</strong>.",
+    "more": "Plus d’occasions",
+    "less": "Voir moins d’occasions",
+    "start": "Commencer maintenant",
+    "birthday": "Anniversaire",
+    "retirement": "Retraite",
+    "anniversary": "Anniversaire de mariage",
+    "wedding": "Mariage",
+    "graduation": "Diplôme",
+    "baby": "Baby Shower",
+    "teachers": "Merci aux enseignants",
+    "congratulations": "Félicitations",
+    "recognition": "Reconnaissance",
+    "thankyou": "Merci",
+    "getwell": "Rétablissement",
+    "memorial": "Mémorial",
+    "mothers": "Fête des Mères",
+    "fathers": "Fête des Pères",
+    "farewell": "Départ d’un collègue"
   }
 }

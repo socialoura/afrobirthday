@@ -1,0 +1,23 @@
+.fusion-payment-overlay { position:fixed; z-index:100; inset:0; display:grid; place-items:center; padding:16px; background:#1029428c; }
+.fusion-payment-dialog { width:min(100%,508px); max-height:min(820px,calc(100dvh - 32px)); overflow:auto; overscroll-behavior:contain; border:1px solid #dce7f1; border-radius:23px; background:#fff; color:#142d45; box-shadow:0 23px 78px #10294255; }
+.fusion-payment-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:23px 24px 15px; }
+.fusion-payment-header p { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#075dbb; margin-bottom:5px; }
+.fusion-payment-header h2 { color:inherit; font-size:clamp(23px,5vw,30px); font-weight:800; letter-spacing:-.035em; line-height:1.15; }
+.fusion-payment-header button { display:grid; place-items:center; flex:none; width:37px; height:37px; border-radius:50%; background:#edf4fa; cursor:pointer; }
+.fusion-payment-header button:hover { background:#e0ebf5; }
+.fusion-payment-recap { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; margin:0 24px; padding:10px; background:#f2f7fc; border:1px solid #e1eaf3; border-radius:13px; }
+.fusion-payment-recap img { width:55px; height:55px; border-radius:8px; object-fit:cover; }
+.fusion-payment-recap strong,.fusion-payment-recap span { display:block; overflow-wrap:anywhere; }
+.fusion-payment-recap strong { font-size:15px; line-height:1.2; }
+.fusion-payment-recap span { margin-top:4px; color:#53697e; font-size:13px; }
+.fusion-payment-recap b { font-size:19px; padding-right:4px; white-space:nowrap; }
+.fusion-payment-fields { padding:18px 24px 22px; }
+@media(max-width:450px) {
+  .fusion-payment-recap { margin-inline:16px; gap:9px; }
+}
+.fusion-payment-card { background:#f8fbfe; border:1px solid #e1eaf3; }
+.fusion-payment-dialog .fusion-payment-submit { background:#075dbb; color:#fff; }
+.fusion-payment-dialog .fusion-payment-submit:not(:disabled):hover { background:#064e9b; }
+@media(max-width:450px) {
+  .fusion-payment-header,.fusion-payment-fields { padding-inline:16px; }
+}

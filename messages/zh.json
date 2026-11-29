@@ -10,7 +10,9 @@
       "openMenu": "打开菜单",
       "closeMenu": "关闭菜单",
       "home": "AfroBirthday 首页"
-    }
+    },
+    "homeExamples": "示例",
+    "homeOrder": "下单"
   },
   "Hero": {
     "badge": "已为 500+ 位寿星送上难忘惊喜",
@@ -42,7 +44,11 @@
     "soundOff": "关闭声音",
     "scrollHint": "向下滑动下单",
     "tapForSound": "点击视频开启声音",
-    "miniVideo": "观看示例视频"
+    "miniVideo": "观看示例视频",
+    "referenceSubtitle": "你的照片、你的祝福，加上真正的非洲舞者。送上一段为对方量身定制的惊喜视频。",
+    "expressOption": "加急交付",
+    "paymentOptions": "银行卡或 PayPal",
+    "playPreview": "观看片段"
   },
   "Footer": {
     "brand": "把真实的非洲喜悦带到世界各地的生日。每个视频都用心制作。",
@@ -112,7 +118,8 @@
     },
     "aria": {
       "playHero": "播放视频",
-      "play": "播放 {title}"
+      "play": "播放 {title}",
+      "close": "关闭视频"
     },
     "videos": {
       "0": {
@@ -131,7 +138,9 @@
         "title": "公司庆祝视频",
         "views": "72.3 万次观看"
       }
-    }
+    },
+    "referenceSubtitle": "AfroBirthday 团队制作的四份惊喜。",
+    "personalization": "在视频中看到他们的名字和祝福"
   },
   "Testimonials": {
     "title": "更多来自客户的好评",
@@ -342,7 +351,9 @@
       "total": "合计",
       "chargedUsd": "结账时以 USD 扣款",
       "estimate": "价格为本地货币估算值。",
-      "discount": "折扣 ({code})"
+      "discount": "折扣 ({code})",
+      "personalizedGift": "把你的照片和祝福做成一份可以送出的定制视频。",
+      "standardDelivery": "标准配送"
     },
     "terms": {
       "prefix": "我已阅读并同意",
@@ -1008,5 +1019,36 @@
       "title": "让 TA 的生日难以忘怀",
       "text": "两分钟下单，一生的回忆。"
     }
+  },
+  "FusionReactions": {
+    "intro": "我们为客户制作的视频",
+    "birthdays": "生日",
+    "sixty": "60 岁生日",
+    "company": "企业庆祝",
+    "track": "AfroBirthday 客户视频",
+    "previous": "上一组视频",
+    "next": "下一组视频"
+  },
+  "FusionOccasions": {
+    "title": "为重要时刻定制专属视频。",
+    "subtitle": "选择一个场合，<strong>开始制作视频礼物</strong>。",
+    "more": "更多场合",
+    "less": "收起场合",
+    "start": "马上开始",
+    "birthday": "生日",
+    "retirement": "退休",
+    "anniversary": "结婚纪念日",
+    "wedding": "婚礼",
+    "graduation": "毕业",
+    "baby": "宝宝派对",
+    "teachers": "教师致谢",
+    "congratulations": "祝贺",
+    "recognition": "表彰",
+    "thankyou": "感谢",
+    "getwell": "早日康复",
+    "memorial": "纪念",
+    "mothers": "母亲节",
+    "fathers": "父亲节",
+    "farewell": "同事欢送"
   }
 }

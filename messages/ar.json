@@ -10,7 +10,9 @@
       "openMenu": "فتح القائمة",
       "closeMenu": "إغلاق القائمة",
       "home": "الصفحة الرئيسية لـ AfroBirthday"
-    }
+    },
+    "homeExamples": "أمثلة",
+    "homeOrder": "اطلب"
   },
   "Hero": {
     "badge": "أكثر من 500 عيد ميلاد لا يُنسى",
@@ -42,7 +44,11 @@
     "soundOff": "كتم الصوت",
     "scrollHint": "مرر للأسفل للطلب",
     "tapForSound": "المس الفيديو لتشغيل الصوت",
-    "miniVideo": "شاهد فيديو توضيحيًا"
+    "miniVideo": "شاهد فيديو توضيحيًا",
+    "referenceSubtitle": "صورتك ورسالتك مع راقصين أفارقة حقيقيين. أهده فيديو مفاجئًا صُمّم خصيصًا له.",
+    "expressOption": "توصيل سريع",
+    "paymentOptions": "بطاقة أو PayPal",
+    "playPreview": "شاهد مقطعًا"
   },
   "Footer": {
     "brand": "ننشر الفرح الأفريقي الأصيل في أعياد الميلاد حول العالم. كل فيديو مصنوع بحب.",
@@ -112,7 +118,8 @@
     },
     "aria": {
       "playHero": "تشغيل الفيديو",
-      "play": "تشغيل {title}"
+      "play": "تشغيل {title}",
+      "close": "إغلاق الفيديو"
     },
     "videos": {
       "0": {
@@ -131,7 +138,9 @@
         "title": "احتفال شركة",
         "views": "723 ألف مشاهدة"
       }
-    }
+    },
+    "referenceSubtitle": "أربع مفاجآت من فريق AfroBirthday.",
+    "personalization": "شاهد الاسم والرسالة في الفيديو"
   },
   "Testimonials": {
     "title": "المزيد من الحب من عملائنا",
@@ -342,7 +351,9 @@
       "total": "الإجمالي",
       "chargedUsd": "يتم الخصم بالدولار الأمريكي",
       "estimate": "السعر تقديري بعملتك المحلية.",
-      "discount": "خصم ({code})"
+      "discount": "خصم ({code})",
+      "personalizedGift": "صورتك ورسالتك في فيديو جاهز للإهداء.",
+      "standardDelivery": "التوصيل العادي"
     },
     "terms": {
       "prefix": "أوافق على",
@@ -1008,5 +1019,36 @@
       "title": "اجعل عيد ميلاده لا يُنسى",
       "text": "دقيقتان للطلب، وذكرى تدوم مدى الحياة."
     }
+  },
+  "FusionReactions": {
+    "intro": "فيديوهات صنعناها لعملائنا",
+    "birthdays": "أعياد الميلاد",
+    "sixty": "عيد ميلاد الستين",
+    "company": "احتفالات الشركات",
+    "track": "فيديوهات عملاء AfroBirthday",
+    "previous": "الفيديوهات السابقة",
+    "next": "الفيديوهات التالية"
+  },
+  "FusionOccasions": {
+    "title": "فيديوهات مخصصة للمناسبات المميزة.",
+    "subtitle": "اختر مناسبة <strong>لتبدأ هديتك المصورة</strong>.",
+    "more": "المزيد من المناسبات",
+    "less": "مناسبات أقل",
+    "start": "ابدأ الآن",
+    "birthday": "عيد ميلاد",
+    "retirement": "التقاعد",
+    "anniversary": "ذكرى زواج",
+    "wedding": "الزفاف",
+    "graduation": "التخرج",
+    "baby": "حفلة للمولود",
+    "teachers": "شكر المعلمين",
+    "congratulations": "تهانينا",
+    "recognition": "التقدير",
+    "thankyou": "شكرًا",
+    "getwell": "نتمنى الشفاء",
+    "memorial": "إحياء الذكرى",
+    "mothers": "عيد الأم",
+    "fathers": "عيد الأب",
+    "farewell": "وداع زميل"
   }
 }

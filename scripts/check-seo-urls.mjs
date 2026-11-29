@@ -14,6 +14,19 @@ import { allIndexableUrls } from "../src/lib/seoUrls.ts";
 const urls = allIndexableUrls();
 console.log(`${urls.length} URL declarees\n`);
 
+// CI validates unpublished manifests. The default local invocation checks live URLs.
+if (process.env.GITHUB_ACTIONS === "true" || process.argv.includes("--manifest-only")) {
+  const invalid = urls.filter((url) => {
+    const parsed = new URL(url);
+    return parsed.protocol !== "https:" || parsed.search || parsed.hash || parsed.pathname === "/";
+  });
+  if (invalid.length || new Set(urls).size !== urls.length) {
+    console.error("Le manifeste contient des URL invalides ou en double.", invalid);
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
 let ok = 0;
 const bad = [];
 

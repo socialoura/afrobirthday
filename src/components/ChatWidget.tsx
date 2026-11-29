@@ -1,165 +1,214 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MessageCircle, X, Mail } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ChevronRight, Clock, Gift, MessageSquare, Package, Pencil, Send, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 import { STICKY_CTA_VISIBILITY_EVENT, type StickyCtaVisibilityDetail } from "@/lib/events";
+import "../app/fusion-support.css";
+
+const topics = [
+  { id: "order", Icon: Package },
+  { id: "change", Icon: Pencil },
+  { id: "delivery", Icon: Clock },
+  { id: "gift", Icon: Gift },
+] as const;
+type Topic = "general" | (typeof topics)[number]["id"];
+type Message = { direction: "support" | "customer"; body: string };
 
 export default function ChatWidget() {
   const t = useTranslations("Chat");
+  const c = useTranslations("FusionSupport");
   const [isOpen, setIsOpen] = useState(false);
+  const [screen, setScreen] = useState<"home" | "email" | "thread">("home");
+  const [topic, setTopic] = useState<Topic>("general");
+  const [email, setEmail] = useState("");
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
   const [stickyCtaVisible, setStickyCtaVisible] = useState(false);
   const [overlapsCta, setOverlapsCta] = useState(false);
-  // Lifting clears the sticky bar, but over the form's own buttons a fixed
-  // lift just lands on the next button up (it covered "Pay" on a 390px
-  // phone), so the bubble steps aside while an action row is under it.
-  const lifted = stickyCtaVisible;
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dismiss = useRef<HTMLButtonElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
+  const composer = useRef<HTMLInputElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  const lifted = stickyCtaVisible || overlapsCta;
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
-
-  // Move above the mobile sticky order CTA bar when it's showing, so the two
-  // fixed elements never overlap.
   useEffect(() => {
     const handler = (e: Event) => {
-      const detail = (e as CustomEvent<StickyCtaVisibilityDetail>).detail;
-      setStickyCtaVisible(detail?.visible ?? false);
+      setStickyCtaVisible((e as CustomEvent<StickyCtaVisibilityDetail>).detail?.visible ?? false);
     };
     window.addEventListener(STICKY_CTA_VISIBILITY_EVENT, handler);
     return () => window.removeEventListener(STICKY_CTA_VISIBILITY_EVENT, handler);
   }, []);
 
-  // The sticky bar isn't the only thing the bubble can land on. Anything marked
-  // data-cta-avoid — the order form's own action row, for one — must stay
-  // tappable: on a 390px viewport the bubble covered the right 56px of
-  // "Continue", and being on top it won the tap.
   useEffect(() => {
     let frame = 0;
     const measure = () => {
       frame = 0;
-      // Queried on every pass: the order form now mounts after the bubble
-      // (both are deferred), so a list taken once was empty for good.
-      const targets = document.querySelectorAll<HTMLElement>("[data-cta-avoid]");
-      const bubbleSize = 56;
+      const box = trigger.current?.getBoundingClientRect();
+      if (!box) return;
       const margin = 16;
-      // The zone the bubble occupies in its resting position.
-      const zone = {
-        top: window.innerHeight - margin - bubbleSize,
-        bottom: window.innerHeight - margin,
-        left: window.innerWidth - margin - bubbleSize,
-        right: window.innerWidth - margin,
-      };
-      let hit = false;
-      for (const el of targets) {
+      const bottom = window.innerHeight - margin;
+      const top = bottom - box.height;
+      setOverlapsCta(Array.from(document.querySelectorAll<HTMLElement>("[data-cta-avoid]")).some((el) => {
         const r = el.getBoundingClientRect();
-        if (r.height === 0) continue;
-        if (r.bottom > zone.top && r.top < zone.bottom && r.right > zone.left && r.left < zone.right) {
-          hit = true;
-          break;
-        }
-      }
-      setOverlapsCta(hit);
+        return r.height > 0 && r.bottom > top && r.top < bottom && r.right > box.left && r.left < box.right;
+      }));
     };
-
-    const schedule = () => {
-      if (frame === 0) frame = requestAnimationFrame(measure);
-    };
-
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    // A step change in the form moves the buttons without any scroll.
-    window.addEventListener("click", schedule, { passive: true });
     return () => {
-      if (frame) cancelAnimationFrame(frame);
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      window.removeEventListener("click", schedule);
     };
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const field = screen === "email" ? emailInput.current : screen === "thread" ? composer.current : dismiss.current;
+    field?.focus();
+  }, [isOpen, screen]);
+
+  useEffect(() => {
+    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
+  }, [screen, messages, error]);
+
+  const close = useCallback(() => {
+    setIsOpen(false);
+    trigger.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector('dialog[open], [aria-modal="true"]')) {
+        close();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, close]);
+
+  function choose(next: Topic) {
+    if (sending) return;
+    if (next === topic && messages.length) {
+      setScreen("thread");
+      return;
+    }
+    setTopic(next);
+    setMessages([]);
+    setDraft("");
+    setError(false);
+    setScreen("email");
+  }
+
+  function begin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setEmail(email.trim());
+    setMessages([{ direction: "support", body: c("welcomeMessage") }]);
+    setScreen("thread");
+  }
+
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = draft.trim();
+    if (!message || sending) return;
+    setSending(true);
+    setError(false);
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, topic, message }),
+      });
+      if (!response.ok) throw new Error("Unable to send support message");
+      setMessages((previous) => [
+        ...previous,
+        { direction: "customer", body: message },
+        { direction: "support", body: c("sent") },
+      ]);
+      setDraft("");
+    } catch {
+      setError(true);
+    } finally {
+      setSending(false);
+      requestAnimationFrame(() => composer.current?.focus());
+    }
+  }
+
   return (
-    <>
-      <button
-        onClick={() => setIsOpen(true)}
-        className={cn(
-          "fixed end-4 md:bottom-5 md:end-5 z-50 w-14 h-14 bg-primary rounded-full shadow-lg",
-          "flex items-center justify-center text-white",
-          "hover:bg-primary-600 transition-all duration-300",
-          "touch-manipulation",
-          lifted ? "bottom-24" : "bottom-4",
-          overlapsCta && !isOpen && "opacity-0 pointer-events-none",
-          isOpen && "hidden"
-        )}
-        aria-label={t("open")}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-      >
-        <MessageCircle size={28} aria-hidden="true" />
-      </button>
+    <div className={cn("fusion-support", lifted && "fusion-support-lifted")}>
+      {isOpen && (
+        <div className="fusion-support-panel" id="fusion-support-panel" role="dialog" aria-label={t("title")}>
+          <header className={cn("fusion-support-header", screen !== "home" && "fusion-support-header-compact")}>
+            <div className="fusion-support-heading">
+              {screen !== "home" && (
+                <button type="button" aria-label={c("back")} onClick={() => setScreen("home")} disabled={sending}>
+                  <ArrowLeft size={19} aria-hidden="true" />
+                </button>
+              )}
+              <div><strong>AfroBirthday</strong><small>{c("support")}</small></div>
+              <button ref={dismiss} type="button" onClick={close} aria-label={t("close")}><X size={19} aria-hidden="true" /></button>
+            </div>
+            {screen === "home" && <><h2>{c("greeting")}</h2><p>{c("help")}</p></>}
+          </header>
 
-      <div
-        role="dialog"
-        aria-modal="false"
-        aria-label={t("title")}
-        className={cn(
-          "fixed end-4 md:bottom-5 md:end-5 z-50",
-          lifted ? "bottom-24" : "bottom-4",
-          "w-[calc(100vw-32px)] md:w-[360px] max-w-[360px]",
-          "bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden",
-          "transition-all duration-300 transform",
-          isOpen
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-4 pointer-events-none"
-        )}
-      >
-        <div className="bg-primary text-white p-4 flex items-center justify-between">
-          <div>
-            <h3 className="font-display font-semibold">{t("title")}</h3>
-            <p className="text-sm text-white/90">{t("subtitle")}</p>
-          </div>
-          <button
-            onClick={() => setIsOpen(false)}
-            className="p-2 hover:bg-white/20 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-            aria-label={t("close")}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="p-5 space-y-4">
-          <p className="text-sm text-slate-700">{t("body")}</p>
-
-          <a
-            href="mailto:support@afrobirthday.com"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-primary text-white font-semibold hover:bg-primary-600 transition-colors"
-          >
-            <Mail size={18} aria-hidden="true" />
-            {t("emailCta")}
-          </a>
-
-          {whatsappNumber && (
-            <a
-              href={`https://wa.me/${whatsappNumber}?text=Hi%20AfroBirthday!`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full border border-slate-200 text-slate-900 font-semibold hover:bg-slate-50 transition-colors"
-            >
-              {t("whatsappCta")}
-            </a>
+          {screen === "home" && (
+            <div className="fusion-support-home">
+              <button type="button" className="fusion-support-start" onClick={() => choose("general")}>
+                <span className="fusion-support-topic-icon"><MessageSquare size={18} aria-hidden="true" /></span>
+                <span><strong>{c("start")}</strong><small>{c("replyByEmail")}</small></span><ChevronRight size={18} aria-hidden="true" />
+              </button>
+              <h3>{c("topics")}</h3>
+              <div className="fusion-support-topics">
+                {topics.map(({ id, Icon }) => (
+                  <button type="button" key={id} onClick={() => choose(id)}>
+                    <span className="fusion-support-topic-icon"><Icon size={17} aria-hidden="true" /></span>
+                    <span>{c(id)}</span><ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+              <a className="fusion-support-email-link" href="mailto:support@afrobirthday.com">{t("emailCta")}</a>
+            </div>
           )}
 
-          <p className="text-xs text-slate-500 text-center pt-2">{t("hours")}</p>
+          {screen === "email" && (
+            <form className="fusion-support-identify" onSubmit={begin}>
+              <h3>{c("emailTitle")}</h3>
+              <p>{c("emailHelp")}</p>
+              <label htmlFor="fusion-support-email">{c("emailLabel")}</label>
+              <input id="fusion-support-email" ref={emailInput} type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="vous@exemple.fr" />
+              <button className="fusion-support-primary" type="submit">{c("continue")}</button>
+            </form>
+          )}
+
+          {screen === "thread" && (
+            <>
+              <div className="fusion-support-thread" ref={thread} role="log" aria-label={c("start")} aria-live="polite">
+                {messages.map(({ direction, body }, index) => <p key={index} className={`fusion-support-message fusion-support-message-${direction}`}>{body}</p>)}
+                {sending && <p className="fusion-support-sending">{c("sending")}</p>}
+                {error && <p role="alert" className="fusion-support-error">{c("failed")}</p>}
+              </div>
+              <form className="fusion-support-composer" onSubmit={send}>
+                <input ref={composer} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={c("message")} aria-label={c("message")} maxLength={1600} disabled={sending} required />
+                <button type="submit" disabled={sending || !draft.trim()} aria-label={c("send")}><Send size={17} aria-hidden="true" /></button>
+              </form>
+            </>
+          )}
         </div>
-      </div>
-    </>
+      )}
+      <button ref={trigger} data-fusion-chat-trigger className="fusion-support-trigger" type="button"
+        aria-label={isOpen ? t("close") : t("open")} aria-haspopup="dialog" aria-expanded={isOpen}
+        aria-controls={isOpen ? "fusion-support-panel" : undefined}
+        onClick={() => isOpen ? close() : setIsOpen(true)}>
+        {isOpen ? <X size={22} aria-hidden="true" /> : <MessageSquare size={23} aria-hidden="true" />}
+      </button>
+    </div>
   );
 }

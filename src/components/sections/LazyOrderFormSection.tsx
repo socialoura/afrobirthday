@@ -16,7 +16,7 @@ const OrderFormSection = dynamic(() => import("@/components/sections/OrderFormSe
  * soon as the browser is idle, when the section gets near the viewport, or
  * immediately when someone follows an #order link — whichever comes first.
  */
-export default function LazyOrderFormSection() {
+export default function LazyOrderFormSection({ introduction }: { introduction?: React.ReactNode }) {
   const [load, setLoad] = useState(false);
   const placeholderRef = useRef<HTMLElement>(null);
 
@@ -76,7 +76,7 @@ export default function LazyOrderFormSection() {
     return () => cancelAnimationFrame(frame);
   }, [load]);
 
-  return <div id="order-section">{load ? <OrderFormSection /> : <Placeholder sectionRef={placeholderRef} />}</div>;
+  return <div id="order-section">{load ? <OrderFormSection introduction={introduction} /> : <Placeholder sectionRef={placeholderRef} />}</div>;
 }
 
 function Placeholder({ sectionRef }: { sectionRef: React.RefObject<HTMLElement> }) {

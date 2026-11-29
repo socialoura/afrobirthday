@@ -11,6 +11,8 @@ import { useExchangeRates } from "@/lib/useExchangeRates";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import dynamic from "next/dynamic";
+import NextImage from "next/image";
+import type { ReactNode } from "react";
 import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
 import { getAttributionPayload } from "@/lib/attribution";
 import { getGeoCountry, hasAdsConsent } from "@/lib/consent";
@@ -318,7 +320,7 @@ function toCents(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export default function OrderFormSection() {
+export default function OrderFormSection({ introduction }: { introduction?: ReactNode }) {
   const t = useTranslations("OrderForm");
   const tHero = useTranslations("Hero");
   const activeLocale = useLocale();
@@ -1320,6 +1322,8 @@ export default function OrderFormSection() {
           </p>
         </div>
 
+        {introduction}
+
         <div className="max-w-6xl mx-auto mb-10">
           <StepIndicator
             currentStep={currentStep}
@@ -2046,73 +2050,60 @@ export default function OrderFormSection() {
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-24 space-y-4">
 
-            {/* Price Summary */}
-            <div className="bg-gradient-to-r from-primary/20 to-accent/20 border border-white/10 text-white p-6 rounded-3xl">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold">{t("summary.title")}</h3>
-                <Sparkles size={18} className="text-secondary" />
+            <section className="fusion-order-summary" aria-labelledby="order-summary-title">
+              <div className="fusion-summary-image">
+                <NextImage src="/fusion/hero-team.webp" alt="" fill unoptimized />
               </div>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span>{t("summary.items.base")}</span>
-                  <span>{formatMoney(localComponent("base"))}</span>
-                </div>
-                {musicOption === "custom" && (
-                  <div className="flex justify-between">
-                    <span>{t("summary.items.customSong")}</span>
-                    <span>+{formatMoney(localComponent("customSong"))}</span>
+              <div className="fusion-summary-details">
+                <h3 id="order-summary-title">{t("summary.title")}</h3>
+                <dl className="space-y-3 text-sm">
+                  <div className="fusion-summary-product">
+                    <dt>
+                      <strong>{t("summary.items.base")}</strong>
+                      <span>{t("summary.personalizedGift")}</span>
+                    </dt>
+                    <dd>{formatMoney(localComponent("base"))}</dd>
                   </div>
-                )}
-                {deliveryMethod === "express" && (
-                  <div className="flex justify-between">
-                    <span>{t("summary.items.express")}</span>
-                    <span>+{formatMoney(localComponent("expressDelivery"))}</span>
-                  </div>
-                )}
-                {appliedPromo && discountLocal > 0 && (
-                  <div className="flex justify-between text-success">
-                    <span>{t("summary.discount", { code: appliedPromo.code })}</span>
-                    <span>-{formatMoney(discountLocal)}</span>
-                  </div>
-                )}
-                <div className="border-t border-white/20 pt-2 mt-2">
-                  <div className="flex justify-between text-lg font-bold">
-                    <span>{t("summary.total")}</span>
-                    <span className="text-secondary">{formatMoney(finalTotal)}</span>
-                  </div>
-                  {usesLiveRate && ratesNote && (
-                    <p className="text-white/60 text-xs mt-2">{ratesNote}</p>
+                  {musicOption === "custom" && (
+                    <div>
+                      <dt>{t("summary.items.customSong")}</dt>
+                      <dd>+{formatMoney(localComponent("customSong"))}</dd>
+                    </div>
                   )}
-                </div>
+                  <div className="fusion-summary-delivery">
+                    <dt>
+                      {t(deliveryMethod === "express" ? "summary.items.express" : "summary.standardDelivery")}
+                      <span>{t(deliveryMethod === "express" ? "delivery.express.time" : "delivery.standard.time")}</span>
+                    </dt>
+                    <dd>{deliveryMethod === "express" ? `+${formatMoney(localComponent("expressDelivery"))}` : t("delivery.standard.price")}</dd>
+                  </div>
+                  {danceExtended && (
+                    <div>
+                      <dt>{t("summary.items.danceExtended")}</dt>
+                      <dd>+{formatMoney(localComponent("danceExtended"))}</dd>
+                    </div>
+                  )}
+                  {appliedPromo && discountLocal > 0 && (
+                    <div className="text-success">
+                      <dt>{t("summary.discount", { code: appliedPromo.code })}</dt>
+                      <dd>-{formatMoney(discountLocal)}</dd>
+                    </div>
+                  )}
+                  <div className="fusion-summary-total">
+                    <dt>{t("summary.total")}</dt>
+                    <dd aria-live="polite">{formatMoney(finalTotal)}</dd>
+                  </div>
+                </dl>
+                {usesLiveRate && ratesNote && (
+                  <p className="mt-2 text-xs text-slate-600">{ratesNote}</p>
+                )}
               </div>
-            </div>
+            </section>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="flex flex-col items-center gap-2 glass-card px-3 py-4 text-center">
-                <span className="flex items-center justify-center w-10 h-10 rounded-full bg-accent/15 border border-accent/30">
-                  <Lock size={18} className="text-accent" />
-                </span>
-                <span className="text-xs font-medium text-white/80 leading-tight">
-                  {t("trust.secure")}
-                </span>
-              </div>
-              <div className="flex flex-col items-center gap-2 glass-card px-3 py-4 text-center">
-                <span className="flex items-center justify-center w-10 h-10 rounded-full bg-success/15 border border-success/30">
-                  <ShieldCheck size={18} className="text-success" />
-                </span>
-                <span className="text-xs font-medium text-white/80 leading-tight">
-                  {t("trust.private")}
-                </span>
-              </div>
-              <div className="flex flex-col items-center gap-2 glass-card px-3 py-4 text-center">
-                <span className="flex items-center justify-center w-10 h-10 rounded-full bg-secondary/15 border border-secondary/30">
-                  <Clock size={18} className="text-secondary" />
-                </span>
-                <span className="text-xs font-medium text-white/80 leading-tight">
-                  {t("trust.delivery")}
-                </span>
-              </div>
-            </div>
+            <ul className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-center text-sm text-white/70" role="list">
+              <li>{t("trust.secure")}</li>
+              <li><span aria-hidden="true" className="me-2">·</span>{t("trust.private")}</li>
+            </ul>
 
               </div>
             </div>
@@ -2127,6 +2118,8 @@ export default function OrderFormSection() {
           clientSecret={stripeClientSecret}
           amount={formatMoney(finalTotal)}
           productName={t("productName")}
+          photoPreview={photoPreview}
+          email={getValues("email") ?? ""}
           orderId={currentOrderId}
           value={finalTotal}
           valueUsd={finalTotalUsd}

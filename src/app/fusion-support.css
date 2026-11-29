@@ -1,0 +1,43 @@
+.fusion-support { --support-blue:#075dbb; --support-ink:#142d45; position:fixed; z-index:70; right:16px; bottom:max(16px,env(safe-area-inset-bottom)); display:grid; justify-items:end; gap:12px; color:var(--support-ink); }
+.fusion-support-lifted { bottom:calc(84px + env(safe-area-inset-bottom)); }
+.fusion-support-trigger { display:grid; place-items:center; border:0; border-radius:50%; background:var(--support-blue); color:white; width:53px; height:53px; padding:0; box-shadow:0 7px 22px #0a4a823d; cursor:pointer; }
+.fusion-support-trigger:hover,.fusion-support-primary:hover { background:#064e9b; }
+.fusion-support-panel { width:min(374px,calc(100vw - 32px)); max-height:calc(100dvh - 100px); overflow:auto; display:flex; flex-direction:column; background:#fff; border:1px solid #dce7f1; border-radius:23px; box-shadow:0 18px 66px #142e4938; }
+.fusion-support-lifted .fusion-support-panel { max-height:calc(100dvh - 164px - env(safe-area-inset-bottom)); }
+.fusion-support-header { flex:none; background:linear-gradient(130deg,#074c9e,#0874d4); color:white; padding:19px 20px 35px; }
+.fusion-support-header-compact { padding-bottom:17px; }
+.fusion-support-heading { display:flex; align-items:center; gap:9px; }
+.fusion-support-heading div { flex:1; }
+.fusion-support-heading strong,.fusion-support-heading small { display:block; }
+.fusion-support-heading small { color:#e2efff; font-size:12px; }
+.fusion-support-heading button,.fusion-support-composer button { display:grid; place-items:center; width:36px; height:36px; flex:none; color:inherit; border-radius:50%; background:#ffffff26; cursor:pointer; }
+.fusion-support-heading button:hover { background:#ffffff40; }
+.fusion-support-header h2 { color:white; font-size:26px; font-weight:780; margin:17px 0 2px; letter-spacing:-.035em; }
+.fusion-support-header p { font-size:15px; color:#e2efff; margin:0; }
+.fusion-support-home { padding:0 15px 16px; }
+.fusion-support-start,.fusion-support-topics button { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; width:100%; text-align:start; background:#fff; cursor:pointer; }
+.fusion-support-start { margin-top:-19px; position:relative; padding:12px; border:1px solid #dee9f3; border-radius:14px; box-shadow:0 4px 12px #1b3a5c13; }
+.fusion-support-start strong,.fusion-support-start small { display:block; }
+.fusion-support-start small { color:#556c81; font-size:12px; margin-top:2px; }
+.fusion-support-home h3 { font-size:12px; font-weight:800; margin:17px 2px 5px; color:#53697c; }
+.fusion-support-topics button { padding:7px 3px; font-size:14px; font-weight:650; border-bottom:1px solid #ebf0f5; }
+.fusion-support-start:hover,.fusion-support-topics button:hover { background:#f6faff; }
+.fusion-support-topic-icon { display:grid; place-items:center; width:35px; height:35px; border-radius:10px; color:var(--support-blue); background:#edf5fe; }
+.fusion-support-email-link { display:inline-block; margin:13px 3px 0; color:var(--support-blue); font-size:13px; text-decoration:underline; }
+.fusion-support-identify { display:grid; padding:20px; gap:10px; }
+.fusion-support-identify h3 { font-size:19px; font-weight:750; }
+.fusion-support-identify p { color:#556c81; font-size:14px; }
+.fusion-support-identify label { font-size:13px; font-weight:700; }
+.fusion-support-identify input,.fusion-support-composer input { width:100%; min-width:0; color:var(--support-ink); background:white; font-size:16px; }
+.fusion-support-identify input { border:1px solid #cdddea; border-radius:9px; padding:10px 12px; }
+.fusion-support-primary { padding:10px; border-radius:9px; color:white; background:var(--support-blue); font-weight:700; cursor:pointer; }
+.fusion-support-thread { min-height:130px; max-height:265px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:16px; }
+.fusion-support-message { align-self:start; max-width:86%; padding:9px 12px; border-radius:13px 13px 13px 4px; background:#edf4fb; font-size:14px; overflow-wrap:anywhere; }
+.fusion-support-message-customer { align-self:end; color:white; background:var(--support-blue); border-radius:13px 13px 4px 13px; }
+.fusion-support-error,.fusion-support-sending { margin:1px 0; font-size:13px; color:#53697c; }
+.fusion-support-error { color:#a71e2c; }
+.fusion-support-composer { display:flex; align-items:center; gap:8px; padding:4px 4px 4px 13px; margin:2px 14px 14px; border:1px solid #cdddea; border-radius:28px; }
+.fusion-support-composer input { outline:none; }
+.fusion-support-composer:focus-within { box-shadow:0 0 0 2px #a0c9f2; }
+.fusion-support-composer button { color:white; background:var(--support-blue); }
+.fusion-support-composer button:disabled { background:#dbe8f3; color:#526c85; cursor:default; }

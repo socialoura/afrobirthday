@@ -6,6 +6,7 @@ import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { LOCALE_LABELS, locales, type AppLocale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { isFusionGuideSlug } from "@/lib/fusionGuideRoutes";
 
 export default function LocaleSwitcher({ className }: { className?: string }) {
   const locale = useLocale() as AppLocale;
@@ -37,7 +38,7 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
       return;
     }
     startTransition(() => {
-      router.replace(pathname, { locale: next });
+      router.replace(isFusionGuideSlug(pathname.slice(1)) ? "/" : pathname, { locale: next });
       setIsOpen(false);
     });
   };
