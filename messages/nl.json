@@ -1,4 +1,32 @@
 {
+  "LanguageSwitcher": {
+    "change": "Taal wijzigen",
+    "list": "Talen"
+  },
+  "FusionSupport": {
+    "back": "Terug",
+    "support": "Klantenservice",
+    "greeting": "Hallo!",
+    "help": "Hoe kunnen we je helpen?",
+    "start": "Start een gesprek",
+    "replyByEmail": "We antwoorden per e-mail",
+    "topics": "Veelgestelde vragen",
+    "order": "Mijn bestelling volgen",
+    "change": "Mijn bestelling wijzigen",
+    "delivery": "Bezorging en levertijden",
+    "gift": "Een cadeau plannen",
+    "emailTitle": "Wat is je e-mailadres?",
+    "emailHelp": "We gebruiken het om je te antwoorden.",
+    "emailLabel": "Je e-mailadres",
+    "continue": "Doorgaan",
+    "welcomeMessage": "Hallo! Laat ons weten hoe we je kunnen helpen. Gaat je vraag over een bestelling? Vermeld dan je bestelnummer als je dat hebt.",
+    "sending": "Bezig met verzenden…",
+    "failed": "Je bericht kon niet worden verzonden. Probeer het opnieuw.",
+    "message": "Schrijf een bericht…",
+    "send": "Versturen",
+    "sent": "Je bericht is verzonden. We antwoorden per e-mail.",
+    "previewSent": "Bericht ontvangen in de lokale voorbeeldweergave. Er is geen e-mail verzonden."
+  },
   "Header": {
     "nav": {
       "howItWorks": "Hoe het werkt",
@@ -561,6 +589,9 @@
     }
   },
   "PaymentModal": {
+    "wallets": "Snel afrekenen",
+    "cardPayment": "Met kaart betalen",
+    "preview": "Lokale betalingsvoorbeeldweergave. Je kunt geen kaartgegevens invoeren.",
     "paypalRedirect": "Je wordt doorgestuurd naar PayPal om je betaling te bevestigen.",
     "title": "Voltooi je betaling",
     "close": "Sluiten",

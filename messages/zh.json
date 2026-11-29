@@ -1,4 +1,32 @@
 {
+  "LanguageSwitcher": {
+    "change": "切换语言",
+    "list": "语言"
+  },
+  "FusionSupport": {
+    "back": "返回",
+    "support": "客户服务",
+    "greeting": "您好！",
+    "help": "我们可以怎样帮助您？",
+    "start": "开始对话",
+    "replyByEmail": "我们会通过电子邮件回复您",
+    "topics": "常见问题",
+    "order": "查询我的订单",
+    "change": "修改我的订单",
+    "delivery": "交付时间",
+    "gift": "准备礼物",
+    "emailTitle": "您的电子邮箱地址是什么？",
+    "emailHelp": "我们会用这个地址回复您。",
+    "emailLabel": "您的电子邮箱地址",
+    "continue": "继续",
+    "welcomeMessage": "您好！请告诉我们您需要什么帮助。如果问题与订单有关，请尽量提供订单编号。",
+    "sending": "正在发送…",
+    "failed": "无法发送您的消息，请重试。",
+    "message": "请输入消息…",
+    "send": "发送",
+    "sent": "您的消息已发送，我们会通过电子邮件回复。",
+    "previewSent": "本地预览已收到消息，未发送电子邮件。"
+  },
   "Header": {
     "nav": {
       "howItWorks": "如何下单",
@@ -561,6 +589,9 @@
     }
   },
   "PaymentModal": {
+    "wallets": "快捷支付",
+    "cardPayment": "银行卡支付",
+    "preview": "本地支付预览。无法输入银行卡信息。",
     "paypalRedirect": "你将前往 PayPal 确认付款。",
     "title": "完成支付",
     "close": "关闭",

@@ -1,4 +1,32 @@
 {
+  "LanguageSwitcher": {
+    "change": "Cambiar idioma",
+    "list": "Idiomas"
+  },
+  "FusionSupport": {
+    "back": "Volver",
+    "support": "Atención al cliente",
+    "greeting": "¡Hola!",
+    "help": "¿Cómo podemos ayudarte?",
+    "start": "Iniciar una conversación",
+    "replyByEmail": "Te responderemos por correo electrónico",
+    "topics": "Preguntas frecuentes",
+    "order": "Seguir mi pedido",
+    "change": "Cambiar mi pedido",
+    "delivery": "Entrega y plazos",
+    "gift": "Preparar un regalo",
+    "emailTitle": "¿Cuál es tu correo electrónico?",
+    "emailHelp": "Lo utilizaremos para responderte.",
+    "emailLabel": "Tu correo electrónico",
+    "continue": "Continuar",
+    "welcomeMessage": "¡Hola! Cuéntanos cómo podemos ayudarte. Si tu consulta es sobre un pedido, incluye su referencia si la tienes.",
+    "sending": "Enviando…",
+    "failed": "No se pudo enviar tu mensaje. Inténtalo de nuevo.",
+    "message": "Escribe un mensaje…",
+    "send": "Enviar",
+    "sent": "Tu mensaje se ha enviado. Te responderemos por correo electrónico.",
+    "previewSent": "Mensaje recibido en la vista previa local. No se ha enviado ningún correo."
+  },
   "Header": {
     "nav": {
       "howItWorks": "Cómo funciona",
@@ -561,6 +589,9 @@
     }
   },
   "PaymentModal": {
+    "wallets": "Pago rápido",
+    "cardPayment": "Pagar con tarjeta",
+    "preview": "Vista previa de pago local. No se pueden introducir datos de la tarjeta.",
     "paypalRedirect": "Se te redirigirá a PayPal para confirmar el pago.",
     "title": "Completa tu pago",
     "close": "Cerrar",

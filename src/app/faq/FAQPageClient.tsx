@@ -1,40 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 type FAQItemContent = { question: string; answer: string };
 
 function FAQItem({ question, answer }: { question: string; answer: string }) {
-  const [isOpen, setIsOpen] = useState(false);
-
   return (
-    <div className="border-b border-white/10 last:border-0">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full py-5 flex items-center justify-between text-left hover:text-primary transition-colors text-white"
-      >
-        <span className="font-medium pr-4">{question}</span>
-        <ChevronDown
-          size={20}
-          className={cn(
-            "flex-shrink-0 transition-transform duration-200 text-white/70",
-            isOpen && "rotate-180"
-          )}
-        />
-      </button>
-      <div
-        className={cn(
-          "overflow-hidden transition-all duration-200",
-          isOpen ? "max-h-96 pb-5" : "max-h-0"
-        )}
-      >
-        <p className="text-white/60">{answer}</p>
-      </div>
-    </div>
+    <details className="group border-b border-white/10 last:border-0">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-start text-white hover:text-primary [&::-webkit-details-marker]:hidden">
+        <span className="font-medium">{question}</span>
+        <ChevronDown size={20} aria-hidden="true" className="shrink-0 text-white/70 transition-transform group-open:rotate-180" />
+      </summary>
+      <p className="pb-5 text-white/60">{answer}</p>
+    </details>
   );
 }
 
@@ -46,7 +26,7 @@ export default function FAQPageClient({ extraItems = [] }: { extraItems?: FAQIte
   const faqs = [...extraItems, ...templateFaqs.filter((f) => !seen.has(f.question.trim().toLowerCase()))];
 
   return (
-    <main className="pt-32 md:pt-40 pb-20 bg-dark relative overflow-hidden">
+    <div className="pt-32 md:pt-40 pb-20 bg-dark relative overflow-hidden">
       <div className="section-container relative">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-accent/5 pointer-events-none -z-10" />
         <div className="text-center mb-12 relative">
@@ -74,12 +54,12 @@ export default function FAQPageClient({ extraItems = [] }: { extraItems?: FAQIte
             </a>
           </div>
 
-          <Link href="/#order" className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
+          <Link href={{ pathname: "/", hash: "order" }} className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
             {t("cta")}
             <ChevronRight size={20} />
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

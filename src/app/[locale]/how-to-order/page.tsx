@@ -67,7 +67,7 @@ export default async function HowToOrderPage({
   ];
 
   return (
-    <main className="pt-32 md:pt-40 pb-20 bg-dark relative overflow-hidden">
+    <div className="pt-32 md:pt-40 pb-20 bg-dark relative overflow-hidden">
       <StructuredData type="page" locale={locale} pageName={tMeta("title")} path="/how-to-order" />
       <div className="section-container relative">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-accent/5 pointer-events-none -z-10" />
@@ -145,7 +145,7 @@ export default async function HowToOrderPage({
         </div>
 
         <div className="text-center">
-          <Link href="/#order" className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
+          <Link href={{ pathname: "/", hash: "order" }} className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
             {t("cta")}
             <ChevronRight size={20} />
           </Link>
@@ -156,6 +156,6 @@ export default async function HowToOrderPage({
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

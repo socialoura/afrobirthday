@@ -13,7 +13,6 @@ import StickyMobileCTA from "@/components/StickyMobileCTA";
 import Image from "next/image";
 import { Quote } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import "../fusion-home.css";
 import "../fusion-extras.css";
 import "../fusion-guides.css";
 

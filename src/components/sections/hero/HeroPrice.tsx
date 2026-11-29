@@ -105,9 +105,9 @@ export default function HeroPrice({ prominent = false }: { prominent?: boolean }
         {/* No struck-through "was" price: in the EU it must be the lowest
             price of the previous 30 days, which a fixed anchor never was. */}
         {priceReady ? (
-          <span className="text-3xl sm:text-4xl font-bold text-white">{displayPrice}</span>
+          <span className="storefront-product-price text-3xl sm:text-4xl font-bold text-white">{displayPrice}</span>
         ) : (
-          <span className="h-9 w-40 rounded-lg bg-white/10 animate-pulse" aria-hidden="true" />
+          <span className="storefront-product-price-placeholder h-9 w-40 rounded-lg bg-white/10 animate-pulse" aria-hidden="true" />
         )}
       </div>
 

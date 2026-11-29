@@ -1,4 +1,32 @@
 {
+  "LanguageSwitcher": {
+    "change": "Sprache ändern",
+    "list": "Sprachen"
+  },
+  "FusionSupport": {
+    "back": "Zurück",
+    "support": "Kundenservice",
+    "greeting": "Hallo!",
+    "help": "Wie können wir dir helfen?",
+    "start": "Gespräch beginnen",
+    "replyByEmail": "Wir antworten dir per E-Mail",
+    "topics": "Häufige Fragen",
+    "order": "Meine Bestellung verfolgen",
+    "change": "Meine Bestellung ändern",
+    "delivery": "Lieferung und Lieferzeiten",
+    "gift": "Ein Geschenk planen",
+    "emailTitle": "Wie lautet deine E-Mail-Adresse?",
+    "emailHelp": "Wir nutzen sie, um dir zu antworten.",
+    "emailLabel": "Deine E-Mail-Adresse",
+    "continue": "Weiter",
+    "welcomeMessage": "Hallo! Sag uns, wie wir dir helfen können. Wenn es um eine Bestellung geht, gib bitte deine Bestellnummer an, falls du sie hast.",
+    "sending": "Wird gesendet…",
+    "failed": "Deine Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "message": "Nachricht schreiben…",
+    "send": "Senden",
+    "sent": "Deine Nachricht wurde gesendet. Wir antworten dir per E-Mail.",
+    "previewSent": "Nachricht in der lokalen Vorschau empfangen. Es wurde keine E-Mail gesendet."
+  },
   "Header": {
     "nav": {
       "howItWorks": "So funktioniert's",
@@ -561,6 +589,9 @@
     }
   },
   "PaymentModal": {
+    "wallets": "Express-Zahlung",
+    "cardPayment": "Mit Karte bezahlen",
+    "preview": "Lokale Zahlungsvorschau. Die Karteneingabe ist deaktiviert.",
     "paypalRedirect": "Du wirst zur Bestätigung deiner Zahlung zu PayPal weitergeleitet.",
     "title": "Zahlung abschließen",
     "close": "Schließen",

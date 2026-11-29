@@ -44,7 +44,7 @@ export default async function AboutPage({
   const tMeta = await getTranslations({ locale, namespace: "AboutPage.meta" });
 
   return (
-    <main className="pt-32 md:pt-40 pb-20">
+    <div className="pt-32 md:pt-40 pb-20">
       <StructuredData type="page" locale={locale} pageName={tMeta("title")} path="/about" />
       <div className="section-container max-w-4xl">
         <h1 className="font-display font-bold text-4xl md:text-5xl lg:text-6xl tracking-tight text-center mb-12 md:mb-16">
@@ -104,12 +104,12 @@ export default async function AboutPage({
           </section>
 
           <div className="text-center">
-            <Link href="/#order" className="btn-primary inline-block">
+            <Link href={{ pathname: "/", hash: "order" }} className="btn-primary inline-block">
               {t("cta")}
             </Link>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
