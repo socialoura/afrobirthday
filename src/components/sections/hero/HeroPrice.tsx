@@ -86,11 +86,16 @@ export default function HeroPrice({ prominent = false }: { prominent?: boolean }
 
   if (prominent) {
     return (
-      <div className="fusion-hero-price">
-        <span>{tHero("priceFrom")}</span>
-        {priceReady
-          ? <strong className="font-display">{displayPrice}</strong>
-          : <span className="fusion-hero-price-placeholder" aria-hidden="true" />}
+      <div className="fusion-hero-price-offer">
+        <div className="fusion-hero-price">
+          <span>{tHero("priceFrom")}</span>
+          {priceReady
+            ? <strong className="font-display">{displayPrice}</strong>
+            : <span className="fusion-hero-price-placeholder" aria-hidden="true" />}
+        </div>
+        {tHero.has("priceChallenge") && (
+          <p className="fusion-hero-price-challenge">{tHero("priceChallenge")}</p>
+        )}
       </div>
     );
   }

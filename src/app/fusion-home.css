@@ -205,7 +205,10 @@ body:has(.fusion-home) [data-fusion-footer] .fusion-footer-language { display: b
 .fusion-hero-price > span { font-size: .9rem; font-weight: 650; }
 .fusion-hero-price strong { font-size: clamp(1.5rem, 4vw, 2.15rem); line-height: 1.2; font-weight: 760; font-variant-numeric: tabular-nums; }
 .fusion-hero-price .fusion-hero-price-placeholder { width: 4em; height: 1em; background: #77320e24; border-radius: .3em; }
-.fusion-home .fusion-hero-price + .fusion-actions { margin-top: 15px; }
+.fusion-hero-price-offer .fusion-hero-price { padding: 7px 17px; }
+.fusion-hero-price-offer .fusion-hero-price strong { font-size: clamp(1.85rem, 4.6vw, 2.6rem); }
+.fusion-hero-price-challenge { margin: 6px 0 0; font-size: clamp(.94rem, 2vw, 1.1rem); font-weight: 650; color: var(--fusion-ink); }
+.fusion-home .fusion-hero-price-offer + .fusion-actions { margin-top: 15px; }
 .fusion-home .fusion-hero .fusion-actions :is(.btn-primary,.btn-secondary) { min-height: 63px; padding: 10px 30px; font-size: 22px; }
 .fusion-home .fusion-hero-facts { margin-top: 29px; gap: 9px; font-size: clamp(15px, 2vw, 21px); color: var(--fusion-ink); }
 .fusion-hero-facts li { padding: 6px 16px; border-radius: 999px; background: var(--fusion-surface); font-weight: 600; }
