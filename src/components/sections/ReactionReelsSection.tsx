@@ -33,7 +33,7 @@ export default function ReactionReelsSection() {
   }
 
   return (
-    <section className="fusion-reactions" aria-labelledby="fusion-reactions-title">
+    <section id="showcase" className="fusion-reactions" aria-labelledby="fusion-reactions-title">
       <div className="fusion-reactions-intro">
         <h2 id="fusion-reactions-title">{t("intro")}</h2>
         <div className="fusion-reaction-shortcuts">

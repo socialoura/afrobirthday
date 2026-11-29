@@ -64,6 +64,7 @@ body:has(.fusion-home) :is([data-fusion-header], [data-fusion-footer]) .section-
 .fusion-final .btn-primary { margin-top: 19px; }
 .fusion-home .fusion-reviews > section { background: var(--fusion-peach); }
 .fusion-home .fusion-how > section, .fusion-home #order { background: var(--fusion-surface); }
+.fusion-home .fusion-how .text-accent { color: #18635e; }
 .fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) { padding-block: clamp(36px, 6vw, 78px); }
 .fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) > .absolute { display: none; }
 .fusion-home .fusion-faq > section { background: #fff; }
@@ -113,6 +114,9 @@ body:has(.fusion-home) [data-fusion-footer] > .absolute { display: none; }
 :is(.fusion-home, body:has(.fusion-home) [data-fusion-header], body:has(.fusion-home) [data-fusion-footer]) .btn-primary:hover { background: var(--fusion-blue-hover); color: #fff; }
 .fusion-home .btn-secondary { background: #fff; color: var(--fusion-blue); }
 .fusion-home .btn-secondary:hover { color: var(--fusion-blue-hover); background: var(--fusion-surface); }
+.fusion-home #order .btn-primary:disabled { background: #426487; border-color: #426487; color: #fff; opacity: 1; }
+.fusion-home .fusion-order-hint { background: #fff; border-color: var(--fusion-line); }
+body:has(.fusion-home) .fusion-sticky a.btn-primary { padding-inline: 12px; }
 .fusion-home :is(a, button):focus-visible { outline: 2px solid var(--fusion-blue); outline-offset: 3px; }
 
 @media (max-width: 890px) { .fusion-hero-decoration { display: none; } }
