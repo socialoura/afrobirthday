@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { defaultLocale, locales } from "./src/i18n/config";
+import { defaultLocale, locales, localePreferenceCookie } from "./src/i18n/config";
 
 const routing = {
   locales,
   defaultLocale,
   localePrefix: "always",
   localeDetection: true,
+  localeCookie: false,
   alternateLinks: false, // Each indexable page declares its real translations in metadata.
 } as const;
 
@@ -24,8 +25,16 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(target, 308);
   }
 
-  const response = intlMiddleware(request);
-  if (pathname === "/" && response.headers.has("location")) {
+  const pathLocale = pathname.split("/")[1];
+  const hasLocale = locales.some((locale) => locale === pathLocale);
+  const savedLanguage = request.cookies.get(localePreferenceCookie.name)?.value;
+  const preferredLocale = !hasLocale && locales.find((locale) => locale === savedLanguage);
+  // Language links write the preference. Direct links and background requests
+  // to another locale leave that explicit choice alone.
+  const response = preferredLocale
+    ? NextResponse.redirect(new URL(`/${preferredLocale}${pathname === "/" ? "" : pathname}${search}`, request.url))
+    : intlMiddleware(request);
+  if (!hasLocale && response.headers.has("location")) {
     response.headers.append("Vary", "Accept-Language, Cookie");
     response.headers.set("Cache-Control", "private, no-store");
   }

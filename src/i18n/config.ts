@@ -15,6 +15,11 @@ export const locales = [
 export type AppLocale = (typeof locales)[number];
 
 export const defaultLocale: AppLocale = "en";
+export const localePreferenceCookie = {
+  name: "NEXT_LOCALE",
+  path: "/",
+  maxAge: 60 * 60 * 24 * 365,
+} as const;
 
 export const RTL_LOCALES: ReadonlyArray<AppLocale> = ["ar"];
 
