@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ChevronRight, Clock, Gift, MessageSquare, Package, Pencil, Send, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -79,10 +79,21 @@ export default function ChatWidget() {
     if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
   }, [screen, messages, error]);
 
-  function close() {
+  const close = useCallback(() => {
     setIsOpen(false);
     trigger.current?.focus();
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector('dialog[open], [aria-modal="true"]')) {
+        close();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, close]);
 
   function choose(next: Topic) {
     if (sending) return;
@@ -134,8 +145,7 @@ export default function ChatWidget() {
   return (
     <div className={cn("fusion-support", lifted && "fusion-support-lifted")}>
       {isOpen && (
-        <div className="fusion-support-panel" id="fusion-support-panel" role="dialog" aria-label={t("title")}
-          onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}>
+        <div className="fusion-support-panel" id="fusion-support-panel" role="dialog" aria-label={t("title")}>
           <header className={cn("fusion-support-header", screen !== "home" && "fusion-support-header-compact")}>
             <div className="fusion-support-heading">
               {screen !== "home" && (
