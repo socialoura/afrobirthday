@@ -65,7 +65,7 @@ body:has(.fusion-home) :is([data-fusion-header], [data-fusion-footer]) .section-
 .fusion-final { background: var(--fusion-inset); text-align: center; padding: clamp(40px, 7vw, 72px) 0; }
 .fusion-final .btn-primary { margin-top: 19px; }
 .fusion-home .fusion-reviews > section { background: var(--fusion-inset); }
-.fusion-home .fusion-how > section, .fusion-home #order { background: var(--fusion-surface); }
+.fusion-home .fusion-how > section, .fusion-home #order > section { background: var(--fusion-surface); }
 .fusion-home .fusion-how .text-accent { color: #18635e; }
 .fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) { padding-block: clamp(36px, 6vw, 78px); }
 .fusion-home :is(#order, .fusion-how > section, .fusion-reviews > section, .fusion-faq > section) > .absolute { display: none; }

@@ -13,9 +13,7 @@ export default function StickyMobileCTA() {
 
   useEffect(() => {
     const heroCta = document.getElementById("hero-cta");
-    // #order-section wraps the lazily loaded form and stays in the DOM when
-    // the placeholder is replaced; #order itself is swapped out.
-    const orderSection = document.getElementById("order-section") ?? document.getElementById("order");
+    const orderSection = document.getElementById("order");
     if (!heroCta || !orderSection) return;
 
     const heroObserver = new IntersectionObserver(

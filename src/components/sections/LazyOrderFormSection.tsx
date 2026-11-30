@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 
 const OrderFormSection = dynamic(() => import("@/components/sections/OrderFormSection"), {
   ssr: false,
+  loading: () => <Placeholder />,
 });
 
 /**
@@ -18,7 +19,7 @@ const OrderFormSection = dynamic(() => import("@/components/sections/OrderFormSe
  */
 export default function LazyOrderFormSection({ introduction }: { introduction?: React.ReactNode }) {
   const [load, setLoad] = useState(false);
-  const placeholderRef = useRef<HTMLElement>(null);
+  const orderRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (load) return;
@@ -35,7 +36,7 @@ export default function LazyOrderFormSection({ introduction }: { introduction?: 
       },
       { rootMargin: "1200px 0px" }
     );
-    if (placeholderRef.current) observer.observe(placeholderRef.current);
+    if (orderRef.current) observer.observe(orderRef.current);
 
     const onHash = () => {
       if (window.location.hash === "#order") start();
@@ -56,34 +57,17 @@ export default function LazyOrderFormSection({ introduction }: { introduction?: 
     };
   }, [load]);
 
-  // The placeholder was the #order target; once the real form replaces it,
-  // land the visitor on the form again so the swap does not leave them mid-page.
-  // The form chunk arrives after `load` flips, so wait until the form is really
-  // in the DOM (its message field) before scrolling; scrolling earlier landed
-  // visitors ~1,600 px past the form once it expanded.
-  useEffect(() => {
-    if (!load || window.location.hash !== "#order") return;
-    let frame = 0;
-    const deadline = performance.now() + 6000;
-    const tryScroll = () => {
-      if (document.getElementById("order-message")) {
-        document.getElementById("order")?.scrollIntoView({ block: "start" });
-        return;
-      }
-      if (performance.now() < deadline) frame = requestAnimationFrame(tryScroll);
-    };
-    frame = requestAnimationFrame(tryScroll);
-    return () => cancelAnimationFrame(frame);
-  }, [load]);
-
-  return <div id="order-section">{load ? <OrderFormSection introduction={introduction} /> : <Placeholder sectionRef={placeholderRef} />}</div>;
+  // Keep the native fragment target in place while the form loads.
+  return (
+    <div id="order" ref={orderRef}>
+      {load ? <OrderFormSection introduction={introduction} /> : <Placeholder />}
+    </div>
+  );
 }
 
-function Placeholder({ sectionRef }: { sectionRef: React.RefObject<HTMLElement> }) {
+function Placeholder() {
   return (
     <section
-      id="order"
-      ref={sectionRef}
       className="py-24 bg-dark relative min-h-[1400px] flex items-start justify-center"
       aria-busy="true"
     >

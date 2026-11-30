@@ -1242,7 +1242,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   const paymentAmount = preparedPayment?.amount ?? toStripeMinor(finalTotal, localCurrency);
 
   return (
-    <section id="order" className="py-24 bg-dark relative overflow-hidden">
+    <section className="py-24 bg-dark relative overflow-hidden">
       {/* Background decorations */}
       <div className="absolute inset-0 corner-glow-primary-accent" />
 
