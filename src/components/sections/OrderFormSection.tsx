@@ -435,6 +435,32 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     return () => subscription.unsubscribe();
   }, [watch]);
 
+  const hasViewedOrderRef = useRef(false);
+  useEffect(() => {
+    if (currentStep !== 1 || hasViewedOrderRef.current) return;
+    const message = document.getElementById("order-message");
+    if (!message) return;
+
+    // Measure the first editable field, below the heading and examples.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (hasViewedOrderRef.current || document.hidden || !entry || entry.intersectionRatio < 0.5) return;
+      hasViewedOrderRef.current = true;
+      observer.disconnect();
+      captureEvent(ANALYTICS_EVENTS.ORDER_FORM_VIEWED, { locale: activeLocale });
+    }, { threshold: 0.5 });
+
+    const observeWhenVisible = () => {
+      observer.unobserve(message);
+      if (!document.hidden && !hasViewedOrderRef.current) observer.observe(message);
+    };
+    observeWhenVisible();
+    document.addEventListener("visibilitychange", observeWhenVisible);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", observeWhenVisible);
+    };
+  }, [activeLocale, currentStep]);
+
   const hasStartedOrderRef = useRef(false);
   const trackOrderStarted = useCallback(() => {
     if (hasStartedOrderRef.current) return;

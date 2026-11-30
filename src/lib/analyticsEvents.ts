@@ -21,6 +21,7 @@ export const ANALYTICS_EVENTS = {
   SHOWCASE_VIDEO_PLAYED: "showcase_video_played",
 
   // --- order form ---
+  ORDER_FORM_VIEWED: "order_form_viewed",
   ORDER_FORM_STARTED: "order_form_started",
   PHOTO_SELECTED: "photo_selected",
   PHOTO_UPLOAD_FAILED: "photo_upload_failed",
@@ -67,7 +68,11 @@ export function captureEvent(
 ): void {
   // PostHog may still be loading: keep the moment it actually happened.
   const at = new Date();
-  withPostHog((ph) => ph.capture(event, properties, { timestamp: at }));
+  // Keep older clicks out of the visibility funnel, including tabs left open across deployments.
+  const postHogProperties = event === ANALYTICS_EVENTS.ORDER_CTA_CLICKED
+    ? { ...properties, form_visibility_tracking: true }
+    : properties;
+  withPostHog((ph) => ph.capture(event, postHogProperties, { timestamp: at }));
   forwardToAdPlatforms(event, properties ?? {});
 }
 
