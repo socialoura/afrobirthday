@@ -13,6 +13,7 @@ import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
 
 type Props = {
   isOpen: boolean;
+  stepStartedAt: number;
   amount: number;
   getPreparedPayment: () => Promise<PreparedPayment | null>;
   orderId: string | null;
@@ -31,14 +32,16 @@ type Props = {
  * switched off so this never turns back into the multi-method Payment Element
  * that hurt conversion. Renders nothing on devices without a wallet.
  */
-function WalletButtonsInner({ isOpen, amount, getPreparedPayment, orderId, locale, value, valueUsd, currency, onSuccess, beginPayment, finishPayment }: Props) {
+function WalletButtonsInner({ isOpen, stepStartedAt, amount, getPreparedPayment, orderId, locale, value, valueUsd, currency, onSuccess, beginPayment, finishPayment }: Props) {
   const t = useTranslations("OrderForm");
   const payment = useTranslations("PaymentModal");
   const stripe = useStripe();
   const elements = useElements();
-  const [methods, setMethods] = useState<StripeExpressCheckoutElementReadyEvent["availablePaymentMethods"]>();
+  const [ready, setReady] = useState<{ methods: StripeExpressCheckoutElementReadyEvent["availablePaymentMethods"] }>();
+  const methods = ready?.methods;
   const available = Boolean(methods?.applePay || methods?.googlePay);
-  const reportedReady = useRef(false);
+  const reportedReadyFor = useRef<number | null>(null);
+  const clickedMethod = useRef<string | null>(null);
   const openedAmount = useRef(amount);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,28 +56,39 @@ function WalletButtonsInner({ isOpen, amount, getPreparedPayment, orderId, local
     });
 
   useEffect(() => {
-    if (!isOpen || !methods || reportedReady.current) return;
-    reportedReady.current = true;
-    captureEvent(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
+    if (!isOpen || !ready || reportedReadyFor.current === stepStartedAt) return;
+    reportedReadyFor.current = stepStartedAt;
+    const wallets = [
+      ...(methods?.applePay ? ["apple_pay"] : []),
+      ...(methods?.googlePay ? ["google_pay"] : []),
+    ];
+    const context = {
       order_id: orderId, value, value_usd: valueUsd, currency, checkout_variant: "wallets",
       element: "express_checkout",
-      wallets: Object.keys(methods).filter((key) => methods[key as keyof typeof methods]),
-    });
-  }, [currency, isOpen, methods, orderId, value, valueUsd]);
+      wallets,
+      ms_since_payment_step: Math.round(Math.max(performance.now() - stepStartedAt, 0)),
+    };
+    captureEvent(ANALYTICS_EVENTS.PAYMENT_WALLET_AVAILABILITY_CHECKED, context);
+    for (const payment_method_type of wallets) {
+      captureEvent(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, { ...context, payment_method_type });
+    }
+  }, [currency, isOpen, methods, orderId, ready, stepStartedAt, value, valueUsd]);
 
   const onConfirm = async (event: StripeExpressCheckoutElementConfirmEvent) => {
+    const method = { payment_method_type: event.expressPaymentType };
     if (!isOpen || !stripe || !elements || !beginPayment()) {
+      track(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, { ...method, reason: "checkout_unavailable" });
       event.paymentFailed({ reason: "fail" });
       return;
     }
     setError(null);
-    const method = { payment_method_type: event.expressPaymentType };
     track(ANALYTICS_EVENTS.PAYMENT_SUBMITTED, method);
     let completed = false;
 
     try {
       const { error: submitError } = await elements.submit();
       if (submitError) {
+        track(ANALYTICS_EVENTS.PAYMENT_FAILED, { ...method, stage: "validation", error_code: submitError.code ?? "wallet_submit_failed" });
         event.paymentFailed({ reason: "fail" });
         setError(submitError.message || payment("errors.generic"));
         return;
@@ -83,6 +97,7 @@ function WalletButtonsInner({ isOpen, amount, getPreparedPayment, orderId, local
       // The wallet sheet may have opened on the displayed estimate. Never
       // confirm an intent for a different amount than the wallet authorized.
       if (!intent || intent.currency !== currency.toLowerCase() || intent.amount !== openedAmount.current) {
+        track(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, { ...method, reason: intent ? "amount_or_currency_changed" : "intent_unavailable" });
         event.paymentFailed({ reason: "fail" });
         setError(payment("errors.generic"));
         return;
@@ -124,10 +139,17 @@ function WalletButtonsInner({ isOpen, amount, getPreparedPayment, orderId, local
   return (
     <div className={available ? "mb-4" : "h-0 overflow-hidden"}>
       <ExpressCheckoutElement
-        onReady={(event) => setMethods(event.availablePaymentMethods)}
+        onReady={(event) => setReady({ methods: event.availablePaymentMethods })}
         onClick={(event) => {
           openedAmount.current = amount;
           event.resolve();
+          clickedMethod.current = event.expressPaymentType;
+          track(ANALYTICS_EVENTS.PAYMENT_CTA_CLICKED, { payment_method_type: event.expressPaymentType });
+        }}
+        onCancel={() => {
+          if (!clickedMethod.current) return;
+          track(ANALYTICS_EVENTS.PAYMENT_CANCELLED, { payment_method_type: clickedMethod.current, stage: "wallet_closed" });
+          clickedMethod.current = null;
         }}
         onConfirm={onConfirm}
         options={{
@@ -169,11 +191,11 @@ class WalletErrorBoundary extends Component<{ children: ReactNode }, { failed: b
     return { failed: true };
   }
 
-  componentDidCatch(error: unknown) {
+  componentDidCatch() {
     captureEvent(ANALYTICS_EVENTS.PAYMENT_FAILED, {
       stage: "wallet_render",
       checkout_variant: "wallets",
-      reason: error instanceof Error ? error.message : String(error),
+      error_code: "wallet_render_error",
     });
   }
 

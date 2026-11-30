@@ -33,7 +33,7 @@ export default function ConfirmRedirectPayment() {
       // form (the order draft is restored) rather than a "thank you" page.
       const first = window.location.pathname.split("/")[1] ?? "";
       const locale = (locales as readonly string[]).includes(first) ? first : defaultLocale;
-      window.location.replace(`/${locale}#order`);
+      window.location.replace(`/${locale}?payment_return=stripe_${redirectStatus}#order`);
       return;
     }
     if (redirectStatus && redirectStatus !== "succeeded") return;

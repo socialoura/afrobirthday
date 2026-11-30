@@ -6,6 +6,7 @@ import OrderCtaLink from "@/components/OrderCtaLink";
 import { siteMedia } from "@/lib/siteMedia";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { trackPreviewPlayback } from "@/lib/videoAnalytics";
 
 export default function HeroSection() {
   const t = useTranslations("Hero");
@@ -39,6 +40,7 @@ export default function HeroSection() {
             poster="/fusion/hero-poster.webp"
             src={siteMedia("blessing_video_principal.mp4")}
             aria-label={t("playPreview")}
+            onPlaying={(event) => trackPreviewPlayback(event.currentTarget, "hero", "principal")}
             onPlay={() => {
               setPlaying(true);
               video.current?.focus({ preventScroll: true });

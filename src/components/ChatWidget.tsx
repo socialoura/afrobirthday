@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowLeft, ChevronRight, Clock, Gift, MessageSquare, Package, Pencil, Send, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
 import { STICKY_CTA_VISIBILITY_EVENT, type StickyCtaVisibilityDetail } from "@/lib/events";
 import "../app/fusion-support.css";
 
@@ -121,13 +122,16 @@ export default function ChatWidget() {
     if (!message || sending) return;
     setSending(true);
     setError(false);
+    let status: number | undefined;
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, topic, message }),
       });
+      status = response.status;
       if (!response.ok) throw new Error("Unable to send support message");
+      captureEvent(ANALYTICS_EVENTS.SUPPORT_SEND_RESULT, { topic, outcome: "sent", http_status: status });
       setMessages((previous) => [
         ...previous,
         { direction: "customer", body: message },
@@ -135,6 +139,7 @@ export default function ChatWidget() {
       ]);
       setDraft("");
     } catch {
+      captureEvent(ANALYTICS_EVENTS.SUPPORT_SEND_RESULT, { topic, outcome: "failed", http_status: status });
       setError(true);
     } finally {
       setSending(false);
@@ -145,7 +150,7 @@ export default function ChatWidget() {
   return (
     <div className={cn("fusion-support", lifted && "fusion-support-lifted")}>
       {isOpen && (
-        <div className="fusion-support-panel" id="fusion-support-panel" role="dialog" aria-label={t("title")}>
+        <div className="fusion-support-panel ph-no-capture" data-ph-no-capture id="fusion-support-panel" role="dialog" aria-label={t("title")}>
           <header className={cn("fusion-support-header", screen !== "home" && "fusion-support-header-compact")}>
             <div className="fusion-support-heading">
               {screen !== "home" && (
@@ -206,7 +211,13 @@ export default function ChatWidget() {
       <button ref={trigger} data-fusion-chat-trigger className="fusion-support-trigger" type="button"
         aria-label={isOpen ? t("close") : t("open")} aria-haspopup="dialog" aria-expanded={isOpen}
         aria-controls={isOpen ? "fusion-support-panel" : undefined}
-        onClick={() => isOpen ? close() : setIsOpen(true)}>
+        onClick={() => {
+          if (isOpen) close();
+          else {
+            captureEvent(ANALYTICS_EVENTS.SUPPORT_OPENED);
+            setIsOpen(true);
+          }
+        }}>
         {isOpen ? <X size={22} aria-hidden="true" /> : <MessageSquare size={23} aria-hidden="true" />}
       </button>
     </div>

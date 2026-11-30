@@ -23,6 +23,7 @@ export const ANALYTICS_EVENTS = {
   // --- order form ---
   ORDER_FORM_VIEWED: "order_form_viewed",
   ORDER_FORM_STARTED: "order_form_started",
+  ORDER_FORM_VALIDATION_FAILED: "order_form_validation_failed",
   PHOTO_SELECTED: "photo_selected",
   PHOTO_UPLOAD_FAILED: "photo_upload_failed",
   MUSIC_SELECTED: "music_selected",
@@ -31,15 +32,15 @@ export const ANALYTICS_EVENTS = {
 
   // --- payment step ---
   PAYMENT_STEP_VIEWED: "payment_step_viewed",
-  /** Every press of the pay button, before any guard. The denominator for the
-   *  two below: without it, a click that a guard swallowed is indistinguishable
-   *  from never having clicked at all. */
+  /** Card, PayPal and wallet actions, before readiness checks. */
   PAYMENT_CTA_CLICKED: "payment_cta_clicked",
   PAYMENT_BLOCKED_NOT_READY: "payment_blocked_not_ready",
   CHECKOUT_INITIATED: "checkout_initiated",
   PAYMENT_SETUP_FAILED: "payment_setup_failed",
   PAYMENT_FORM_MOUNTED: "payment_form_mounted",
   PAYMENT_ELEMENT_READY: "payment_element_ready",
+  PAYMENT_WALLET_AVAILABILITY_CHECKED: "payment_wallet_availability_checked",
+  PAYMENT_CANCELLED: "payment_cancelled",
   // The accordion-specific events went with the inline form: the card modal
   // offers one method, so there is nothing to select and no element to fail.
   PAYMENT_SUBMITTED: "payment_submitted",
@@ -51,6 +52,8 @@ export const ANALYTICS_EVENTS = {
 
   // --- post-purchase ---
   ORDER_COMPLETED: "order_completed",
+  SUPPORT_OPENED: "support_opened",
+  SUPPORT_SEND_RESULT: "support_send_result",
 
   // --- e-mail channel (emitted server-side, from the crons) ---
   EMAIL_SENT: "email_sent",
@@ -70,7 +73,7 @@ export function captureEvent(
   const at = new Date();
   // Keep older clicks out of the visibility funnel, including tabs left open across deployments.
   const postHogProperties = event === ANALYTICS_EVENTS.ORDER_CTA_CLICKED
-    ? { ...properties, form_visibility_tracking: true }
+    ? { ...properties, form_visibility_tracking: true, source_path: window.location.pathname }
     : properties;
   withPostHog((ph) => ph.capture(event, postHogProperties, { timestamp: at }));
   forwardToAdPlatforms(event, properties ?? {});
@@ -87,7 +90,7 @@ function num(value: unknown): number | undefined {
  * use to deduplicate (GA4 transaction_id, OpenAI event_id shared with the
  * server-side Conversions API).
  */
-function forwardToAdPlatforms(event: AnalyticsEvent, p: Record<string, unknown>): void {
+export function forwardToAdPlatforms(event: AnalyticsEvent, p: Record<string, unknown>): void {
   try {
     const currency = typeof p.currency === "string" ? p.currency : undefined;
     switch (event) {
@@ -105,7 +108,7 @@ function forwardToAdPlatforms(event: AnalyticsEvent, p: Record<string, unknown>)
         break;
       }
       case ANALYTICS_EVENTS.PAYMENT_SUBMITTED:
-        ga4Event("add_payment_info", { paymentType: "card" });
+        ga4Event("add_payment_info", { paymentType: typeof p.payment_method_type === "string" ? p.payment_method_type : "card" });
         break;
       case ANALYTICS_EVENTS.ORDER_COMPLETED: {
         const value = num(p.value);

@@ -26,6 +26,7 @@ export default function ProductShowcaseSection() {
               className="fusion-gallery-card"
               aria-label={t("aria.play", { title: t(video.title) })}
               onClick={() => setClip({
+                id: String(video.id),
                 title: t(video.title),
                 poster: video.poster,
                 src: video.src,
@@ -42,7 +43,7 @@ export default function ProductShowcaseSection() {
             </button>
           ))}
         </div>
-        <FusionVideoDialog clip={clip} onClose={() => setClip(null)} />
+        <FusionVideoDialog clip={clip} location="gallery" onClose={() => setClip(null)} />
       </div>
     </section>
   );

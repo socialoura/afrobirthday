@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
+import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
 
 const OrderFormSection = dynamic(() => import("@/components/sections/OrderFormSection"), {
   ssr: false,
@@ -20,6 +21,19 @@ const OrderFormSection = dynamic(() => import("@/components/sections/OrderFormSe
 export default function LazyOrderFormSection({ introduction }: { introduction?: React.ReactNode }) {
   const [load, setLoad] = useState(false);
   const orderRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const paymentReturn = url.searchParams.get("payment_return");
+    if (paymentReturn !== "paypal_cancelled" && paymentReturn !== "stripe_canceled" && paymentReturn !== "stripe_failed") return;
+    const method = paymentReturn === "paypal_cancelled" ? "paypal" : "stripe";
+    captureEvent(paymentReturn === "stripe_failed" ? ANALYTICS_EVENTS.PAYMENT_FAILED : ANALYTICS_EVENTS.PAYMENT_CANCELLED, {
+      payment_method_type: method,
+      stage: "provider_return",
+    });
+    url.searchParams.delete("payment_return");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
 
   useEffect(() => {
     if (load) return;

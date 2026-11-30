@@ -1,3 +1,4 @@
+import OrderCtaLink from "@/components/OrderCtaLink";
 import { Upload, CreditCard, Gift, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -145,10 +146,10 @@ export default async function HowToOrderPage({
         </div>
 
         <div className="text-center">
-          <Link href={{ pathname: "/", hash: "order" }} className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
+          <OrderCtaLink location="how_to_order_page" className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
             {t("cta")}
             <ChevronRight size={20} />
-          </Link>
+          </OrderCtaLink>
           <p className="mt-6">
             <Link href="/personalized-birthday-video" className="text-primary font-medium hover:underline">
               {tProduct("breadcrumb")}

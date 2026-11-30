@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { siteMedia } from "@/lib/siteMedia";
-import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
+import { trackPreviewPlayback } from "@/lib/videoAnalytics";
 
 /**
  * A short example right above the order form.
@@ -17,19 +17,14 @@ import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
 export default function FormExampleVideo() {
   const t = useTranslations("OrderForm");
   const [playing, setPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const start = () => {
-    captureEvent(ANALYTICS_EVENTS.SHOWCASE_VIDEO_PLAYED, { location: "order_form" });
-    setPlaying(true);
-  };
+  const start = () => setPlaying(true);
 
   return (
     <div className="glass-card p-3 sm:p-4 flex items-center gap-4">
       <div className="relative w-24 sm:w-28 aspect-[9/16] shrink-0 rounded-xl overflow-hidden bg-black">
         {playing ? (
           <video
-            ref={videoRef}
+            onPlaying={(event) => trackPreviewPlayback(event.currentTarget, "order_form", "principal")}
             src={siteMedia("blessing_video_principal.mp4")}
             poster={siteMedia("showcase_1-poster.webp")}
             autoPlay

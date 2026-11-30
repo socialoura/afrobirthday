@@ -2,6 +2,7 @@ import postgres from "postgres";
 import { timingSafeEqual } from "node:crypto";
 import type { Duplex } from "node:stream";
 import { Client as SshClient } from "ssh2";
+import type { PostHogOrderContext } from "@/lib/posthogOrderContext";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
@@ -308,6 +309,16 @@ async function runEnsureOrdersTable() {
     ADD COLUMN IF NOT EXISTS checkout_variant text
   `;
 
+  await sql`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS posthog_distinct_id text,
+    ADD COLUMN IF NOT EXISTS posthog_session_id text,
+    ADD COLUMN IF NOT EXISTS posthog_paid_at timestamptz,
+    ADD COLUMN IF NOT EXISTS posthog_purchase_uuid uuid,
+    ADD COLUMN IF NOT EXISTS posthog_purchase_attempts integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS posthog_sent_at timestamptz
+  `;
+
   // Highest delivery-deadline alert already sent to the team for the order
   // (0 none, 1 "due soon", 2 "late"), so the hourly check alerts once per level.
   await sql`
@@ -431,6 +442,7 @@ export type OrderCreateInput = {
   clientUserAgent?: string;
   /** Arm of the checkout A/B test ("wallets" | "control"). */
   checkoutVariant?: string;
+  posthog?: PostHogOrderContext | null;
   /** Daily end-to-end check (see lib/syntheticOrder.ts): own status, no side effects. */
   synthetic?: boolean;
 };
@@ -565,6 +577,8 @@ export async function createOrder(input: OrderCreateInput) {
       client_ip,
       client_user_agent,
       checkout_variant,
+      posthog_distinct_id,
+      posthog_session_id,
       status
     ) VALUES (
       ${input.id}::uuid,
@@ -605,6 +619,8 @@ export async function createOrder(input: OrderCreateInput) {
       ${input.adsConsent ? input.clientIp ?? null : null},
       ${input.adsConsent ? input.clientUserAgent ?? null : null},
       ${input.checkoutVariant ?? null},
+      ${input.posthog?.distinctId ?? null},
+      ${input.posthog?.sessionId ?? null},
       ${input.synthetic ? "synthetic_pending" : "pending"}
     )
     -- One customer, one order row. The client keeps a stable id for the whole
@@ -635,7 +651,9 @@ export async function createOrder(input: OrderCreateInput) {
       oai_ref = EXCLUDED.oai_ref,
       client_ip = EXCLUDED.client_ip,
       client_user_agent = EXCLUDED.client_user_agent,
-      checkout_variant = EXCLUDED.checkout_variant
+      checkout_variant = EXCLUDED.checkout_variant,
+      posthog_distinct_id = COALESCE(EXCLUDED.posthog_distinct_id, orders.posthog_distinct_id),
+      posthog_session_id = COALESCE(EXCLUDED.posthog_session_id, orders.posthog_session_id)
     -- A synthetic attempt can only rewrite a synthetic row, and a real one a
     -- real row: the id space is shared, the statuses never are.
     WHERE orders.status = EXCLUDED.status
@@ -680,7 +698,9 @@ export async function markOrderPaid(
 
   const claimed = await sql`
     UPDATE orders
-    SET status = 'paid', payment_provider = 'stripe', stripe_payment_intent_id = ${paymentIntentId}
+    SET status = 'paid', payment_provider = 'stripe', stripe_payment_intent_id = ${paymentIntentId},
+        posthog_paid_at = COALESCE(posthog_paid_at, now()),
+        posthog_purchase_uuid = COALESCE(posthog_purchase_uuid, gen_random_uuid())
     WHERE id = ${orderId}::uuid AND status <> 'paid'
     RETURNING id
   `;
@@ -733,7 +753,9 @@ export async function markOrderPaidPayPal(
 
   const claimed = await sql`
     UPDATE orders
-    SET status = 'paid', payment_provider = 'paypal', paypal_capture_id = ${paypalCaptureId}
+    SET status = 'paid', payment_provider = 'paypal', paypal_capture_id = ${paypalCaptureId},
+        posthog_paid_at = COALESCE(posthog_paid_at, now()),
+        posthog_purchase_uuid = COALESCE(posthog_purchase_uuid, gen_random_uuid())
     WHERE id = ${orderId}::uuid AND status <> 'paid'
     RETURNING id
   `;
@@ -988,6 +1010,11 @@ export type Order = {
   client_ip: string | null;
   client_user_agent: string | null;
   checkout_variant: string | null;
+  posthog_distinct_id: string | null;
+  posthog_session_id: string | null;
+  posthog_paid_at: Date | string | null;
+  posthog_purchase_uuid: string | null;
+  posthog_sent_at: Date | string | null;
   overdue_alert_level: number;
 };
 
@@ -1010,6 +1037,33 @@ export async function getOrderById(orderId: string): Promise<Order | null> {
   const sql = getSql();
   const rows = await sql`SELECT * FROM orders WHERE id = ${orderId}::uuid LIMIT 1`;
   return rows.length > 0 ? (rows[0] as unknown as Order) : null;
+}
+
+export async function getOrdersPendingPostHogPurchase(): Promise<Order[]> {
+  await ensureOrdersTable();
+  const rows = await getSql()`
+    SELECT * FROM orders
+    WHERE posthog_paid_at IS NOT NULL AND posthog_sent_at IS NULL
+      AND status IN ('paid', 'refunded')
+    ORDER BY posthog_paid_at
+    LIMIT 20
+  `;
+  return rows as unknown as Order[];
+}
+
+export async function markPostHogPurchaseSent(orderId: string) {
+  await getSql()`UPDATE orders SET posthog_sent_at = now()
+    WHERE id = ${orderId}::uuid AND posthog_sent_at IS NULL`;
+}
+
+export async function beginPostHogPurchaseAttempt(orderId: string): Promise<number | null> {
+  const [row] = await getSql()`
+    UPDATE orders
+    SET posthog_purchase_attempts = posthog_purchase_attempts + 1
+    WHERE id = ${orderId}::uuid AND posthog_purchase_uuid IS NOT NULL AND posthog_sent_at IS NULL
+    RETURNING posthog_purchase_attempts
+  `;
+  return row ? Number(row.posthog_purchase_attempts) : null;
 }
 
 export async function getAllOrders(): Promise<Order[]> {

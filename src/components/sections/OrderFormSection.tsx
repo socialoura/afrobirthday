@@ -5,7 +5,7 @@ import { useForm, useWatch, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Upload, X, Check, Loader2, Lock, ShieldCheck, Clock, RotateCcw, Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
-import { withPostHog } from "@/lib/posthogClient";
+import { getPostHogOrderContext, withPostHog } from "@/lib/posthogClient";
 import { cn, visitorCurrency, type CurrencyCode, PRICES, ORDER_DRAFT_STORAGE_KEY } from "@/lib/utils";
 import { useExchangeRates } from "@/lib/useExchangeRates";
 import { useLocale, useTranslations } from "next-intl";
@@ -278,6 +278,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   const [paypalError, setPaypalError] = useState<string | null>(null);
   const [musicFile, setMusicFile] = useState<File | null>(null);
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
+  const paymentStepStartedAt = useRef(0);
   // react-hook-form + zodResolver can populate a field's error the instant
   // it first mounts (e.g. the terms checkbox has no defaultValue), before
   // the user ever tried to submit. Only surface validation errors after a
@@ -737,7 +738,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         // at the payment step, as a generic payment error.
         setPhotoError(t("errors.photoUploadFailed"));
         captureEvent(ANALYTICS_EVENTS.PHOTO_UPLOAD_FAILED, {
-          reason: err instanceof Error ? err.message : String(err),
+          http_status: err instanceof Error ? Number(err.message.match(/\[(\d{3})\b/)?.[1]) || undefined : undefined,
           file_size_kb: Math.round(file.size / 1024),
           file_type: file.type || "(none)",
         });
@@ -883,7 +884,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   // fields on OTHER steps (e.g. termsAccepted) before the user ever sees them.
   const goToStep2 = () => {
     if (photoProcessing) return;
-    let ok = true;
+    const invalidFields: string[] = [];
 
     // Checked in the order the fields appear (message, e-mail, photo) so the
     // first failure is the one scrolled to.
@@ -893,11 +894,11 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     const messageValue = getValues("message") ?? "";
     if (messageValue.trim().length < 3) {
       setError("message", { type: "manual", message: t("errors.messageMin") });
-      ok = false;
+      invalidFields.push("message");
       firstInvalid ??= "order-message";
     } else if (messageValue.length > 100) {
       setError("message", { type: "manual", message: t("errors.messageMax") });
-      ok = false;
+      invalidFields.push("message");
       firstInvalid ??= "order-message";
     }
     // Trimmed: a trailing space from the phone keyboard's autocomplete made a
@@ -905,7 +906,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     const emailValue = (getValues("email") ?? "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
       setError("email", { type: "manual", message: t("errors.emailInvalid") });
-      ok = false;
+      invalidFields.push("email");
       firstInvalid ??= "order-email";
     } else if (emailValue !== getValues("email")) {
       setValue("email", emailValue);
@@ -913,20 +914,17 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
 
     if (!photo) {
       setPhotoError(t("alerts.photoMissing"));
-      ok = false;
+      invalidFields.push("photo");
       firstInvalid ??= "order-photo";
     } else {
       setPhotoError(null);
     }
 
-    if (!ok) {
+    if (invalidFields.length) {
+      captureEvent(ANALYTICS_EVENTS.ORDER_FORM_VALIDATION_FAILED, { step: 1, fields: invalidFields });
       if (firstInvalid) revealField(firstInvalid);
       return;
     }
-    // Identify as soon as the e-mail is known, not at the payment step: the
-    // events before and after the payment then share one person, which the
-    // Nov 2026 funnel analysis had to reconstruct by hand.
-    withPostHog((ph) => ph.identify(emailValue, { email: emailValue }));
     // A photo restored from the draft has not been uploaded yet: start now,
     // so it is ready by the payment step like a freshly picked one.
     if (photo && !photoUploadRef.current && !photoUrlRef.current) {
@@ -946,6 +944,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         new URL(linkValue);
       } catch {
         setError("musicLink", { type: "manual", message: t("errors.musicLinkInvalid") });
+        captureEvent(ANALYTICS_EVENTS.ORDER_FORM_VALIDATION_FAILED, { step: 2, fields: ["music_link"], reason: "invalid_url" });
         revealField("order-music-link");
         return;
       }
@@ -954,6 +953,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     // to dance to, and the server now rejects the order.
     if (musicOption === "custom" && !linkValue && !musicFile) {
       setError("musicLink", { type: "manual", message: t("errors.musicRequired") });
+      captureEvent(ANALYTICS_EVENTS.ORDER_FORM_VALIDATION_FAILED, { step: 2, fields: ["music"], reason: "required" });
       revealField("order-music-link");
       return;
     }
@@ -961,9 +961,11 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     // The true denominator for the payment step. checkout_initiated can't play
     // that role: on the card path it only fires once the PaymentIntent exists,
     // so everyone lost during the upload + round trip is invisible to it.
+    paymentStepStartedAt.current = performance.now();
+    const orderId = sessionOrderId();
     captureEvent(ANALYTICS_EVENTS.PAYMENT_STEP_VIEWED, {
-      payment_method: cardFallbackNotice ? "paypal" : "card",
-      checkout_variant: checkoutVariantFor(sessionOrderId()),
+      order_id: orderId,
+      checkout_variant: checkoutVariantFor(orderId),
       music_option: musicOption,
       delivery_method: deliveryMethod,
       total_price: totalPrice,
@@ -995,7 +997,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   };
 
   const redirectToPayPal = async (data: OrderFormData): Promise<boolean> => {
+    const orderId = sessionOrderId();
     if (!photo) {
+      captureEvent(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, { order_id: orderId, payment_method_type: "paypal", reason: "photo_missing" });
       setPhotoError(t("alerts.photoMissing"));
       setCurrentStep(1);
       setIsPaymentOpen(false);
@@ -1004,6 +1008,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     setPaypalError(null);
 
     captureEvent(ANALYTICS_EVENTS.CHECKOUT_INITIATED, {
+      order_id: orderId,
       payment_method: "paypal",
       music_option: musicOption,
       delivery_method: deliveryMethod,
@@ -1013,13 +1018,15 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       currency: localCurrency,
       ...(appliedPromo ? { promo_code: appliedPromo.code } : {}),
     });
-    withPostHog((ph) => ph.identify(data.email, { email: data.email }));
+    captureEvent(ANALYTICS_EVENTS.PAYMENT_SUBMITTED, { order_id: orderId, payment_method_type: "paypal", currency: localCurrency });
 
+    let stage = "upload";
+    let status: number | undefined;
     try {
-      const orderId = sessionOrderId();
       setCurrentOrderId(orderId);
       const { photoUrl, musicFileUrl } = await resolveUploadedFiles();
 
+      stage = "create_order";
       const response = await fetch("/api/paypal/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1037,11 +1044,13 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           // amount and falls back to USD if PayPal does not support it.
           currency: localCurrency,
           attribution: getAttributionPayload(),
+          posthog: getPostHogOrderContext(),
           locale: activeLocale,
           adsConsent: hasAdsConsent(),
           checkoutVariant: checkoutVariantFor(orderId),
         }),
       });
+      status = response.status;
 
       if (!response.ok) {
         const err = (await response.json().catch(() => null)) as { error?: string } | null;
@@ -1049,6 +1058,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       }
 
       const payload = (await response.json()) as { url?: string };
+      stage = "approval_url";
       if (!payload.url) throw new Error("PayPal approval URL missing");
       captureEvent(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED, {
         payment_method: "paypal",
@@ -1065,7 +1075,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       console.error("Checkout error:", error);
       captureEvent(ANALYTICS_EVENTS.PAYMENT_SETUP_FAILED, {
         payment_method: "paypal",
-        reason: error instanceof Error ? error.message : String(error),
+        order_id: orderId,
+        stage,
+        http_status: status,
         total_price: totalPrice,
         total_price_local: toCents(finalTotal),
         total_price_usd: toCents(finalTotalUsd),
@@ -1085,6 +1097,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       await handleSubmit(async (data) => {
         redirected = await redirectToPayPal(data);
       }, () => {
+        captureEvent(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, {
+          order_id: orderIdRef.current, payment_method_type: "paypal", reason: "form_invalid",
+        });
         setHasAttemptedSubmit(true);
         setPaypalError(t("alerts.genericError"));
       })();
@@ -1101,6 +1116,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
     setPaymentSetupError(null);
 
     paymentSetupInFlightRef.current = (async () => {
+      const orderId = sessionOrderId();
+      let stage = "upload";
+      let status: number | undefined;
       try {
         const { photoUrl, musicFileUrl } = await resolveUploadedFiles();
         // Read at call time, not watched: a watch here re-rendered the whole
@@ -1108,7 +1126,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         const email = getValues("email") ?? "";
         const message = getValues("message") ?? "";
 
-        const orderId = sessionOrderId();
+        stage = "create_intent";
         const response = await fetch("/api/create-payment-intent", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1128,17 +1146,20 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
             isExpress: deliveryMethod === "express",
             promoCode: appliedPromo?.code,
             attribution: getAttributionPayload(),
+            posthog: getPostHogOrderContext(),
             locale: activeLocale,
             adsConsent: hasAdsConsent(),
             checkoutVariant: checkoutVariantFor(orderId),
           }),
         });
+        status = response.status;
 
         if (!response.ok) {
           const err = (await response.json().catch(() => null)) as { error?: string } | null;
           throw new Error(err?.error ?? "Payment failed");
         }
 
+        stage = "intent_response";
         const payload = (await response.json()) as {
           clientSecret?: string;
           amount?: number;
@@ -1157,7 +1178,6 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         // people who never chose to pay — which is exactly what made the
         // conversion rate look like it collapsed when the payment step changed.
         // It fires on the pay click instead.
-        withPostHog((ph) => ph.identify(email, { email }));
 
         setCurrentOrderId(orderId);
         setAlipayAvailable(payload.paymentMethodTypes?.includes("alipay") ?? false);
@@ -1168,7 +1188,9 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
         // has to be told apart from an abandonment.
         captureEvent(ANALYTICS_EVENTS.PAYMENT_SETUP_FAILED, {
           payment_method: "card",
-          reason: err instanceof Error ? err.message : String(err),
+          order_id: orderId,
+          stage,
+          http_status: status,
           total_price: totalPrice,
           total_price_local: toCents(finalTotal),
           total_price_usd: toCents(finalTotalUsd),
@@ -1211,7 +1233,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       .then((stripe) => {
         if (!stripe) reportUnavailable("stripe_js_unavailable");
       })
-      .catch((err) => reportUnavailable(err instanceof Error ? err.message : "stripe_js_failed"));
+      .catch(() => reportUnavailable("stripe_js_failed"));
     return () => { cancelled = true; };
   }, [currentStep, cardFallbackNotice]);
 
@@ -1227,12 +1249,8 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
   const closePayment = useCallback(() => setIsPaymentOpen(false), []);
 
   const trackStripeCheckout = (method: "card" | "alipay") => {
-    captureEvent(ANALYTICS_EVENTS.PAYMENT_CTA_CLICKED, {
-      payment_method: method,
-      total_price_usd: toCents(finalTotalUsd),
-      currency: localCurrency,
-    });
     captureEvent(ANALYTICS_EVENTS.CHECKOUT_INITIATED, {
+      order_id: currentOrderId ?? sessionOrderId(),
       payment_method: method,
       checkout_variant: checkoutVariantFor(currentOrderId),
       music_option: musicOption,
@@ -1331,8 +1349,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
 
                 <textarea
                   id="order-message"
-                  {...register("message")}
-                  onFocus={trackOrderStarted}
+                  {...register("message", { onChange: trackOrderStarted })}
                   placeholder={t("message.placeholder")}
                   maxLength={100}
                   rows={3}
@@ -1359,8 +1376,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
                   type="email"
                   inputMode="email"
                   autoComplete="email"
-                  {...register("email")}
-                  onFocus={trackOrderStarted}
+                  {...register("email", { onChange: trackOrderStarted })}
                   placeholder={t("email.placeholder")}
                   className={cn(
                     "w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary bg-white/5 text-white placeholder:text-white/50 text-base h-12",
@@ -1876,6 +1892,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
       {(currentStep === 2 || isPaymentOpen) && (
         <CustomPaymentModal
           isOpen={isPaymentOpen}
+          stepStartedAt={paymentStepStartedAt.current}
           onClose={closePayment}
           clientSecret={preparedPayment?.clientSecret ?? null}
           getPreparedPayment={getPreparedPayment}
@@ -1884,7 +1901,7 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           productName={t("productName")}
           photoPreview={photoPreview}
           email={getValues("email") ?? ""}
-          orderId={currentOrderId}
+          orderId={currentOrderId ?? orderIdRef.current}
           value={finalTotal}
           valueUsd={finalTotalUsd}
           currency={localCurrency}
@@ -1900,9 +1917,10 @@ export default function OrderFormSection({ introduction }: { introduction?: Reac
           walletSlot={(lock) => (
             <WalletButtons
               isOpen={isPaymentOpen}
+              stepStartedAt={paymentStepStartedAt.current}
               amount={paymentAmount}
               getPreparedPayment={getPreparedPayment}
-              orderId={currentOrderId}
+              orderId={currentOrderId ?? orderIdRef.current}
               locale={activeLocale}
               value={finalTotal}
               valueUsd={finalTotalUsd}

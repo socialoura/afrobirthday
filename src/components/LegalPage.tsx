@@ -1,3 +1,4 @@
+import OrderCtaLink from "@/components/OrderCtaLink";
 import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -129,9 +130,9 @@ export default async function LegalPage({
 
         {content.cta && (
           <div className="text-center pt-8">
-            <Link href={{ pathname: "/", hash: "order" }} className="btn-primary inline-block">
+            <OrderCtaLink location="legal" className="btn-primary inline-block">
               {content.cta}
-            </Link>
+            </OrderCtaLink>
           </div>
         )}
       </div>

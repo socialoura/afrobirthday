@@ -21,6 +21,7 @@ import {
 import { formatStripeAmount, isSupportedCurrency, toStripeMinor } from "@/lib/currency";
 import { sendTelegramMessage } from "@/lib/telegramBot";
 import { sendOrderCreatedConversion } from "@/lib/openaiConversions";
+import { trackPaidOrder } from "@/lib/analyticsServer";
 
 /**
  * Everything that happens once per paid order, shared by the three paths that
@@ -73,7 +74,7 @@ export async function runPaidOrderSideEffects(
     );
   }
 
-  await sendOrderConfirmationEmail(order);
+  await Promise.all([sendOrderConfirmationEmail(order), trackPaidOrder(order)]);
 
   // Ad conversion before the slow media work, so it always goes out.
   await sendOrderCreatedConversion(order);

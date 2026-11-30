@@ -60,7 +60,7 @@ export default function ReactionReelsSection() {
                 className="fusion-reaction-card"
                 type="button"
                 aria-label={media("aria.play", { title })}
-                onClick={() => setClip({ title, poster: video.poster, src: video.src })}
+                onClick={() => setClip({ id: String(video.id), title, poster: video.poster, src: video.src })}
               >
                 <Image src={poster} alt="" fill sizes="(min-width: 1000px) 248px, 174px" />
                 <span className="fusion-reaction-play" aria-hidden="true" />
@@ -71,7 +71,7 @@ export default function ReactionReelsSection() {
         <button type="button" className="fusion-reaction-scroll fusion-reaction-prev" aria-label={t("previous")} onClick={() => scroll(-1)}><ChevronLeft aria-hidden="true" /></button>
         <button type="button" className="fusion-reaction-scroll fusion-reaction-next" aria-label={t("next")} onClick={() => scroll(1)}><ChevronRight aria-hidden="true" /></button>
       </div>
-      <FusionVideoDialog clip={clip} onClose={() => setClip(null)} />
+      <FusionVideoDialog clip={clip} location="reaction_reels" onClose={() => setClip(null)} />
     </section>
   );
 }

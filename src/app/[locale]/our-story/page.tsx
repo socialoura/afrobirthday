@@ -1,9 +1,9 @@
+import OrderCtaLink from "@/components/OrderCtaLink";
 import Image from "next/image";
 import { Heart, Globe, Users, Sparkles, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Link } from "@/i18n/navigation";
 import { buildAlternates } from "@/lib/seo";
 import StructuredData from "@/components/StructuredData";
 
@@ -173,10 +173,10 @@ export default async function OurStoryPage({
 
         <div className="text-center">
           <h3 className="heading-3 mb-4 text-white">{t("cta.title")}</h3>
-          <Link href={{ pathname: "/", hash: "order" }} className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
+          <OrderCtaLink location="our_story" className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
             {t("cta.button")}
             <ChevronRight size={20} />
-          </Link>
+          </OrderCtaLink>
         </div>
       </div>
     </div>

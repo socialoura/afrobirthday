@@ -1,9 +1,9 @@
+import OrderCtaLink from "@/components/OrderCtaLink";
 import Image from "next/image";
 import { Mail, Instagram } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Link } from "@/i18n/navigation";
 import { buildAlternates } from "@/lib/seo";
 import StructuredData from "@/components/StructuredData";
 
@@ -104,9 +104,9 @@ export default async function AboutPage({
           </section>
 
           <div className="text-center">
-            <Link href={{ pathname: "/", hash: "order" }} className="btn-primary inline-block">
+            <OrderCtaLink location="about" className="btn-primary inline-block">
               {t("cta")}
-            </Link>
+            </OrderCtaLink>
           </div>
         </div>
       </div>

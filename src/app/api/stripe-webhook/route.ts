@@ -74,7 +74,7 @@ export async function POST(request: Request) {
 
       await ensureOrdersTable();
 
-      if (orderId && session.payment_status === "paid") {
+      if (orderId && session.livemode && session.payment_status === "paid") {
         const paymentIntentId = (session.payment_intent as string | null) ?? null;
         const claimed = await markOrderPaid(orderId, paymentIntentId);
         const order = claimed ? await getOrderById(orderId) : null;

@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
     const { locale } = orderRequestContext(request, body);
     const storefrontLocale = locale ?? "en";
     const returnUrl = `${origin}/paypal/success?orderId=${encodeURIComponent(orderId)}&locale=${storefrontLocale}`;
-    const cancelUrl = `${origin}/${storefrontLocale}#order`;
+    const cancelUrl = `${origin}/${storefrontLocale}?payment_return=paypal_cancelled#order`;
 
     const { paypalOrderId, approveUrl } = await createPayPalOrder({
       orderId,

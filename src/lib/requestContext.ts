@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { locales } from "@/i18n/config";
 import { parseCheckoutVariant } from "@/lib/checkoutVariant";
+import { sanitizePostHogOrderContext } from "@/lib/posthogOrderContext";
 
 /**
  * Per-request details stored on an order for ad measurement. IP, user agent
@@ -28,5 +29,6 @@ export function orderRequestContext(request: NextRequest, body: Record<string, u
     clientIp: clientIp?.slice(0, 64),
     clientUserAgent: request.headers.get("user-agent")?.slice(0, 400) ?? undefined,
     checkoutVariant: parseCheckoutVariant(body.checkoutVariant),
+    posthog: sanitizePostHogOrderContext(body.posthog),
   };
 }

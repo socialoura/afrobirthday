@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { ORDER_DRAFT_STORAGE_KEY } from "@/lib/utils";
-import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
+import { ANALYTICS_EVENTS, forwardToAdPlatforms } from "@/lib/analyticsEvents";
 import { clearPhotoDraft } from "@/lib/photoDraft";
 
 type OrderSummary = { status: string; value: number; currency: string; valueUsd: number };
@@ -54,7 +54,7 @@ export default function PostHogPurchaseCompleted() {
     }
     clearPhotoDraft();
 
-    const key = `posthog_purchase_sent_${orderId}`;
+    const key = `posthog_purchase_sent_${orderId}`; // Keep the existing browser conversion deduplication key.
     try {
       if (window.localStorage.getItem(key) === "1") return;
     } catch {
@@ -64,7 +64,7 @@ export default function PostHogPurchaseCompleted() {
     let cancelled = false;
     fetchPaidSummary(orderId).then((summary) => {
       if (cancelled || !summary) return;
-      captureEvent(ANALYTICS_EVENTS.ORDER_COMPLETED, {
+      forwardToAdPlatforms(ANALYTICS_EVENTS.ORDER_COMPLETED, {
         order_id: orderId,
         value: summary.value,
         currency: summary.currency,

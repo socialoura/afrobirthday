@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { siteMedia } from "@/lib/siteMedia";
-import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
+import { trackPreviewPlayback } from "@/lib/videoAnalytics";
 
 const videos = [
   {
@@ -40,7 +40,6 @@ export default function ShowcasePlayer() {
   const t = useTranslations("ProductShowcase");
   const [activeVideo, setActiveVideo] = useState<number | null>(null);
   const playVideo = (index: number) => {
-    captureEvent(ANALYTICS_EVENTS.SHOWCASE_VIDEO_PLAYED, { index });
     setActiveVideo(index);
   };
 
@@ -52,6 +51,7 @@ export default function ShowcasePlayer() {
         {activeVideo !== null ? (
           <video
             key={videos[activeVideo].src}
+            onPlaying={(event) => trackPreviewPlayback(event.currentTarget, "showcase", String(activeVideo + 1))}
             poster={videos[activeVideo].poster}
             controls
             autoPlay

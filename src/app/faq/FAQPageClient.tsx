@@ -1,7 +1,7 @@
 "use client";
 
+import OrderCtaLink from "@/components/OrderCtaLink";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 type FAQItemContent = { question: string; answer: string };
@@ -54,10 +54,10 @@ export default function FAQPageClient({ extraItems = [] }: { extraItems?: FAQIte
             </a>
           </div>
 
-          <Link href={{ pathname: "/", hash: "order" }} className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
+          <OrderCtaLink location="faq" className="btn-primary text-lg px-8 py-4 inline-flex items-center gap-2">
             {t("cta")}
             <ChevronRight size={20} />
-          </Link>
+          </OrderCtaLink>
         </div>
       </div>
     </div>

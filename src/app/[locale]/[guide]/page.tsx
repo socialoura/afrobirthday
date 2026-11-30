@@ -1,3 +1,4 @@
+import OrderCtaLink from "@/components/OrderCtaLink";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -72,7 +73,7 @@ export default async function FusionGuidePage({ params }: Props) {
           <div>
             <h1>{content.title}</h1>
             <p>{content.introduction}</p>
-            <Link href={`/${locale}#order`} className="btn-primary">{t("personalize")}</Link>
+            <OrderCtaLink location="guide_hero" className="btn-primary">{t("personalize")}</OrderCtaLink>
           </div>
           {example ? (
             <figure>
@@ -107,7 +108,7 @@ export default async function FusionGuidePage({ params }: Props) {
 
       <FusionGuideDirectory locale={locale} guides={related} related />
       <footer className="section-container fusion-guide-bottom">
-        <Link href={`/${locale}#order`} className="btn-primary">{t("order")}</Link>
+        <OrderCtaLink location="guide_footer" className="btn-primary">{t("order")}</OrderCtaLink>
       </footer>
     </article>
   );

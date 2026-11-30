@@ -72,7 +72,6 @@ export default function PayPalSuccessClient() {
       captureEvent(ANALYTICS_EVENTS.PAYMENT_SUCCEEDED, {
         payment_method_type: "paypal",
         order_id: orderId,
-        paypal_order_id: token,
         ...(data?.value != null ? { value: data.value } : {}),
         ...(data?.valueUsd != null ? { value_usd: data.valueUsd } : {}),
         currency: data?.currency ?? "USD",
@@ -84,7 +83,8 @@ export default function PayPalSuccessClient() {
       captureEvent(ANALYTICS_EVENTS.PAYMENT_FAILED, {
         payment_method_type: "paypal",
         order_id: orderId,
-        reason: e instanceof Error ? e.message : String(e),
+        stage: "paypal_capture",
+        error_code: "capture_failed",
       });
       setError(e instanceof Error ? e.message : "PayPal capture failed");
     }
@@ -124,7 +124,8 @@ export default function PayPalSuccessClient() {
               <button type="button" onClick={retry} disabled={retrying} className="btn-primary inline-flex disabled:opacity-60">
                 {copy.retry}
               </button>
-              <a href={`/${locale}#order`} className="btn-secondary inline-flex">
+              <a href={`/${locale}#order`} className="btn-secondary inline-flex"
+                onClick={() => captureEvent(ANALYTICS_EVENTS.ORDER_CTA_CLICKED, { location: "paypal_return" })}>
                 {copy.back}
               </a>
             </div>

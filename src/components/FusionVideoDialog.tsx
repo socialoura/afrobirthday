@@ -3,17 +3,19 @@
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { ANALYTICS_EVENTS, captureEvent } from "@/lib/analyticsEvents";
+import { trackPreviewPlayback } from "@/lib/videoAnalytics";
 
 export type FusionClip = {
   title: string;
   src: string;
   poster: string;
+  id: string;
   description?: string;
 };
 
-export default function FusionVideoDialog({ clip, onClose }: {
+export default function FusionVideoDialog({ clip, location, onClose }: {
   clip: FusionClip | null;
+  location: string;
   onClose: () => void;
 }) {
   const t = useTranslations("ProductShowcase");
@@ -25,7 +27,6 @@ export default function FusionVideoDialog({ clip, onClose }: {
     if (!clip || dialog.current?.open) return;
     document.querySelector<HTMLVideoElement>(".fusion-hero-media video")?.pause();
     dialog.current?.showModal();
-    captureEvent(ANALYTICS_EVENTS.SHOWCASE_VIDEO_PLAYED, { title: clip.title });
     player.current?.play().catch(() => {});
   }, [clip]);
 
@@ -51,7 +52,8 @@ export default function FusionVideoDialog({ clip, onClose }: {
             </button>
           </div>
           {clip.description && <p className="fusion-gallery-detail">{clip.description}</p>}
-          <video ref={player} src={clip.src} poster={clip.poster} controls playsInline aria-label={clip.title} />
+          <video ref={player} src={clip.src} poster={clip.poster} controls playsInline aria-label={clip.title}
+            onPlaying={(event) => trackPreviewPlayback(event.currentTarget, location, clip.id)} />
         </div>
       )}
     </dialog>

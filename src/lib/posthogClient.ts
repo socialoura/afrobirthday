@@ -2,6 +2,7 @@ import type { PostHog } from "posthog-js";
 import { redactUrlProperties } from "@/lib/redactUrl";
 import { CONSENT_EVENT, hasAdsConsent } from "@/lib/consent";
 import { isOperatorPage } from "@/lib/pageSettled";
+import { sanitizePostHogOrderContext } from "@/lib/posthogOrderContext";
 
 /**
  * PostHog, loaded once the page has settled (see pageSettled.ts) instead of
@@ -41,6 +42,14 @@ let instance: PostHog | null = null;
 let loading: Promise<void> | null = null;
 let landingPageviewSent = false;
 const pending: Array<(ph: PostHog) => void> = [];
+
+export function getPostHogOrderContext() {
+  if (!instance) return null;
+  return sanitizePostHogOrderContext({
+    distinctId: instance.get_distinct_id(),
+    sessionId: instance.get_session_id(),
+  });
+}
 
 export function withPostHog(fn: (ph: PostHog) => void): void {
   if (typeof window === "undefined" || !token) return;
@@ -103,6 +112,9 @@ export function loadPostHog(): Promise<void> {
       // the visit began and possibly after a queued click: date it to the
       // navigation itself, or funnels would see the click before the view.
       before_send: (event) => {
+        // Old storefront versions identified the browser with the customer's email.
+        // Drop queued events for that identity until it has been reset.
+        if (event && String(event.properties?.distinct_id ?? "").includes("@")) return null;
         if (event && event.event === "$pageview" && !landingPageviewSent) {
           landingPageviewSent = true;
           event.timestamp = new Date(performance.timeOrigin);
@@ -111,6 +123,7 @@ export function loadPostHog(): Promise<void> {
       },
 
       loaded: (ph) => {
+        if (ph.get_distinct_id().includes("@")) ph.reset();
         if (process.env.NODE_ENV === "development") ph.debug();
       },
     });

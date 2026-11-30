@@ -46,6 +46,7 @@ type PaymentLock = {
 
 interface CustomPaymentModalProps {
   isOpen: boolean;
+  stepStartedAt: number;
   onClose: () => void;
   clientSecret: string | null;
   getPreparedPayment: () => Promise<PreparedPayment | null>;
@@ -122,11 +123,11 @@ const cardElementOptions = {
 };
 
 type PaymentFormProps = Pick<CustomPaymentModalProps,
-  "isOpen" | "clientSecret" | "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit" | "alipayAvailable" | "getPreparedPayment" | "amountMinor"
+  "isOpen" | "stepStartedAt" | "clientSecret" | "orderId" | "value" | "valueUsd" | "currency" | "onSuccess" | "successPath" | "onStripeSubmit" | "alipayAvailable" | "getPreparedPayment" | "amountMinor"
 > & PaymentLock & { formId: string; processing: boolean; onCardReady: () => void; onCardLoadError: () => void };
 
 function PaymentForm({
-  isOpen, clientSecret, orderId, value, valueUsd, currency, onSuccess, successPath,
+  isOpen, stepStartedAt, clientSecret, orderId, value, valueUsd, currency, onSuccess, successPath,
   formId, processing, beginPayment, finishPayment, onStripeSubmit, alipayAvailable, onCardReady, onCardLoadError, getPreparedPayment, amountMinor,
 }: PaymentFormProps) {
   const t = useTranslations("PaymentModal");
@@ -136,7 +137,7 @@ function PaymentForm({
   const [mountedAt] = useState(() => performance.now());
   const [cardReadyAt, setCardReadyAt] = useState<number | null>(null);
   const reportedMount = useRef(false);
-  const reportedReady = useRef(false);
+  const reportedReadyFor = useRef<number | null>(null);
 
   const track = useCallback(
     (event: AnalyticsEvent, fields: Record<string, unknown> = {}) => captureEvent(event, {
@@ -146,28 +147,39 @@ function PaymentForm({
   );
 
   useEffect(() => {
-    if (!isOpen || !clientSecret) return;
+    if (!isOpen) return;
     if (!reportedMount.current) {
       reportedMount.current = true;
       track(ANALYTICS_EVENTS.PAYMENT_FORM_MOUNTED);
     }
-    if (cardReadyAt !== null && !reportedReady.current) {
-      reportedReady.current = true;
-      track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, { ms_to_ready: Math.round(cardReadyAt - mountedAt) });
+    if (cardReadyAt !== null && reportedReadyFor.current !== stepStartedAt) {
+      reportedReadyFor.current = stepStartedAt;
+      track(ANALYTICS_EVENTS.PAYMENT_ELEMENT_READY, {
+        element: "card",
+        ms_to_ready: Math.round(cardReadyAt - mountedAt),
+        ms_since_payment_step: Math.round(Math.max(performance.now() - stepStartedAt, 0)),
+      });
     }
-  }, [cardReadyAt, clientSecret, isOpen, mountedAt, track]);
+  }, [cardReadyAt, isOpen, mountedAt, stepStartedAt, track]);
 
   async function confirm(method: StripeMethod) {
-    if (!isOpen || !stripe || !elements || !beginPayment()) return;
+    const methodContext = { payment_method_type: method };
+    track(ANALYTICS_EVENTS.PAYMENT_CTA_CLICKED, methodContext);
+    if (!isOpen || !stripe || !elements || !beginPayment()) {
+      track(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, { ...methodContext, reason: "checkout_unavailable" });
+      return;
+    }
     setError(null);
     onStripeSubmit(method);
     let finished = false;
     try {
       const intent = await getPreparedPayment();
       if (!intent || intent.amount !== amountMinor) {
+        track(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, { ...methodContext, reason: intent ? "amount_changed" : "intent_unavailable" });
         setError(t("errors.generic"));
         return;
       }
+      track(ANALYTICS_EVENTS.PAYMENT_SUBMITTED, methodContext);
       if (method === "alipay") {
         track(ANALYTICS_EVENTS.PAYMENT_REDIRECT_STARTED, { payment_method_type: "alipay" });
         const redirect = await stripe.confirmAlipayPayment(intent.clientSecret, {
@@ -182,7 +194,6 @@ function PaymentForm({
         return;
       }
 
-      track(ANALYTICS_EVENTS.PAYMENT_SUBMITTED);
       const card = elements.getElement(CardNumberElement);
       if (!card) {
         track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "validation", error_code: "card_element_missing" });
@@ -244,7 +255,10 @@ function PaymentForm({
                   setCardReadyAt(performance.now());
                   onCardReady();
                 }}
-                onLoadError={onCardLoadError}
+                onLoadError={() => {
+                  track(ANALYTICS_EVENTS.PAYMENT_FAILED, { stage: "render", error_code: "stripe_element_load_error" });
+                  onCardLoadError();
+                }}
               />
             </div>
           </div>
@@ -311,8 +325,11 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   }, []);
 
   const requestClose = useCallback(() => {
-    if (!processingRef.current) onClose();
-  }, [onClose]);
+    if (!processingRef.current) {
+      captureEvent(ANALYTICS_EVENTS.PAYMENT_CANCELLED, { order_id: props.orderId, stage: "checkout_closed" });
+      onClose();
+    }
+  }, [onClose, props.orderId]);
 
   useEffect(() => {
     let active = true;
@@ -361,13 +378,19 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
   }, [isOpen, requestClose]);
 
   async function startPayPal() {
-    if (!beginPayment()) return;
+    const context = { order_id: props.orderId, payment_method_type: "paypal", currency: props.currency };
+    captureEvent(ANALYTICS_EVENTS.PAYMENT_CTA_CLICKED, context);
+    if (!beginPayment()) {
+      captureEvent(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, { ...context, reason: "another_payment_in_progress" });
+      return;
+    }
     setPayPalProcessing(true);
     setPaypalCallError(false);
     let redirected = false;
     try {
       redirected = await onPayPal();
     } catch {
+      captureEvent(ANALYTICS_EVENTS.PAYMENT_FAILED, { ...context, stage: "paypal_start", error_code: "unexpected_error" });
       setPaypalCallError(true);
     } finally {
       if (!redirected) {
@@ -404,7 +427,7 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
         <div className="fusion-checkout-body">
           <div className="fusion-payment-recap">
             <Image src={photoPreview || "/fusion/hero-team.webp"} width={55} height={55} alt="" unoptimized />
-            <div><strong>{productName}</strong><span>{email}</span></div>
+            <div><strong>{productName}</strong><span className="ph-mask">{email}</span></div>
             <b>{amount}</b>
           </div>
           <div className="fusion-payment-fields">
@@ -436,7 +459,12 @@ export default function CustomPaymentModal(props: CustomPaymentModalProps) {
         <footer className="fusion-checkout-footer">
           {!cardUnavailable && (
             <button className="fusion-payment-submit" type={stripeFormReady ? "submit" : "button"}
-              form={stripeFormReady ? formId : undefined} onClick={retryStripe ? onRetry : undefined}
+              form={stripeFormReady ? formId : undefined} onClick={retryStripe ? () => {
+                const context = { order_id: props.orderId, payment_method_type: "card" };
+                captureEvent(ANALYTICS_EVENTS.PAYMENT_CTA_CLICKED, context);
+                captureEvent(ANALYTICS_EVENTS.PAYMENT_BLOCKED_NOT_READY, { ...context, reason: "setup_retry" });
+                onRetry();
+              } : undefined}
               disabled={processing || unavailable}>
               {(processing && !paypalProcessing) || unavailable ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> :
                 <Lock size={17} aria-hidden="true" />}
