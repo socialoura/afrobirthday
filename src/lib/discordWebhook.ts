@@ -289,11 +289,16 @@ export async function notifyOrderPaid(params: {
     }
   };
 
-  // The VPS downloads independently of the payment function's 60s lifetime.
+  // Spotify is resolved inline; other supported links use the VPS queue.
   // A customer's MP3 or a previously saved download never needs re-fetching.
-  const musicPromise = (async () => {
+  const musicPromise = (async (): Promise<{ queued: boolean; url?: string; error?: string }> => {
     if (order.music_option !== "custom" || !order.music_link || order.music_file_url || order.downloaded_music_url) return { queued: false, error: undefined };
-    const { queueMusicDownload } = await import("@/lib/musicDownloader");
+    const { isSpotifyLink, queueMusicDownload, storeSpotifyTrack } = await import("@/lib/musicDownloader");
+    if (isSpotifyLink(order.music_link)) {
+      const result = await storeSpotifyTrack(order.music_link, order.id);
+      if (result.url) await persistMedia({ downloadedMusicUrl: result.url });
+      return result;
+    }
     return queueMusicDownload(order.music_link, order.id);
   })();
 
@@ -325,7 +330,7 @@ export async function notifyOrderPaid(params: {
   });
 
 
-  // Bound the voiceover wait. Music queueing has its own eight-second timeout.
+  // Music runs concurrently; both its queue and inline Spotify I/O have shorter deadlines.
   let deadlineTimer: ReturnType<typeof setTimeout>;
   const deadline = new Promise<"timeout">((resolve) => {
     deadlineTimer = setTimeout(() => resolve("timeout"), MEDIA_DEADLINE_MS);
@@ -339,7 +344,7 @@ export async function notifyOrderPaid(params: {
     ? { ok: false, reason: "timeout", detail: "vocal encore en cours" }
     : voiceRace;
   const musicResult = await musicPromise;
-  const downloadedMusicUrl = order.downloaded_music_url || null;
+  const downloadedMusicUrl = order.downloaded_music_url || musicResult.url || null;
 
   const voiceoverUrl = voiceover.ok ? voiceover.url : null;
   await sendOrderPaidDiscord({ ...params, downloadedMusicUrl, voiceoverUrl });

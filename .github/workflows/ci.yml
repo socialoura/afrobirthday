@@ -25,6 +25,7 @@ jobs:
       # `next lint` no longer exists in Next 16: run the offline regression checks instead.
       - name: Regression checks
         run: |
+          node scripts/check-music.mjs
           node scripts/check-telegram-music.mjs
           npm run check:redaction
           npm run check:faq

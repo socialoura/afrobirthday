@@ -11,12 +11,19 @@ function secret(): string {
   return value;
 }
 
+// Spotify hosts (including short links and unsupported album URLs) must never
+// go into the legacy queue. Only canonical track URLs can contact the converter.
+export function isSpotifyLink(link: string): boolean {
+  try { return /(^|\.)(spotify\.com|spotify\.link)$/.test(new URL(link).hostname); }
+  catch { return false; }
+}
+
 export function supportedMusicLink(link: string): boolean {
   try {
     const url = new URL(link);
     if (url.protocol !== "https:" || url.username || url.password || url.port || link.length > 2048) return false;
     const host = url.hostname.replace(/^www\./, "").replace(/^m\./, "");
-    return ["youtube.com", "music.youtube.com", "youtu.be", "open.spotify.com", "spotify.com", "spotify.link", "soundcloud.com", "on.soundcloud.com"].includes(host)
+    return ["youtube.com", "music.youtube.com", "youtu.be", "soundcloud.com", "on.soundcloud.com"].includes(host)
       || /^[a-z0-9-]+\.bandcamp\.com$/.test(host);
   } catch { return false; }
 }
@@ -46,6 +53,24 @@ export function verifyMusicResult(request: Request, body: string): boolean {
 
 export function musicJobUrl(orderId: string, jobId: string): string {
   return publicUrlForKey(`orders/music/${orderId}-${jobId}.mp3`);
+}
+
+export async function storeSpotifyTrack(link: string, orderId: string): Promise<{ queued: false; url?: string; error?: string }> {
+  if (process.env.DISABLE_MUSIC_AUTO_DOWNLOAD === "true" || !UUID.test(orderId)) return { queued: false, error: "Téléchargement Spotify indisponible" };
+  try {
+    const { downloadSpotifyAudio, SPOTIFY_BUDGET_MS } = await import("@/lib/spotifyAudio");
+    const signal = AbortSignal.timeout(SPOTIFY_BUDGET_MS);
+    const { bytes } = await downloadSpotifyAudio(link, signal);
+    const { uploadUrl, publicUrl } = signedUploadUrl(`orders/music/${orderId}-${randomUUID()}.mp3`, bytes.length, 60);
+    const response = await fetch(uploadUrl, {
+      method: "PUT", headers: { "Content-Type": "audio/mpeg" }, body: new Blob([new Uint8Array(bytes)]),
+      signal, redirect: "error", cache: "no-store",
+    });
+    if (!response.ok) throw Error("Upload rejected");
+    return { queued: false, url: publicUrl };
+  } catch {
+    return { queued: false, error: "Spotify indisponible — demander au client le fichier audio" };
+  }
 }
 
 export async function queueMusicDownload(musicLink: string, orderId: string): Promise<{ queued: boolean; jobId?: string; error?: string }> {
