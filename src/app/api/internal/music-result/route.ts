@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrderById, setOrderMedia } from "@/lib/db";
 import { musicJobUrl, UUID, verifyMusicResult } from "@/lib/musicDownloader";
-import { sendTelegramAudio, sendTelegramMessage } from "@/lib/telegramBot";
+import { sendOrderAudio as sendTelegramAudio, sendOrderMessage as sendTelegramMessage } from "@/lib/telegramBot";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

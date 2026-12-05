@@ -89,27 +89,29 @@ async function emailNotificationFailure(order: Order, provider: string, amountLa
   }
 }
 
-export type TelegramReceipt = { ok: boolean; messageId?: number; botUsername?: string; chatId?: string | number };
+export type TelegramReceipt = { ok: boolean; messageId?: number; threadId?: number; botUsername?: string; chatId?: string | number };
 
 async function telegramReceipt(response: Response | null): Promise<TelegramReceipt> {
   if (!response?.ok) return { ok: false };
   try {
     const data = await response.json();
     if (data.ok !== true || !data.result?.message_id) return { ok: false };
-    return { ok: true, messageId: data.result.message_id, botUsername: data.result.from?.username, chatId: data.result.chat?.id };
+    return { ok: true, messageId: data.result.message_id, threadId: data.result.message_thread_id, botUsername: data.result.from?.username, chatId: data.result.chat?.id };
   } catch { return { ok: false }; }
 }
 
 export async function sendTelegramMessage(
   text: string,
   chatId?: string,
-  parseMode: "HTML" | "MarkdownV2" = "HTML"
+  parseMode: "HTML" | "MarkdownV2" = "HTML",
+  threadId?: number
 ) {
   const targetChat = chatId || getChatId();
   if (!targetChat) return { ok: false };
 
   return telegramReceipt(await telegramRequest("sendMessage", {
     chat_id: targetChat,
+    message_thread_id: threadId,
     text,
     parse_mode: parseMode,
     disable_web_page_preview: true,
@@ -119,13 +121,15 @@ export async function sendTelegramMessage(
 export async function sendTelegramPhoto(
   photoUrl: string,
   caption: string,
-  chatId?: string
+  chatId?: string,
+  threadId?: number
 ) {
   const targetChat = chatId || getChatId();
   if (!targetChat) return;
 
   await telegramRequest("sendPhoto", {
     chat_id: targetChat,
+    message_thread_id: threadId,
     photo: photoUrl,
     caption,
     parse_mode: "HTML",
@@ -135,18 +139,29 @@ export async function sendTelegramPhoto(
 export async function sendTelegramAudio(
   audioUrl: string,
   caption: string,
-  chatId?: string
+  chatId?: string,
+  threadId?: number
 ) {
   const targetChat = chatId || getChatId();
   if (!targetChat) return { ok: false };
 
   return telegramReceipt(await telegramRequest("sendAudio", {
     chat_id: targetChat,
+    message_thread_id: threadId,
     audio: audioUrl,
     caption,
     parse_mode: "HTML",
   }));
 }
+
+// Only paid-order messages opt in; bot replies and other alerts keep their destination.
+function ordersThread() {
+  const id = Number(process.env.TELEGRAM_ORDERS_THREAD_ID);
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+}
+export const sendOrderMessage = (text: string) => sendTelegramMessage(text, undefined, "HTML", ordersThread());
+export const sendOrderAudio = (url: string, caption: string) => sendTelegramAudio(url, caption, undefined, ordersThread());
+const sendOrderPhoto = (url: string, caption: string) => sendTelegramPhoto(url, caption, undefined, ordersThread());
 
 function escapeHtml(text: string): string {
   return text
@@ -254,7 +269,8 @@ export async function sendNewOrderNotification(params: {
   }
 
   // Send main text message
-  const receipt = await sendTelegramMessage(message);
+  const receipt = await sendOrderMessage(message);
+  if (receipt.ok) console.info("Telegram paid-order receipt", { orderId: order.id, messageId: receipt.messageId, threadId: receipt.threadId });
   if (!receipt.ok) await emailNotificationFailure(order, provider, amountLabel);
 
   // The customer message goes out on its own so the whole thing can be copied
@@ -262,7 +278,7 @@ export async function sendNewOrderNotification(params: {
   // sent even when there is no message, because the provider needs the remark
   // either way.
   const customerMessage = order.message?.trim();
-  await sendTelegramMessage(
+  await sendOrderMessage(
     customerMessage
       ? `${escapeHtml(customerMessage)}\n${VIDEO_REMARK}`
       : VIDEO_REMARK
@@ -270,7 +286,7 @@ export async function sendNewOrderNotification(params: {
 
   // Send photo if available
   if (order.photo_url) {
-    await sendTelegramPhoto(
+    await sendOrderPhoto(
       order.photo_url,
       `🖼️ Photo pour la commande <code>${order.id.slice(0, 8)}</code>`
     );
@@ -278,7 +294,7 @@ export async function sendNewOrderNotification(params: {
 
   // Send voiceover audio if available
   if (voiceoverUrl) {
-    await sendTelegramAudio(
+    await sendOrderAudio(
       voiceoverUrl,
       `🗣️ Voiceover — <code>${order.id.slice(0, 8)}</code>`
     );
@@ -286,7 +302,7 @@ export async function sendNewOrderNotification(params: {
 
   // Send the music whether it came from a link or a customer upload.
   if (musicUrl) {
-    await sendTelegramAudio(
+    await sendOrderAudio(
       musicUrl,
       `🎵 Musique — <code>${order.id.slice(0, 8)}</code>`
     );
@@ -300,7 +316,7 @@ export async function sendLateVoiceoverNotification(
 ) {
   const short = order.id.slice(0, 8);
   if (voiceover.ok) {
-    await sendTelegramAudio(
+    await sendOrderAudio(
       voiceover.url,
       `🗣️ Voiceover (arrivé en retard) — <code>${short}</code>`
     );
@@ -315,7 +331,7 @@ export async function sendLateVoiceoverNotification(
 `;
   }
   message += `Relancer : <code>/vocal ${short}</code>`;
-  await sendTelegramMessage(message);
+  await sendOrderMessage(message);
 }
 
 export async function sendOverdueAlerts(overdueOrders: Order[]) {

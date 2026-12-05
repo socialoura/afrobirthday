@@ -30,6 +30,7 @@ process.env.TELEGRAM_BOT_TOKEN = "local-notification-test";
 process.env.TELEGRAM_CHAT_ID = "local-test-chat";
 delete process.env.ADMIN_TOKEN_SECRET;
 delete process.env.DATABASE_URL;
+process.env.TELEGRAM_ORDERS_THREAD_ID = "987";
 
 const originalFetch = globalThis.fetch;
 const requests = [];
@@ -90,6 +91,7 @@ try {
         voiceover: { ok: true, url: voice },
         downloadedMusicUrl: test.downloadedMusicUrl,
       });
+      assert.ok(requests.length && requests.every(r => r.body.message_thread_id === 987), "toutes les pièces dans Commandes");
       const music = requests.filter((r) => r.method === "sendAudio" && r.body.caption.startsWith("🎵 Musique"));
       assert.equal(music.length, test.expected ? 1 : 0, "exactement une pièce jointe musicale si un MP3 existe");
       const summary = requests.find((r) => r.method === "sendMessage").body.text;
