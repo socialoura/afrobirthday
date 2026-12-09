@@ -31,7 +31,8 @@ export default function AdminLoginPage() {
       }
 
       localStorage.setItem("adminToken", data.token);
-      router.push("/admin/dashboard");
+      const reference = new URLSearchParams(window.location.search).get("order") ?? "";
+      router.push(/^[a-f0-9]{8}$/i.test(reference) ? `/admin/dashboard?order=${reference}` : "/admin/dashboard");
     } catch {
       setError("Network error");
     } finally {

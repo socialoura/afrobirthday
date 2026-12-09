@@ -2,6 +2,7 @@ import type { Order } from "@/lib/db";
 import type { VoiceoverResult } from "@/lib/voiceover";
 import { describeVoiceoverFailure } from "@/lib/voiceover";
 import { createUploadToken } from "@/lib/auth";
+import { formatProductionMessage } from "@/lib/productionMessage";
 import { resolveNotificationUrl } from "@/lib/siteUrl";
 
 const TELEGRAM_API = "https://api.telegram.org/bot";
@@ -178,11 +179,6 @@ function formatOrderAge(createdAt: string): string {
   return `${days}j ${hours % 24}h`;
 }
 
-// Standing instructions for the video provider, appended to every customer
-// message so the operator forwards one block instead of retyping them per order.
-const VIDEO_REMARK = `remark: blue pants   danse
-kiss photo`;
-
 export async function sendNewOrderNotification(params: {
   order: Order;
   provider: "Stripe" | "PayPal";
@@ -277,12 +273,7 @@ export async function sendNewOrderNotification(params: {
   // into WeChat in one tap, standing instructions for the video included. It is
   // sent even when there is no message, because the provider needs the remark
   // either way.
-  const customerMessage = order.message?.trim();
-  await sendOrderMessage(
-    customerMessage
-      ? `${escapeHtml(customerMessage)}\n${VIDEO_REMARK}`
-      : VIDEO_REMARK
-  );
+  await sendOrderMessage(escapeHtml(formatProductionMessage(order.message)));
 
   // Send photo if available
   if (order.photo_url) {

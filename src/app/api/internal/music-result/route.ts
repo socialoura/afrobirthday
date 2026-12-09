@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrderById, setOrderMedia } from "@/lib/db";
 import { musicJobUrl, UUID, verifyMusicResult } from "@/lib/musicDownloader";
+import { notifyOpenBotOrderMedia } from "@/lib/openbotOrders";
 import { sendOrderAudio as sendTelegramAudio, sendOrderMessage as sendTelegramMessage } from "@/lib/telegramBot";
 
 export const runtime = "nodejs";
@@ -22,7 +23,10 @@ export async function POST(request: Request) {
     }
     const short = order.id.slice(0, 8);
     if (result.result === "failed") {
-      const response = await sendTelegramMessage(`⚠️ <b>MP3 MANQUANT</b> — <code>${short}</code>\nLe téléchargement du lien est bloqué ou aucun morceau complet correspondant n'a été trouvé. Récupération manuelle nécessaire ; ne pas lancer la production sans la musique.`);
+      const [response] = await Promise.all([
+        sendTelegramMessage(`⚠️ <b>MP3 MANQUANT</b> — <code>${short}</code>\nLe téléchargement du lien est bloqué ou aucun morceau complet correspondant n'a été trouvé. Récupération manuelle nécessaire ; ne pas lancer la production sans la musique.`),
+        notifyOpenBotOrderMedia(order.id, "music", null, result.jobId),
+      ]);
       return response?.ok
         ? NextResponse.json({ ok: true, alerted: true })
         : NextResponse.json({ error: "Alert delivery failed" }, { status: 503 });
@@ -35,7 +39,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Audio not ready" }, { status: 503 });
     }
     await setOrderMedia(order.id, { downloadedMusicUrl: url });
-    const receipt = await sendTelegramAudio(url, `🎵 Musique (MP3 téléchargé) — <code>${short}</code>`);
+    const [receipt] = await Promise.all([
+      sendTelegramAudio(url, `🎵 Musique (MP3 téléchargé) — <code>${short}</code>`),
+      notifyOpenBotOrderMedia(order.id, "music", url, result.jobId),
+    ]);
     if (!receipt.ok) return NextResponse.json({ error: "Audio delivery failed" }, { status: 503 });
     return NextResponse.json(receipt);
   } catch {

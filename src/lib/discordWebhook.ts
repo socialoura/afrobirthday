@@ -349,7 +349,16 @@ export async function notifyOrderPaid(params: {
   const voiceoverUrl = voiceover.ok ? voiceover.url : null;
   await sendOrderPaidDiscord({ ...params, downloadedMusicUrl, voiceoverUrl });
 
-  // Also notify via Telegram bot
+  const openbot = import("@/lib/openbotOrders").then(({ notifyOpenBotOfPaidOrder }) =>
+    notifyOpenBotOfPaidOrder(order, {
+      provider: params.provider,
+      voiceover,
+      voicePending,
+      downloadedMusicUrl,
+      musicPending: musicResult.queued,
+    })
+  ).catch(() => console.warn("OpenBot production dossier could not be prepared", { reference: order.id.slice(0, 8) }));
+
   try {
     const { sendNewOrderNotification } = await import("@/lib/telegramBot");
     await sendNewOrderNotification({
@@ -365,6 +374,7 @@ export async function notifyOrderPaid(params: {
   } catch (err) {
     console.error("Telegram notification error:", err);
   }
+  await openbot;
 
   // Keep the function alive until the late vocal is persisted and delivered;
   // generateVoiceover bounds its own retries, so this cannot hang.
@@ -372,7 +382,11 @@ export async function notifyOrderPaid(params: {
     const late = await persistedVoice;
     try {
       const { sendLateVoiceoverNotification } = await import("@/lib/telegramBot");
-      await sendLateVoiceoverNotification(order, late);
+      const { notifyOpenBotOrderMedia } = await import("@/lib/openbotOrders");
+      await Promise.all([
+        sendLateVoiceoverNotification(order, late),
+        notifyOpenBotOrderMedia(order.id, "voice", late.ok ? late.url : null),
+      ]);
     } catch (err) {
       console.error("Late voiceover notification error:", err);
     }

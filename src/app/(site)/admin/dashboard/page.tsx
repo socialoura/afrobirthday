@@ -155,11 +155,14 @@ export default function AdminDashboardPage() {
 
   // Check auth on mount
   useEffect(() => {
+    const query = new URLSearchParams(window.location.search).get("order") ?? "";
+    const reference = /^[a-f0-9]{8}$/i.test(query) ? query : "";
     const storedToken = localStorage.getItem("adminToken");
     if (!storedToken) {
-      router.push("/admin");
+      router.push(reference ? `/admin?order=${reference}` : "/admin");
       return;
     }
+    if (reference) setSearchQuery(reference);
     setToken(storedToken);
     setIsLoading(false);
   }, [router]);
