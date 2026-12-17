@@ -7,15 +7,26 @@ const attempts = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
-function rateLimit(ip: string): boolean {
+function limited(ip: string) {
   const now = Date.now();
   const entry = attempts.get(ip);
-  if (!entry || entry.resetAt < now) {
-    attempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return true;
+  if (!entry) return null;
+  if (entry.resetAt <= now) {
+    attempts.delete(ip);
+    return null;
   }
-  entry.count += 1;
-  return entry.count <= MAX_ATTEMPTS;
+  if (entry.count < MAX_ATTEMPTS) return null;
+  return NextResponse.json(
+    { error: "Too many attempts. Try again later." },
+    { status: 429, headers: { "Retry-After": String(Math.ceil((entry.resetAt - now) / 1000)) } }
+  );
+}
+
+function invalid(ip: string) {
+  const entry = attempts.get(ip);
+  if (entry) entry.count += 1;
+  else attempts.set(ip, { count: 1, resetAt: Date.now() + WINDOW_MS });
+  return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 }
 
 export async function POST(request: Request) {
@@ -24,21 +35,18 @@ export async function POST(request: Request) {
     request.headers.get("x-real-ip") ??
     "unknown";
 
-  if (!rateLimit(ip)) {
-    return NextResponse.json(
-      { error: "Too many attempts. Try again in 15 minutes." },
-      { status: 429 }
-    );
-  }
+  const blocked = limited(ip);
+  if (blocked) return blocked;
 
   try {
-    const { username, password } = (await request.json()) as {
-      username?: unknown;
-      password?: unknown;
-    };
+    const body = await request.json().catch(() => null);
+    // Recheck after awaiting the body: concurrent failures count too.
+    const concurrentBlock = limited(ip);
+    if (concurrentBlock) return concurrentBlock;
+    const { username, password } = body ?? {};
 
     if (typeof username !== "string" || typeof password !== "string") {
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+      return invalid(ip);
     }
 
     const adminUsername = process.env.ADMIN_USERNAME;
@@ -55,7 +63,7 @@ export async function POST(request: Request) {
     const validPass = compareStringsConstantTime(password, adminPassword);
 
     if (!validUser || !validPass) {
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+      return invalid(ip);
     }
 
     const token = createAdminToken(username);
