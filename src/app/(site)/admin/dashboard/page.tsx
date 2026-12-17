@@ -22,6 +22,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { uploadFileWithProgress } from "@/lib/clientUpload";
+import { UploadLink } from "@/components/admin/UploadLink";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import { SUPPORTED_CURRENCIES, CURRENCY_SYMBOLS } from "@/lib/utils";
 
@@ -1820,6 +1821,12 @@ export default function AdminDashboardPage() {
                   <Video className="w-5 h-5 text-orange-400" />
                   <h3 className="text-white font-semibold">Final video</h3>
                 </div>
+
+                {selectedOrder.status === "paid" &&
+                  ["pending", "processing"].includes(selectedOrder.order_status) &&
+                  !selectedOrder.final_video_url && !selectedOrder.final_video_sent_at && (
+                    <UploadLink key={selectedOrder.id} orderId={selectedOrder.id} headers={authHeaders()} />
+                  )}
 
                 {selectedOrder.final_video_url ? (
                   <div className="space-y-2 mb-3">
